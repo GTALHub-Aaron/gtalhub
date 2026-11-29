@@ -417,6 +417,29 @@ const BANNERS = {
       <circle cx="200" cy="83" r="3.6" fill="#2f7cf6" stroke="#c9ced9" stroke-width="1.4"/>
       <path d="M191 66 Q191 54 200 46 Q209 54 209 66z" fill="#e8413b"/>
     </g>`, `<linearGradient id="rkSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3d8f"/><stop offset=".55" stop-color="#4a9ff0"/><stop offset="1" stop-color="#8fd3ff"/></linearGradient>`),
+  // Simon Adventures: a Simon disc flashing its pattern while a rocket and a submarine cruise by
+  simon: () => SVG(`
+    <rect width="400" height="130" fill="url(#smSky)"/>
+    ${[[24,16],[62,44],[104,14],[150,30],[262,18],[300,46],[346,12],[384,36]].map(([x,y],i) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#fff"><animate attributeName="opacity" values=".15;1;.15" dur="${2 + i % 3}s" repeatCount="indefinite"/></circle>`).join("")}
+    <rect y="104" width="400" height="26" fill="#1d6f96"/><path d="M0 104 Q25 99 50 104 T100 104 T150 104 T200 104 T250 104 T300 104 T350 104 T400 104" fill="none" stroke="#7fd6ff" stroke-width="2" opacity=".7"/>
+    <g transform="translate(200 64)">
+      <circle r="52" fill="#18181d"/>
+      ${[["#18a14f","M-3 -3V-45A42 42 0 0 0 -45 -3Z"],["#d52a2a","M3 -3V-45A42 42 0 0 1 45 -3Z"],["#1f63d8","M3 3V45A42 42 0 0 0 45 3Z"],["#e8b416","M-3 3V45A42 42 0 0 1 -45 3Z"]].map(([c,d],i) => `<path d="${d}" fill="${c}" fill-opacity=".45"><animate attributeName="fill-opacity" values=".45;1;.45;.45" keyTimes="0;.08;.22;1" dur="2.8s" begin="${i * .7}s" repeatCount="indefinite"/></path>`).join("")}
+      <circle r="17" fill="#18181d"/><circle r="13" fill="#ececf1"/>
+    </g>
+    <g><animateTransform attributeName="transform" type="translate" values="0 6;0 -6;0 6" dur="3s" repeatCount="indefinite"/>
+      <path d="M62 82 Q66 98 70 82z" fill="#ffb347"><animate attributeName="d" values="M62 82 Q66 98 70 82z;M62 82 Q66 92 70 82z;M62 82 Q66 98 70 82z" dur=".3s" repeatCount="indefinite"/></path>
+      <path d="M58 82 L54 88 L61 84z M74 82 L78 88 L71 84z" fill="#e8413b"/>
+      <rect x="59" y="52" width="14" height="30" rx="2" fill="#f3f5f8"/><circle cx="66" cy="64" r="3.4" fill="#2f7cf6" stroke="#c9ced9" stroke-width="1.3"/>
+      <path d="M59 52 Q59 42 66 35 Q73 42 73 52z" fill="#e8413b"/>
+    </g>
+    <g><animateTransform attributeName="transform" type="translate" values="-30 0;30 0;-30 0" dur="9s" repeatCount="indefinite"/>
+      <ellipse cx="320" cy="116" rx="26" ry="9" fill="#ffd23f"/><rect x="312" y="102" width="12" height="8" rx="2" fill="#ffd23f"/><rect x="318" y="96" width="2" height="7" fill="#c8963e"/>
+      <circle cx="312" cy="116" r="3.5" fill="#7fe3ff" stroke="#c8963e" stroke-width="1.5"/><circle cx="324" cy="116" r="3.5" fill="#7fe3ff" stroke="#c8963e" stroke-width="1.5"/>
+      <path d="M294 116 l-6 -5 v10z" fill="#c8963e"/>
+    </g>
+    <g transform="translate(292 58) rotate(8)"><rect x="-15" y="-15" width="30" height="30" rx="7" fill="#fff"/><circle r="11" fill="#ffb703"/><path d="M0 -7 L2 -2 L7 -2 L3 1 L4.5 6.5 L0 3 L-4.5 6.5 L-3 1 L-7 -2 L-2 -2z" fill="#fff"/></g>`,
+    `<linearGradient id="smSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121a4a"/><stop offset=".7" stop-color="#2e3a85"/><stop offset="1" stop-color="#3d5fb0"/></linearGradient>`),
   // The Print Shop: a nozzle laying down a gear on a print bed
   print: () => SVG(`<rect width="400" height="130" fill="#0d0d14"/><rect width="400" height="130" fill="url(#psGrid)"/>
     <rect x="70" y="104" width="260" height="8" rx="2" fill="#1e1e2e"/>
@@ -428,7 +451,7 @@ const BANNERS = {
 };
 function bannerFor(a) {
   const k = `${a.url} ${a.name}`.toLowerCase();
-  return (/tank/.test(k) ? BANNERS.tank : /rocket/.test(k) ? BANNERS.rocket : /stunt|rooftop/.test(k) ? BANNERS.stunt : /mirror/.test(k) ? BANNERS.mirror : /gift|exchange/.test(k) ? BANNERS.gift : /pioneer/.test(k) ? BANNERS.pfm : /weigh/.test(k) ? BANNERS.weigh : /aura|pack/.test(k) ? BANNERS.aura
+  return (/simon/.test(k) ? BANNERS.simon : /tank/.test(k) ? BANNERS.tank : /rocket/.test(k) ? BANNERS.rocket : /stunt|rooftop/.test(k) ? BANNERS.stunt : /mirror/.test(k) ? BANNERS.mirror : /gift|exchange/.test(k) ? BANNERS.gift : /pioneer/.test(k) ? BANNERS.pfm : /weigh/.test(k) ? BANNERS.weigh : /aura|pack/.test(k) ? BANNERS.aura
     : /layout/.test(k) ? BANNERS.layout : /immune/.test(k) ? BANNERS.immune : /paver/.test(k) ? BANNERS.paver : /marble/.test(k) ? BANNERS.marble : /print/.test(k) ? BANNERS.print : BANNERS.other)();
 }
 
