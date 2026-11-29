@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Game Room</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Game Room">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#3b2a8f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#3b2a8f;--bg2:#1c6fd1;--ink:#1a1033;--font:"Fredoka",ui-rounded,-apple-system,"SF Pro Rounded",sans-serif;--bar:64px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--font);color:#fff;background:linear-gradient(160deg,var(--bg1),var(--bg2));
+-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+[hidden]{display:none!important}
+
+/* ---- the launcher ---- */
+#home{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+padding:calc(env(safe-area-inset-top) + 22px) calc(env(safe-area-inset-right) + 24px) calc(env(safe-area-inset-bottom) + 32px) calc(env(safe-area-inset-left) + 24px)}
+#home::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;
+background:radial-gradient(circle at 12% 18%,#fff 0 2px,transparent 3px),radial-gradient(circle at 78% 9%,#fff 0 1.5px,transparent 2.5px),
+radial-gradient(circle at 55% 30%,#fff 0 1px,transparent 2px),radial-gradient(circle at 90% 60%,#fff 0 2px,transparent 3px),
+radial-gradient(circle at 30% 70%,#fff 0 1px,transparent 2px),radial-gradient(circle at 8% 88%,#fff 0 1.5px,transparent 2.5px)}
+header{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 26px}
+header svg{width:58px;height:58px;flex:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
+h1{margin:0;font-weight:700;font-size:clamp(40px,7vw,64px);letter-spacing:.01em;text-shadow:0 5px 0 rgba(0,0,0,.25)}
+.grid{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px;max-width:1180px;margin:0 auto}
+.tile{appearance:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;
+background:var(--c);border-radius:28px;overflow:hidden;box-shadow:0 8px 0 var(--d),0 14px 24px rgba(0,0,0,.25);
+transition:transform .12s,box-shadow .12s;display:flex;flex-direction:column;
+animation:pop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i) * 60ms)}
+.tile:active{transform:translateY(6px) scale(.98);box-shadow:0 2px 0 var(--d),0 6px 12px rgba(0,0,0,.25)}
+.tile:focus-visible{outline:5px solid #fff;outline-offset:4px}
+.art{aspect-ratio:400/190;margin:10px 10px 0;border-radius:20px;overflow:hidden;background:#0d0d14}
+.art svg{display:block;width:100%;height:100%}
+.name{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px 16px;font-weight:700;font-size:28px;line-height:1.05;color:var(--t,#fff)}
+.play{flex:none;width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.play svg{width:22px;height:22px;margin-left:3px}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+
+/* ---- playing a game ---- */
+#stage{position:absolute;inset:0;display:flex;flex-direction:column;background:#000}
+.bar{flex:none;height:calc(var(--bar) + env(safe-area-inset-top));padding:env(safe-area-inset-top) calc(env(safe-area-inset-right) + 12px) 0 calc(env(safe-area-inset-left) + 12px);
+display:flex;align-items:center;gap:14px;background:var(--c,#3b2a8f)}
+#back{appearance:none;border:0;cursor:pointer;height:50px;min-width:50px;padding:0 18px 0 12px;border-radius:25px;background:#fff;color:var(--ink);
+display:flex;align-items:center;gap:8px;font:700 20px var(--font);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#back:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+#back svg{width:30px;height:30px}
+#title{font-weight:700;font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--t,#fff)}
+#frame{flex:1;width:100%;border:0;display:block;background:#000}
+@media (prefers-reduced-motion:reduce){.tile{animation:none}}
+</style>
+</head>
+<body>
+
+<main id="home">
+<header>
+<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="16" width="56" height="34" rx="17" fill="#ffcc00" stroke="#1a1033" stroke-width="3"/><path d="M16 33h12M22 27v12" stroke="#1a1033" stroke-width="5" stroke-linecap="round"/><circle cx="42" cy="29" r="4" fill="#ff5c7a" stroke="#1a1033" stroke-width="2"/><circle cx="49" cy="37" r="4" fill="#00cc88" stroke="#1a1033" stroke-width="2"/></svg>
+<h1>Game Room</h1>
+</header>
+<div class="grid" id="grid"></div>
+</main>
+
+<div id="stage" hidden>
+<div class="bar">
+<button id="back" type="button" aria-label="Back to all games"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 15 16 5l12 10" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 13v13h6v-7h4v7h6V13" fill="#ffcc00" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Home</button>
+<span id="title"></span>
+</div>
+</div>
+
+<script>
+// The games. To add one later: copy a line, point it at the game's folder and pick its banner.
+// c = tile color, d = its darker edge, t = text color, art = which drawn scene (same scenes as /apps)
+const GAMES = [
+  { name: "Mirror Magic",      url: "/mirror-magic/",      art: "mirror", c: "#ffcf33", d: "#c99a00", t: "#1a1033" },
+  { name: "Rocket Builder",    url: "/rocket-builder/",    art: "rocket", c: "#ff7a45", d: "#c24d1f" },
+  { name: "Simon Adventures",  url: "/simon-adventures/",  art: "simon",  c: "#2fcf7a", d: "#17914f" },
+  { name: "Rooftop Stuntman",  url: "/rooftop-stuntman/",  art: "stunt",  c: "#ff5c7a", d: "#c22c4c" },
+  { name: "Block Tanks",       url: "/block-tanks/",       art: "tank",   c: "#8bc34a", d: "#557f25" },
+  { name: "Marble Wall",       url: "/marble-wall/",       art: "marble", c: "#29b6f6", d: "#0a7fb8" },
+  { name: "Immune Response",   url: "/immune-response/",   art: "immune", c: "#b06cff", d: "#7a3cc9" }
+];
+
+// ---- Drawn scenes, copied from /apps so the tiles match the Lineup
+const SVG = (inner, defs = "") => `<svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${defs}</defs>${inner}</svg>`;
+const grid = (id, size, color, op) => `<pattern id="${id}" width="${size}" height="${size}" patternUnits="userSpaceOnUse"><path d="M${size} 0H0V${size}" fill="none" stroke="${color}" stroke-opacity="${op}"/></pattern>`;
+const BANNERS = {
+  // Pioneer's Field Manual: a little factory line, ore riding a belt between machines
+  pfm: () => SVG(`
+    <rect width="400" height="130" fill="url(#pfmSky)"/><rect width="400" height="130" fill="url(#pfmGrid)"/>
+    <path d="M0 60 L120 52 L260 58 L400 50" stroke="#ff9a3c" stroke-opacity=".25" fill="none"/>
+    <rect y="104" width="400" height="26" fill="#1a1209"/><line y1="104" x2="400" y2="104" stroke="#ff9a3c" stroke-opacity=".45"/>
+    <rect y="88" width="400" height="9" fill="#2a2a33"/>
+    <line y1="96" x2="400" y2="96" stroke="#5a5a66" stroke-width="2" stroke-dasharray="3 7"><animate attributeName="stroke-dashoffset" from="10" to="0" dur=".4s" repeatCount="indefinite"/></line>
+    <g><animateTransform attributeName="transform" type="translate" from="0 0" to="32 0" dur="1s" repeatCount="indefinite"/>
+      ${Array.from({ length: 15 }, (_, i) => `<rect x="${i * 32 - 32}" y="81" width="8" height="7" rx="1" fill="${i % 3 ? "#ffb35c" : "#00ccff"}"/>`).join("")}</g>
+    <rect x="72" y="22" width="12" height="22" fill="#2f2f39" stroke="#ff9a3c" stroke-opacity=".6"/>
+    ${[0, 1, 2].map(i => `<circle cx="78" cy="18" r="4" fill="#8a8a99" opacity="0"><animate attributeName="cy" from="18" to="-6" dur="3s" begin="${i}s" repeatCount="indefinite"/><animate attributeName="r" from="4" to="11" dur="3s" begin="${i}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".45;0" dur="3s" begin="${i}s" repeatCount="indefinite"/></circle>`).join("")}
+    <rect x="58" y="44" width="66" height="60" rx="3" fill="#23232c" stroke="#ff9a3c"/>
+    <rect x="68" y="58" width="46" height="18" rx="2" fill="#ff7a1a"><animate attributeName="opacity" values="1;.6;1;.8;1" dur="1.3s" repeatCount="indefinite"/></rect>
+    <rect x="160" y="32" width="80" height="72" rx="3" fill="#23232c" stroke="#ff9a3c"/>
+    <g transform="translate(200 62)"><circle r="15" fill="none" stroke="#ffb35c" stroke-width="6" stroke-dasharray="4 3.85"/><circle r="9" fill="#2f2f39" stroke="#ffb35c" stroke-width="2"/><circle r="3" fill="#ffb35c"/>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="6s" repeatCount="indefinite" additive="sum"/></g>
+    <rect x="276" y="48" width="66" height="56" rx="3" fill="#23232c" stroke="#ff9a3c"/>
+    ${[0, 1, 2].map(i => `<rect x="${286 + i * 16}" y="60" width="12" height="4" fill="#3b3b46"/>`).join("")}
+    <circle cx="330" cy="92" r="3" fill="#00ff88"><animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></circle>`,
+    `<linearGradient id="pfmSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1708"/><stop offset="1" stop-color="#110c09"/></linearGradient>${grid("pfmGrid", 20, "#ff9a3c", .08)}`),
+
+  // The Weigh-Off: two people's weigh-ins racing down a chart
+  weigh: () => SVG(`
+    <rect width="400" height="130" fill="url(#woBg)"/><rect width="400" height="130" fill="url(#woGrid)"/>
+    <line x1="50" y1="118" x2="352" y2="118" stroke="#8888aa" stroke-opacity=".5"/><line x1="50" y1="40" x2="50" y2="118" stroke="#8888aa" stroke-opacity=".5"/>
+    <polyline points="50,48 90,53 130,52 170,63 210,67 250,77 290,83 330,92" fill="none" stroke="#00ccff" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="420" stroke-dashoffset="420"><animate attributeName="stroke-dashoffset" to="0" dur="2.2s" fill="freeze"/></polyline>
+    <polyline points="50,44 90,51 130,60 170,58 210,72 250,75 290,90 330,100" fill="none" stroke="#00ff88" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="420" stroke-dashoffset="420"><animate attributeName="stroke-dashoffset" to="0" dur="2.2s" begin=".25s" fill="freeze"/></polyline>
+    ${[[330, 92, "#00ccff"], [330, 100, "#00ff88"]].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="4" fill="${c}"/><circle cx="${x}" cy="${y}" r="4" fill="none" stroke="${c}"><animate attributeName="r" values="4;12" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.6s" repeatCount="indefinite"/></circle>`).join("")}
+    <g transform="translate(342 70)"><line y1="0" y2="40" stroke="#c9c9d6" stroke-width="2"/>
+      ${[0, 1, 2, 3].map(i => [0, 1, 2].map(j => `<rect x="${1 + i * 5}" y="${j * 5}" width="5" height="5" fill="${(i + j) % 2 ? "#0a0a0f" : "#f5f5f5"}"/>`).join("")).join("")}</g>
+    <text x="282" y="128" font-family="Roboto Mono, monospace" font-size="9" fill="#8888aa" opacity=".8">WK 8</text>`,
+    `<linearGradient id="woBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a1c16"/><stop offset="1" stop-color="#0a0a12"/></linearGradient>${grid("woGrid", 23, "#00ff88", .07)}`),
+
+  // Aura Pack Planner: a shipping table turning into a stack of boxes
+  aura: () => {
+    const box = (x, y, w, h) => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#b97f45" stroke="#7a4f26"/><rect x="${x + w / 2 - 5}" y="${y}" width="10" height="${h}" fill="#e2b77c" opacity=".75"/><rect x="${x + 5}" y="${y + h - 13}" width="14" height="8" fill="#f2e6d0" opacity=".85"/></g>`;
+    return SVG(`
+    <rect width="400" height="130" fill="url(#apBg)"/>
+    <g transform="translate(52 46)"><rect width="110" height="70" rx="3" fill="#15151d" stroke="#2f2f42"/><rect width="110" height="12" rx="3" fill="#1f7a4d"/>
+      ${[1, 2, 3, 4].map(r => `<line x1="0" y1="${12 + r * 11.6}" x2="110" y2="${12 + r * 11.6}" stroke="#2f2f42"/>`).join("")}
+      ${[38, 74].map(c => `<line x1="${c}" y1="0" x2="${c}" y2="70" stroke="#2f2f42"/>`).join("")}
+      ${[0, 1, 2, 3, 4].map(r => `<rect x="6" y="${16 + r * 11.6}" width="${18 + (r * 7) % 16}" height="3" rx="1" fill="#8888aa" opacity=".6"/><rect x="80" y="${16 + r * 11.6}" width="${10 + (r * 5) % 14}" height="3" rx="1" fill="#00ccff" opacity=".7"/>`).join("")}</g>
+    <path d="M172 82 H204" stroke="#ffcc00" stroke-width="2.5" stroke-dasharray="6 5"><animate attributeName="stroke-dashoffset" from="11" to="0" dur=".6s" repeatCount="indefinite"/></path><path d="M202 75 L212 82 L202 89" fill="none" stroke="#ffcc00" stroke-width="2.5"/>
+    <rect x="220" y="116" width="134" height="4" rx="2" fill="#000" opacity=".35"/>
+    ${box(222, 84, 42, 32)}${box(266, 84, 42, 32)}${box(310, 84, 42, 32)}${box(244, 54, 42, 30)}
+    <g>${box(288, 54, 42, 30)}<animateTransform attributeName="transform" type="translate" values="0 -90;0 -90;0 0;0 -4;0 0;0 0" keyTimes="0;.15;.4;.48;.56;1" dur="4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;1;1;1;1;0" keyTimes="0;.15;.25;.5;.6;.92;1" dur="4s" repeatCount="indefinite"/></g>`,
+    `<linearGradient id="apBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1609"/><stop offset="1" stop-color="#0d0b0a"/></linearGradient>`);
+  },
+
+  // Building Layout Builder: a blueprint floor plan with dock doors and a dimension line
+  layout: () => SVG(`
+    <rect width="400" height="130" fill="#08192b"/><rect width="400" height="130" fill="url(#lbFine)"/><rect width="400" height="130" fill="url(#lbBig)"/>
+    <rect x="216" y="78" width="124" height="30" fill="url(#lbHatch)"/>
+    <rect x="60" y="44" width="280" height="64" fill="rgba(0,204,255,.05)" stroke="#d6eeff" stroke-width="3"/>
+    <path d="M150 44 V68 M150 88 V108 M216 44 V108 M216 78 H340" stroke="#d6eeff" stroke-width="2" fill="none"/>
+    <path d="M150 68 A20 20 0 0 1 170 88" fill="none" stroke="#00ccff" stroke-dasharray="2 2"/><line x1="150" y1="88" x2="170" y2="88" stroke="#00ccff" stroke-width="1.5"/>
+    ${[232, 258, 284].map(x => `<rect x="${x}" y="105" width="18" height="6" fill="#ffcc00"/>`).join("")}
+    <g stroke="#8fb8d8" stroke-width="1"><line x1="60" y1="121" x2="340" y2="121"/><line x1="60" y1="116" x2="60" y2="126"/><line x1="340" y1="116" x2="340" y2="126"/></g>
+    <rect x="178" y="115" width="44" height="12" fill="#08192b"/><text x="200" y="124.5" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="9" fill="#d6eeff">120'-0"</text>
+    <text x="80" y="80" font-family="Roboto Mono, monospace" font-size="8" fill="#8fb8d8" letter-spacing="1">OFFICE</text>
+    <text x="246" y="65" font-family="Roboto Mono, monospace" font-size="8" fill="#8fb8d8" letter-spacing="1">STORAGE</text>
+    <text x="244" y="97" font-family="Roboto Mono, monospace" font-size="8" fill="#00ff88" letter-spacing="1">WAREHOUSE</text>
+    <g><circle r="5" fill="none" stroke="#00ff88" stroke-width="1.5"/><path d="M-9 0H9M0 -9V9" stroke="#00ff88" stroke-width="1"/>
+      <animateTransform attributeName="transform" type="translate" values="340 56;340 96;340 96;340 56" keyTimes="0;.4;.7;1" dur="3.5s" repeatCount="indefinite"/></g>`,
+    `${grid("lbFine", 10, "#00ccff", .07)}${grid("lbBig", 50, "#00ccff", .16)}<pattern id="lbHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line y2="6" stroke="#00ff88" stroke-opacity=".28" stroke-width="2"/></pattern>`),
+
+  // Immune Response: an immune cell holding off a swarm under the microscope
+  immune: () => {
+    const virus = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r + 3}" fill="none" stroke="#ff5c7a" stroke-width="3" stroke-dasharray="1.6 2.6"/><circle r="${r}" fill="#ff5c7a"/><circle r="${r * .4}" cx="${-r * .3}" cy="${-r * .3}" fill="#ffb3c2" opacity=".6"/></g>`;
+    return SVG(`
+    <rect width="400" height="130" fill="url(#irBg)"/>
+    ${[[40, 100, 18, 9], [360, 30, 15, 7], [330, 110, 20, 9], [70, 30, 13, 6]].map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#6a1328" opacity=".45"/>`).join("")}
+    <g><animateTransform attributeName="transform" type="rotate" from="0 200 68" to="360 200 68" dur="40s" repeatCount="indefinite"/>
+      ${virus(120, 50, 7)}${virus(290, 40, 6)}${virus(300, 98, 8)}${virus(110, 104, 6)}${virus(200, 14, 5)}</g>
+    ${[[0, -130], [140, -20], [-120, 40]].map(([dx, dy], i) => `<circle r="3" fill="#00ccff"><animateMotion path="M200 68 l${dx} ${dy}" dur="1.4s" begin="${i * .45}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;0" dur="1.4s" begin="${i * .45}s" repeatCount="indefinite"/></circle>`).join("")}
+    ${[[160, 96], [250, 26], [236, 108]].map(([x, y]) => `<path d="M${x} ${y - 5} L${x + 4} ${y} L${x} ${y + 5} L${x - 4} ${y} Z" fill="#00ff88"><animate attributeName="opacity" values="1;.4;1" dur="1.2s" repeatCount="indefinite"/></path>`).join("")}
+    <circle cx="200" cy="68" r="32" fill="#00ccff" opacity=".08"><animate attributeName="r" values="30;36;30" dur="3s" repeatCount="indefinite"/></circle>
+    <circle cx="200" cy="68" r="25" fill="#cfe7ff" fill-opacity=".18" stroke="#9fdcff" stroke-width="2"/>
+    <circle cx="193" cy="63" r="8" fill="#b38cff"/><circle cx="206" cy="62" r="7" fill="#b38cff"/><circle cx="200" cy="75" r="7" fill="#b38cff"/>`,
+    `<radialGradient id="irBg" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#2a0c2c"/><stop offset="1" stop-color="#0b0710"/></radialGradient>`);
+  },
+
+  // Paver Shelf Calculator: pallets of pavers loading up a rack, with the weight on the beam
+  paver: () => {
+    const stack = (x, y, rows) => Array.from({ length: rows }, (_, r) => Array.from({ length: 4 }, (_, c) =>
+      `<rect x="${x + c * 17 + (r % 2 ? 4 : 0)}" y="${y - (r + 1) * 9}" width="15" height="8" rx="1" fill="${["#8d8a86", "#a29c95", "#7a7570"][(r + c) % 3]}"/>`).join("")).join("")
+      + `<rect x="${x - 2}" y="${y}" width="76" height="4" fill="#6b4a2a"/>`;
+    return SVG(`
+    <rect width="400" height="130" fill="url(#psBg)"/><rect width="400" height="130" fill="url(#psGrid)"/>
+    <rect y="120" width="400" height="10" fill="#1a1a22"/>
+    <g transform="translate(-34 0)"><rect x="88" y="34" width="7" height="86" fill="#ff8a1f"/><rect x="305" y="34" width="7" height="86" fill="#ff8a1f"/>
+    <rect x="198" y="34" width="5" height="86" fill="#ff8a1f" opacity=".85"/>
+    ${[66, 112].map(y => `<rect x="88" y="${y}" width="224" height="6" fill="#2a7fd4"/>`).join("")}
+    ${stack(112, 66, 3)}${stack(216, 66, 2)}${stack(112, 112, 4)}${stack(216, 112, 4)}</g>
+    <g><path d="M318 50 v24 m-6 -7 l6 7 l6 -7" stroke="#ffcc00" stroke-width="2.5" fill="none"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 4;0 0" dur="1.4s" repeatCount="indefinite"/></g>
+    <rect x="290" y="80" width="56" height="16" rx="3" fill="#0a0a0f" stroke="#00ff88" stroke-opacity=".6"/>
+    <text x="318" y="91.5" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="9" font-weight="700" fill="#00ff88">2,480 LB</text>`,
+    `<linearGradient id="psBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14161f"/><stop offset="1" stop-color="#0b0b10"/></linearGradient>${grid("psGrid", 26, "#2a7fd4", .08)}`);
+  },
+
+  // Marble Wall: marbles dropping onto wooden rails on a kitchen-tile wall and landing in a copper cup
+  marble: () => {
+    const rail = (x1, y1, x2, y2) => `<line x1="${x1+2}" y1="${y1+3}" x2="${x2+2}" y2="${y2+3}" stroke="#000" stroke-opacity=".3" stroke-width="7" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#7a4c22" stroke-width="7" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e0b373" stroke-width="5" stroke-linecap="round"/><line x1="${x1}" y1="${y1 - 1}" x2="${x2}" y2="${y2 - 1}" stroke="#ffeccc" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round"/>`;
+    const bolt = (x, y) => `<rect x="${x - 5}" y="${y - 7}" width="10" height="11" rx="2" fill="#aeb8c2"/><circle cx="${x}" cy="${y - 3}" r="2.2" fill="#d9b44a"/>`;
+    const path = "M150 40 L152 54 L284 69 Q296 72 301 85 L214 95 Q202 99 196 108";
+    const marble = (c1, c2, c3, begin, glow) => `<g opacity="0">
+      ${glow ? `<circle r="11" fill="${c2}" opacity=".35"><animate attributeName="r" values="9;13;9" dur=".8s" repeatCount="indefinite"/></circle>` : ""}
+      <circle r="5.5" fill="url(#mw${c3})"/><circle cx="-1.8" cy="-2" r="1.4" fill="#fff" opacity=".9"/>
+      <animateMotion path="${path}" dur="4.2s" begin="${begin}s" repeatCount="indefinite" calcMode="spline" keyPoints="0;.1;.55;.66;.86;1;1" keyTimes="0;.12;.42;.5;.64;.74;1" keySplines=".5 0 1 1;.4 0 .8 .6;.2 .4 .6 1;.4 0 .8 .6;.5 0 1 1;0 0 1 1"/>
+      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.04;.74;.78;1" dur="4.2s" begin="${begin}s" repeatCount="indefinite"/></g>`;
+    const grad = (id, a, b, c) => `<radialGradient id="mw${id}" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
+    return SVG(`
+    <rect width="400" height="130" fill="#34514a"/><rect width="400" height="130" fill="url(#mwTile)"/>
+    <rect x="0" y="0" width="400" height="130" fill="url(#mwLight)"/>
+    <g transform="translate(72 74)"><circle r="17" fill="#6b4b2a"/><circle r="14" fill="#f6f1e4"/>
+      <line y2="-9" stroke="#222" stroke-width="1.6" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="12s" repeatCount="indefinite"/></line>
+      <line y2="-6" stroke="#222" stroke-width="2.2" stroke-linecap="round" transform="rotate(110)"/><circle r="1.6" fill="#222"/></g>
+    <path d="M136 26 Q150 21 164 26 L156 36 L156 40 L146 40 L146 36 Z" fill="#e2664a" stroke="#7a2412" stroke-width="1.2"/>
+    ${bolt(176, 62)}${bolt(256, 72)}${bolt(320, 88)}${bolt(236, 98)}
+    ${rail(140, 58, 284, 75)}${rail(342, 86, 210, 101)}
+    <g transform="translate(332 60)"><path d="M-7 4 Q-7 -8 0 -9 Q7 -8 7 4 L9 7 H-9 Z" fill="#f2c230" stroke="#8a6200" stroke-width="1"/><circle cy="9" r="2" fill="#7a5800"/>
+      <circle r="10" fill="none" stroke="#ffe36b" stroke-width="1.5" opacity="0"><animate attributeName="r" values="8;20" dur="2.1s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="2.1s" repeatCount="indefinite"/></circle></g>
+    <path d="M178 100 L180 112 Q196 121 212 112 L214 100" fill="#d9773a" stroke="#6e3412" stroke-width="1.5"/><ellipse cx="196" cy="101" rx="17" ry="3.2" fill="#6e3412" opacity=".55"/>
+    <rect y="117" width="400" height="13" fill="#e9e2d3"/><rect y="114" width="400" height="4" fill="#6b7580"/>
+    ${marble("#f2fdff", "#6cc8ef", "B", 0)}${marble("#fff8cf", "#f2c230", "G", 1.4, true)}${marble("#ffc2ca", "#ff4d6a", "R", 2.8)}
+    <text x="220" y="112" font-family="Roboto Mono, monospace" font-size="10" font-weight="700" fill="#ffe36b" opacity="0">+24<animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.72;.78;.95" dur="1.4s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 6;0 6;0 0;0 -8" keyTimes="0;.72;.78;.95" dur="1.4s" repeatCount="indefinite"/></text>`,
+    `<pattern id="mwTile" width="40" height="20" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="38" height="8" rx="2" fill="#4c7068"/><rect x="-19" y="11" width="38" height="8" rx="2" fill="#4a6c64"/><rect x="21" y="11" width="38" height="8" rx="2" fill="#4e736a"/></pattern>
+     <radialGradient id="mwLight" cx="75%" cy="15%" r="80%"><stop offset="0" stop-color="#fff0d0" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
+     ${grad("B", "#f2fdff", "#6cc8ef", "#1f6f99")}${grad("G", "#fff8cf", "#f2c230", "#8a6200")}${grad("R", "#ffc2ca", "#ff4d6a", "#8c1029")}`);
+  },
+
+  // Gift Exchange: two gift tags whose names spin like a slot reel, slow down and land, with snow falling
+  gift: () => {
+    const N = ["Sam", "Ava", "Leo", "Mia", "Max", "Jo", "Eli", "Zoe", "Ben", "Ivy", "Kai", "Nora"];
+    const reel = (y, names, begin, id) => `<g clip-path="url(#${id})"><g>
+      ${names.map((n, i) => `<text x="294" y="${y + 5 + i * 18}" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="${i === names.length - 1 ? "#d62839" : "#14231d"}">${n}</text>`).join("")}
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 ${-(names.length - 1) * 18};0 ${-(names.length - 1) * 18}" keyTimes="0;.62;1" calcMode="spline" keySplines=".12 .75 .3 1;0 0 1 1" dur="4.4s" begin="${begin}s" repeatCount="indefinite"/></g></g>`;
+    const tag = (y, giver, names, begin, id) => `
+      <path d="M156 ${y - 13} H346 Q354 ${y - 13} 354 ${y - 5} V${y + 5} Q354 ${y + 13} 346 ${y + 13} H156 L146 ${y} Z" fill="#000" opacity=".25" transform="translate(2 3)"/>
+      <path d="M156 ${y - 13} H346 Q354 ${y - 13} 354 ${y - 5} V${y + 5} Q354 ${y + 13} 346 ${y + 13} H156 L146 ${y} Z" fill="#fdfbf5"/>
+      <circle cx="158" cy="${y}" r="3" fill="#0f3d2e" stroke="#e8b53a" stroke-width="1.5"/>
+      <text x="170" y="${y + 4}" font-family="Roboto Mono, monospace" font-size="11" font-weight="700" fill="#14231d">${giver}</text>
+      <text x="218" y="${y + 4}" font-family="Roboto Mono, monospace" font-size="10" fill="#d62839">→</text>
+      <rect x="246" y="${y - 9}" width="90" height="18" rx="4" fill="#eef3ef" stroke="#e8b53a" stroke-dasharray="3 2"/>
+      ${reel(y, names, begin, id)}
+      <rect x="246" y="${y - 9}" width="90" height="18" rx="4" fill="none" stroke="#d62839" stroke-width="1.6" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.6;.64;.92;1" dur="4.4s" begin="${begin}s" repeatCount="indefinite"/></rect>`;
+    return SVG(`
+    <rect width="400" height="130" fill="url(#gxBg)"/>
+    ${[[30, 0], [96, 1.2], [128, 2.6], [372, .5], [388, 2], [232, 3.1], [60, 3.6], [330, 1.7], [190, .9]].map(([x, b], i) => `<circle cx="${x}" r="${1.2 + (i % 3) * .5}" fill="#fff" opacity=".55"><animate attributeName="cy" from="-4" to="134" dur="${4 + (i % 4)}s" begin="-${b}s" repeatCount="indefinite"/></circle>`).join("")}
+    <g transform="translate(8 0)"><ellipse cx="88" cy="118" rx="44" ry="5" fill="#000" opacity=".3"/>
+    <g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -5;0 0;0 0" keyTimes="0;.6;.66;.72;1" dur="4.4s" repeatCount="indefinite"/>
+      <path d="M88 64 C80 46 62 46 64 57 C66 65 80 64 88 64 C96 64 110 65 112 57 C114 46 96 46 88 64Z" fill="none" stroke="#e8b53a" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="60" y="64" width="56" height="15" rx="2" fill="#d62839"/></g>
+    <rect x="64" y="78" width="48" height="38" rx="2" fill="#b81f2f"/>
+    <rect x="83" y="64" width="10" height="52" fill="#e8b53a"/></g>
+    <g transform="translate(-20 0)">${tag(58, "Sam", [...N.slice(2), "Mia"], 0, "gxR1")}
+    ${tag(96, "Ava", [...N.slice(5), ...N.slice(0, 4), "Leo"], .35, "gxR2")}</g>`,
+    `<linearGradient id="gxBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#145240"/><stop offset="1" stop-color="#08241b"/></linearGradient>
+     <clipPath id="gxR1"><rect x="246" y="49" width="90" height="18"/></clipPath><clipPath id="gxR2"><rect x="246" y="87" width="90" height="18"/></clipPath>`);
+  },
+
+  // Mirror Magic: a glowing kaleidoscope drawing itself across six mirror lines
+  mirror: () => {
+    const draw = (d, c, w, begin) => `<path d="${d}" pathLength="100" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100"><animate attributeName="stroke-dashoffset" values="100;0;0;100" keyTimes="0;.42;.86;1" dur="6s" begin="${begin}s" repeatCount="indefinite"/></path>`;
+    const pop = (x, y, c, begin) => `<g transform="translate(${x} ${y})"><path d="M0 -5 L1.4 -1.4 L5 0 L1.4 1.4 L0 5 L-1.4 1.4 L-5 0 L-1.4 -1.4Z" fill="${c}" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.4;.46;.84;.9" dur="6s" begin="${begin}s" repeatCount="indefinite"/></path></g>`;
+    const copies = [0, 1, 2, 3, 4, 5].map(k => `<use href="#mmS" transform="rotate(${k * 60})"/><use href="#mmS" transform="rotate(${k * 60}) scale(1 -1)"/>`).join("");
+    const spark = [[34, 30], [70, 104], [112, 22], [300, 24], [338, 98], [372, 46], [24, 84], [376, 116]];
+    return SVG(`
+    <rect width="400" height="130" fill="url(#mmBg)"/>
+    ${spark.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#fff"><animate attributeName="opacity" values=".15;.9;.15" dur="${2 + (i % 3)}s" begin="${i * .3}s" repeatCount="indefinite"/></circle>`).join("")}
+    <g transform="translate(200 68)">
+      <g stroke="#fff" stroke-opacity=".14" stroke-dasharray="3 4">${[0, 30, 60, 90, 120, 150].map(a => `<line x1="-70" x2="70" transform="rotate(${a})"/>`).join("")}</g>
+      <g filter="url(#mmGlow)"><animateTransform attributeName="transform" type="rotate" from="0" to="60" dur="24s" repeatCount="indefinite"/>${copies}</g>
+      <circle r="6" fill="#ff3d8b" stroke="#fff" stroke-width="2"/>
+    </g>
+    ${[["#ff3d8b", 0], ["#ffd60a", 1], ["#00ccff", 2], ["#70e000", 3], ["#b38cff", 4]].map(([c, i]) => `<circle cx="${30 + i * 15}" cy="116" r="5" fill="${c}" stroke="#0a0a0f" stroke-width="1.5"/>`).join("")}`,
+    `<radialGradient id="mmBg" cx="50%" cy="52%" r="65%"><stop offset="0" stop-color="#2a1342"/><stop offset="1" stop-color="#08060f"/></radialGradient>
+     <filter id="mmGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+     <g id="mmS">${draw("M9 -2 C20 -12 33 -17 52 -10", "#ff3d8b", 3, 0)}${draw("M14 5 Q28 1 36 -6 T55 -3", "#00ccff", 2.4, .5)}${draw("M24 -5 C27 -20 38 -27 44 -40", "#ffd60a", 2, 1)}${pop(52, -10, "#fff", 0)}${pop(44, -40, "#ffd60a", 1)}</g>`);
+  },
+
+  // Rooftop Stuntman: a stuntman fired from a rooftop cannon, flipping through a drone ring onto the bullseye
+  stunt: () => {
+    const B = [[78, 92, 40], [136, 68, 42], [196, 98, 50], [290, 80, 58], [360, 86, 40]];
+    const wins = (x, y, w) => Array.from({ length: 6 }, (_, r) => Array.from({ length: Math.floor(w / 12) }, (_, c) => ((r * 3 + c * 5 + x) % 4 ? `<rect x="${x + 4 + c * 12}" y="${y + 7 + r * 9}" width="5" height="5" fill="#ffd36b" opacity=".85"/>` : "")).join("")).join("");
+    const arc = "M60 44 Q180 -10 320 74";
+    const T = "keyTimes=\"0;.5;1\" dur=\"3.2s\" repeatCount=\"indefinite\"";
+    return SVG(`
+    <rect width="400" height="130" fill="url(#rsSky)"/>
+    <circle cx="330" cy="104" r="20" fill="#ffd88a" opacity=".9"/>
+    <rect y="118" width="400" height="12" fill="#2c2d63"/>
+    <g transform="translate(40 18) scale(.8)">
+    ${[[0, 96, 30], [40, 84, 26], [100, 100, 34], [170, 88, 30], [240, 94, 40], [330, 98, 30]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="40" fill="#3a2560"/>`).join("")}
+    ${B.map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="${130 - y}" fill="#2c2d63"/><rect x="${x - 1}" y="${y - 2}" width="${w + 2}" height="3" fill="#8f86c9"/>${wins(x, y, w)}`).join("")}
+    <rect x="6" y="58" width="52" height="72" fill="#342e68"/><rect x="5" y="56" width="54" height="3" fill="#8f86c9"/>${wins(6, 58, 52)}
+    <rect x="10" y="66" width="44" height="7" fill="#e3261c"/><text x="32" y="71.6" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="4.6" font-weight="700" fill="#fff">STUNT SHOW</text>
+    <rect x="12" y="52" width="40" height="4" fill="#ffc93c"/>
+    <g transform="translate(34 46)"><g><animateTransform attributeName="transform" type="translate" values="-3 1;0 0;0 0" keyTimes="0;.06;1" dur="3.2s" repeatCount="indefinite"/>
+      <g transform="rotate(-24)"><rect x="-6" y="-5" width="30" height="10" rx="2.5" fill="#fff" stroke="#1b1840" stroke-width="1.5"/><rect x="2" y="-5" width="3" height="10" fill="#e3261c"/><rect x="20" y="-6" width="3" height="12" fill="#e3261c"/></g>
+      <path d="M-9 8 L-2 -1 L6 -1 L10 8Z" fill="#2d5be0"/><circle cx="-1" cy="8" r="4" fill="#ffc93c" stroke="#1b1840" stroke-width="1.2"/></g></g>
+    <circle cx="60" cy="38" r="2" fill="#ffd36b" opacity="0"><animate attributeName="r" values="2;12;2" keyTimes="0;.08;1" dur="3.2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0;0" keyTimes="0;.12;1" dur="3.2s" repeatCount="indefinite"/></circle>
+    <path d="${arc}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.5" stroke-dasharray="1 5" stroke-linecap="round"/>
+    <g transform="translate(186 24)"><line x1="-9" y1="-21" x2="9" y2="-21" stroke="#2a2d3a" stroke-width="2.5"/>
+      ${[-9, 9].map(x => `<ellipse cx="${x}" cy="-23" rx="6" ry="1.2" fill="#d8dcea" opacity=".8"><animate attributeName="rx" values="6;2;6" dur=".12s" repeatCount="indefinite"/></ellipse>`).join("")}
+      <rect x="-5" y="-23" width="10" height="5" rx="2" fill="#3a3f52"/><circle cy="-17" r="1.2" fill="#ff3b30"><animate attributeName="opacity" values="1;.2;1" dur=".8s" repeatCount="indefinite"/></circle>
+      <path d="M0 -17 L-3 -12 M0 -17 L3 -12" stroke="#fff" stroke-opacity=".6"/>
+      <ellipse rx="4.5" ry="12" fill="none" stroke="#1b1840" stroke-width="3.5"/><ellipse rx="4.5" ry="12" fill="none" stroke="#ff7a1a" stroke-width="2.2"><animate attributeName="stroke" values="#ff7a1a;#ff7a1a;#7dffa1;#7dffa1;#ff7a1a" keyTimes="0;.26;.28;.9;1" dur="3.2s" repeatCount="indefinite"/></ellipse></g>
+    <ellipse cx="320" cy="79" rx="13" ry="3" fill="#e3261c"/><ellipse cx="320" cy="79" rx="9" ry="2" fill="#fff"/><ellipse cx="320" cy="79" rx="4.5" ry="1" fill="#e3261c"/>
+    <g><animateMotion path="${arc}" keyPoints="0;1;1" ${T} calcMode="spline" keySplines=".25 .1 .5 1;0 0 1 1"/>
+      <g><animateTransform attributeName="transform" type="rotate" values="50;410;360" ${T}/>
+        <path d="M-2 -3 L2 -3 L-1 7 L-6 6Z" fill="#b81a12"/>
+        <path d="M-1.5 3 L-2 9 M1.5 3 L2 9" stroke="#1b1840" stroke-width="3.2" stroke-linecap="round"/><path d="M-1.5 3 L-2 9 M1.5 3 L2 9" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+        <rect x="-3" y="-3.5" width="6" height="7.5" rx="1.5" fill="#fff" stroke="#1b1840" stroke-width="1"/><path d="M-1 0.6 l1 -2.4 l1 2.4z" fill="#2d5be0"/>
+        <path d="M-2.5 -2 L-4.5 -7 M2.5 -2 L4.5 -7" stroke="#1b1840" stroke-width="3" stroke-linecap="round"/><path d="M-2.5 -2 L-4.5 -7 M2.5 -2 L4.5 -7" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cy="-6.5" r="3.4" fill="#fff" stroke="#1b1840" stroke-width="1.1"/><rect x="-1" y="-9.8" width="2" height="3.4" fill="#e3261c"/><rect x="-.5" y="-6.4" width="4" height="1.8" fill="#1b1840"/></g></g>
+    ${[["#e3261c", -14, -16], ["#fff", -6, -22], ["#2d5be0", 4, -20], ["#ffc93c", 12, -15], ["#7dffa1", 16, -8], ["#e3261c", -18, -6]].map(([c, dx, dy]) => `<rect x="319" y="70" width="3" height="2" fill="${c}" opacity="0"><animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;.5;.55;.85;1" dur="3.2s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 0;0 0;${dx * .3} ${dy * .3};${dx} ${dy + 14};${dx} ${dy + 14}" keyTimes="0;.5;.55;.85;1" dur="3.2s" repeatCount="indefinite"/></rect>`).join("")}
+    <text x="320" y="60" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="10" font-weight="700" fill="#ffc93c" opacity="0">+250<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.52;.56;.82;.9" dur="3.2s" repeatCount="indefinite"/></text></g>`,
+    `<linearGradient id="rsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16124a"/><stop offset=".55" stop-color="#5b2d7a"/><stop offset=".9" stop-color="#e0624a"/><stop offset="1" stop-color="#ffb35c"/></linearGradient>`);
+  },
+
+  // Block Tanks: a voxel tank lobs a shell across the water and blows a chunk out of the enemy's cover
+  tank: () => {
+    const T = 'dur="3s" repeatCount="indefinite"';
+    const tank = (x, y, b, d, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -1 : 1} 1)">
+      <rect x="-22" y="6" width="44" height="10" rx="5" fill="#34372f"/>${[-16, -8, 0, 8, 16].map(c => `<circle cx="${c}" cy="11" r="3" fill="#7a7f74"/>`).join("")}
+      <path d="M-24 6 L-17 -4 H22 L25 6Z" fill="${b}" stroke="#1a1f2b" stroke-width="1.5"/>
+      <rect x="-30" y="-12" width="22" height="4" fill="${d}" stroke="#1a1f2b" stroke-width="1.2" transform="rotate(-18 -8 -10)"/>
+      <rect x="-10" y="-15" width="22" height="11" rx="2" fill="${b}" stroke="#1a1f2b" stroke-width="1.5"/>
+      <line x1="8" y1="-15" x2="10" y2="-27" stroke="#22251f" stroke-width="1.3"/></g>`;
+    const arc = "M68 68 Q200 -30 330 78";
+    const blocks = [[316, 70], [324, 66], [332, 72], [340, 64], [320, 78], [336, 80]];
+    return SVG(`
+    <rect width="400" height="130" fill="url(#btSky)"/>
+    <g fill="#fff" opacity=".9"><animateTransform attributeName="transform" type="translate" from="0 0" to="-60 0" dur="12s" repeatCount="indefinite"/>
+      <rect x="120" y="14" width="34" height="9"/><rect x="128" y="8" width="18" height="8"/><rect x="300" y="22" width="40" height="9"/><rect x="310" y="16" width="20" height="8"/><rect x="420" y="12" width="30" height="8"/></g>
+    <rect y="88" width="400" height="42" fill="#27a0e6"/>
+    ${[40, 120, 210, 290, 370].map((x, i) => `<rect x="${x}" y="${96 + (i % 2) * 10}" width="16" height="2" fill="#fff" opacity=".6"/>`).join("")}
+    <path d="M0 82 H118 V92 H0Z" fill="#b46d47"/><path d="M0 78 H112 V84 H0Z" fill="#6cbf47"/>
+    <path d="M282 84 H400 V94 H282Z" fill="#b46d47"/><path d="M288 80 H400 V86 H288Z" fill="#6cbf47"/>
+    <rect x="300" y="56" width="10" height="24" fill="#8a96a3"/>
+    <rect x="72" y="36" width="5" height="42" fill="#8a5a32"/><path d="M74 36 l-16 6 M74 36 l16 6 M74 36 l-10 -8 M74 36 l12 -8" stroke="#3f9a2c" stroke-width="5" stroke-linecap="round"/>
+    ${tank(54, 62, "#6f8a3c", "#55702c", true)}
+    ${tank(352, 64, "#c9a66b", "#a8864f", false)}
+    <path d="M352 40 l-5 -8 h10z" fill="#ff3b30"><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="1s" repeatCount="indefinite"/></path>
+    <path d="${arc}" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="3 5" stroke-linecap="round" opacity=".85"/>
+    <circle cx="74" cy="56" r="3" fill="#fff1b0" opacity="0"><animate attributeName="r" values="3;11;3" keyTimes="0;.08;1" ${T}/><animate attributeName="opacity" values="1;0;0" keyTimes="0;.12;1" ${T}/></circle>
+    <g><animateMotion path="${arc}" keyPoints="0;1;1" keyTimes="0;.55;1" calcMode="linear" ${T}/><rect x="-3" y="-3" width="6" height="6" fill="#2f3238"/><rect x="-2" y="-2" width="4" height="4" fill="#ffd24a"/>
+      <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.55;.56;1" ${T}/></g>
+    <g transform="translate(326 74)" opacity="0"><animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;.55;.58;.8;1" ${T}/>
+      <circle r="14" fill="#ffb12a"><animate attributeName="r" values="4;18;20" keyTimes="0;.6;1" ${T}/></circle><circle r="8" fill="#fff1b0"/></g>
+    ${blocks.map(([x, y], i) => `<rect x="${x}" y="${y}" width="5" height="5" fill="${["#8a96a3", "#b46d47", "#6cbf47"][i % 3]}" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.56;.58;.85;1" ${T}/><animateTransform attributeName="transform" type="translate" values="0 0;0 0;${(i - 2.5) * 9} -22;${(i - 2.5) * 14} 6" keyTimes="0;.56;.7;1" ${T}/></rect>`).join("")}
+    <text x="200" y="122" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="10" font-weight="700" fill="#ffe14a" opacity="0">-28<animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.58;.62;.9" ${T}/></text>`,
+    `<linearGradient id="btSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b88ee"/><stop offset=".7" stop-color="#84c6f7"/><stop offset="1" stop-color="#e4f3fc"/></linearGradient>`);
+  },
+
+  // Rocket Builder: a little rocket lifts off its pad past drifting clouds
+  rocket: () => SVG(`
+    <rect width="400" height="130" fill="url(#rkSky)"/>
+    ${[[30,18],[78,40],[130,12],[205,26],[286,14],[352,44],[380,16],[168,52]].map(([x,y],i) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#fff"><animate attributeName="opacity" values=".15;1;.15" dur="${2 + i % 3}s" repeatCount="indefinite"/></circle>`).join("")}
+    <circle cx="250" cy="30" r="14" fill="#f4efdc"/><circle cx="245" cy="26" r="3.5" fill="#d8d0b4"/><circle cx="255" cy="35" r="2.5" fill="#d8d0b4"/>
+    <g><animateTransform attributeName="transform" type="translate" from="0 0" to="-400 0" dur="22s" repeatCount="indefinite"/>${[0, 400].map(o => [[40, 62, .9], [250, 48, .7], [150, 80, .6]].map(([x, y, s]) => `<g transform="translate(${x + o} ${y}) scale(${s})" fill="#fff" fill-opacity=".9"><circle r="10"/><circle cx="12" cy="-5" r="13"/><circle cx="26" r="10"/><rect width="26" height="10"/></g>`).join("")).join("")}</g>
+    <path d="M0 108 Q60 92 120 104 T240 100 T400 104 V130 H0z" fill="#5cbf4f"/><rect y="112" width="400" height="18" fill="#3d9a3a"/>
+    <path d="M44 112 l12-30 12 30z M300 112 l10-24 10 24z M330 112 l13-34 13 34z" fill="#2f9e57"/>
+    <rect x="170" y="108" width="60" height="6" fill="#b9bfcc"/><g fill="#ffd23f">${[0, 1, 2, 3, 4].map(i => `<rect x="${172 + i * 12}" y="108" width="6" height="2"/>`).join("")}</g>
+    <path d="M168 108 V58 M162 108 V58" stroke="#e8413b" stroke-width="2.5"/><path d="M162 104 L168 98 M162 94 L168 88 M162 84 L168 78 M162 74 L168 68" stroke="#e8413b" stroke-width="1.2"/>
+    ${[0, 1, 2].map(i => `<circle cx="200" cy="110" r="5" fill="#eef" opacity="0"><animate attributeName="r" values="4;16" dur="2s" begin="${i * .6}s" repeatCount="indefinite"/><animate attributeName="cx" values="200;${i % 2 ? 178 : 222}" dur="2s" begin="${i * .6}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="2s" begin="${i * .6}s" repeatCount="indefinite"/></circle>`).join("")}
+    <g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -150" keyTimes="0;.35;1" keySplines="0 0 1 1;.5 0 1 1" calcMode="spline" dur="4.5s" repeatCount="indefinite"/>
+      <path d="M194 105 Q200 128 206 105z" fill="#ff8a1f"><animate attributeName="d" values="M194 105 Q200 124 206 105z;M193 105 Q200 132 207 105z;M194 105 Q200 124 206 105z" dur=".18s" repeatCount="indefinite"/></path>
+      <path d="M196 105 Q200 116 204 105z" fill="#ffe066"/>
+      <path d="M192 102 L188 108 L194 104z M208 102 L212 108 L206 104z" fill="#e8413b"/>
+      <rect x="193" y="99" width="14" height="6" fill="#8d94a8"/>
+      <rect x="191" y="66" width="18" height="34" rx="2" fill="#f3f5f8"/><rect x="191" y="72" width="18" height="4" fill="#e8413b"/><rect x="191" y="90" width="18" height="3" fill="#e8413b"/>
+      <circle cx="200" cy="83" r="3.6" fill="#2f7cf6" stroke="#c9ced9" stroke-width="1.4"/>
+      <path d="M191 66 Q191 54 200 46 Q209 54 209 66z" fill="#e8413b"/>
+    </g>`, `<linearGradient id="rkSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3d8f"/><stop offset=".55" stop-color="#4a9ff0"/><stop offset="1" stop-color="#8fd3ff"/></linearGradient>`),
+  // Simon Adventures: a Simon disc flashing its pattern while a rocket and a submarine cruise by
+  simon: () => SVG(`
+    <rect width="400" height="130" fill="url(#smSky)"/>
+    ${[[24,16],[62,44],[104,14],[150,30],[262,18],[300,46],[346,12],[384,36]].map(([x,y],i) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#fff"><animate attributeName="opacity" values=".15;1;.15" dur="${2 + i % 3}s" repeatCount="indefinite"/></circle>`).join("")}
+    <rect y="104" width="400" height="26" fill="#1d6f96"/><path d="M0 104 Q25 99 50 104 T100 104 T150 104 T200 104 T250 104 T300 104 T350 104 T400 104" fill="none" stroke="#7fd6ff" stroke-width="2" opacity=".7"/>
+    <g transform="translate(200 64)">
+      <circle r="52" fill="#18181d"/>
+      ${[["#18a14f","M-3 -3V-45A42 42 0 0 0 -45 -3Z"],["#d52a2a","M3 -3V-45A42 42 0 0 1 45 -3Z"],["#1f63d8","M3 3V45A42 42 0 0 0 45 3Z"],["#e8b416","M-3 3V45A42 42 0 0 1 -45 3Z"]].map(([c,d],i) => `<path d="${d}" fill="${c}" fill-opacity=".45"><animate attributeName="fill-opacity" values=".45;1;.45;.45" keyTimes="0;.08;.22;1" dur="2.8s" begin="${i * .7}s" repeatCount="indefinite"/></path>`).join("")}
+      <circle r="17" fill="#18181d"/><circle r="13" fill="#ececf1"/>
+    </g>
+    <g><animateTransform attributeName="transform" type="translate" values="0 6;0 -6;0 6" dur="3s" repeatCount="indefinite"/>
+      <path d="M62 82 Q66 98 70 82z" fill="#ffb347"><animate attributeName="d" values="M62 82 Q66 98 70 82z;M62 82 Q66 92 70 82z;M62 82 Q66 98 70 82z" dur=".3s" repeatCount="indefinite"/></path>
+      <path d="M58 82 L54 88 L61 84z M74 82 L78 88 L71 84z" fill="#e8413b"/>
+      <rect x="59" y="52" width="14" height="30" rx="2" fill="#f3f5f8"/><circle cx="66" cy="64" r="3.4" fill="#2f7cf6" stroke="#c9ced9" stroke-width="1.3"/>
+      <path d="M59 52 Q59 42 66 35 Q73 42 73 52z" fill="#e8413b"/>
+    </g>
+    <g><animateTransform attributeName="transform" type="translate" values="-30 0;30 0;-30 0" dur="9s" repeatCount="indefinite"/>
+      <ellipse cx="320" cy="116" rx="26" ry="9" fill="#ffd23f"/><rect x="312" y="102" width="12" height="8" rx="2" fill="#ffd23f"/><rect x="318" y="96" width="2" height="7" fill="#c8963e"/>
+      <circle cx="312" cy="116" r="3.5" fill="#7fe3ff" stroke="#c8963e" stroke-width="1.5"/><circle cx="324" cy="116" r="3.5" fill="#7fe3ff" stroke="#c8963e" stroke-width="1.5"/>
+      <path d="M294 116 l-6 -5 v10z" fill="#c8963e"/>
+    </g>
+    <g transform="translate(292 58) rotate(8)"><rect x="-15" y="-15" width="30" height="30" rx="7" fill="#fff"/><circle r="11" fill="#ffb703"/><path d="M0 -7 L2 -2 L7 -2 L3 1 L4.5 6.5 L0 3 L-4.5 6.5 L-3 1 L-7 -2 L-2 -2z" fill="#fff"/></g>`,
+    `<linearGradient id="smSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121a4a"/><stop offset=".7" stop-color="#2e3a85"/><stop offset="1" stop-color="#3d5fb0"/></linearGradient>`),
+  // The Print Shop: a nozzle laying down a gear on a print bed
+  print: () => SVG(`<rect width="400" height="130" fill="#0d0d14"/><rect width="400" height="130" fill="url(#psGrid)"/>
+    <rect x="70" y="104" width="260" height="8" rx="2" fill="#1e1e2e"/>
+    <g transform="translate(200 78)"><g>${Array.from({length:40},(_,i)=>{const a=i/40*Math.PI*2,r=i%4<2?26:21;return `${i?"L":"M"}${(r*Math.cos(a)).toFixed(1)} ${(r*Math.sin(a)*0.45).toFixed(1)}`}).join(" ").replace(/^/,'<path d="')+'Z" fill="#00ff88" opacity=".85"/>'}<ellipse rx="8" ry="3.6" fill="#0d0d14"/></g></g>
+    <rect x="176" y="18" width="48" height="26" rx="4" fill="#1e1e2e" stroke="#2c2c44"/><path d="M190 44h20l-5 14h-10z" fill="#8d94a8"/><path d="M197 58h6l-3 6z" fill="#ffcc00"/>
+    <g fill="#ff8a3d"><circle cx="120" cy="84" r="9" opacity=".8"/><circle cx="286" cy="86" r="7" opacity=".8"/></g>`, grid("psGrid", 24, "#00ff88", .08)),
+  // anything new without its own scene yet
+  other: () => SVG(`<rect width="400" height="130" fill="#0d0d14"/><rect width="400" height="130" fill="url(#gnGrid)"/><circle cx="200" cy="72" r="34" fill="#00ff88" opacity=".08"/><path d="M182 72 h36 M200 54 v36" stroke="#00ff88" stroke-width="3" opacity=".6"/>`, grid("gnGrid", 24, "#00ff88", .08))
+};
+
+
+const $ = id => document.getElementById(id);
+const PLAY = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17l14-8.5z" fill="#1a1033"/></svg>`;
+$("grid").innerHTML = GAMES.map((g, i) => `
+  <button class="tile" type="button" data-i="${i}" style="--c:${g.c};--d:${g.d};--t:${g.t || "#fff"};--i:${i}" aria-label="Play ${g.name}">
+    <div class="art">${(BANNERS[g.art] || BANNERS.other)()}</div>
+    <div class="name"><span>${g.name}</span><span class="play">${PLAY}</span></div>
+  </button>`).join("");
+
+// Each game plays inside this page, so the Home button is always there and the iPad app never leaves the Game Room.
+function play(i, push = true){
+  const g = GAMES[i]; if (!g) return home(false);
+  const f = document.createElement("iframe");
+  f.id = "frame"; f.src = g.url; f.title = g.name;
+  f.allow = "fullscreen; autoplay; gamepad";
+  f.setAttribute("allowfullscreen", "");
+  const s = $("stage"); s.querySelector("iframe")?.remove(); s.appendChild(f);
+  s.style.setProperty("--c", g.c); s.style.setProperty("--t", g.t || "#fff");
+  $("title").textContent = g.name;
+  document.querySelector('meta[name="theme-color"]').content = g.c;
+  $("home").hidden = true; s.hidden = false;
+  if (push) history.pushState({ i }, "", "#" + g.url.replace(/\//g, ""));
+  f.addEventListener("load", () => { try { f.contentWindow.focus(); } catch (e) {} });
+}
+function home(push = true){
+  $("stage").querySelector("iframe")?.remove();   // removing the game stops its music and sounds
+  $("stage").hidden = true; $("home").hidden = false;
+  document.querySelector('meta[name="theme-color"]').content = "#3b2a8f";
+  if (push && location.hash) history.pushState(null, "", location.pathname);
+}
+$("grid").addEventListener("click", e => { const t = e.target.closest(".tile"); if (t) play(+t.dataset.i); });
+$("back").addEventListener("click", () => home());
+// Opening /kids/#rocket-builder goes straight to that game; the browser back button returns home
+function fromHash(){ const k = location.hash.slice(1), i = GAMES.findIndex(g => g.url.replace(/\//g, "") === k); i >= 0 ? play(i, false) : home(false); }
+addEventListener("popstate", fromHash);
+fromHash();
+// Stop pinch-zoom and double-tap zoom on the launcher itself
+document.addEventListener("gesturestart", e => e.preventDefault());
+</script>
+</body>
+</html>
