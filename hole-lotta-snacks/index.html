@@ -728,14 +728,14 @@ function renderSkins(){const t=starTotal();$('#skInfo').textContent=`★ ${t} st
 $('#skGrid').onclick=e=>{const b=e.target.closest('[data-sk]');if(!b)return;const k=SKINS.find(x=>x.id===b.dataset.sk);if(!skinOpen(k)){tone(220,.12,'square',.04);return}skin=k;save.skin=k.id;store();applySkin();tone(880,.1,'triangle',.06,1.3);renderSkins()};
 $('#skinBtn').onclick=()=>{renderSkins();showOv('#skins')};
 const hex=c=>'#'+c.toString(16).padStart(6,'0'),themeOf=n=>{const b=n%10===0;return THEMES[b?(n/10-1)%THEMES.length:(n-1)%THEMES.length]};
-function renderMenu(){const u=Math.min(save.u,LEVELS),pg=Math.floor((sel-1)/15),locked=false,best=save.s[sel]||0;
+function renderMenu(){const u=Math.min(save.u,LEVELS),pg=Math.floor((sel-1)/15),locked=sel>u,best=save.s[sel]||0;
  $('#wName').textContent=L.th.name;
  $('#wSub').textContent=locked?`Level ${sel} · Locked`:`Level ${sel} · ${L.arch} · ${L.items.length} things`+(best?' · '+'★'.repeat(best):'');
  $('#starTot').textContent=Object.values(save.s).reduce((a,b)=>a+b,0)+' / '+LEVELS*3;
  $('#snkTot').textContent=Object.keys(save.f).filter(k=>T[k]).length+' / '+Object.keys(T).length;
  $('#sndBtn').classList.toggle('off',!save.snd);
  $('#pgLbl').textContent=`Levels ${pg*15+1}–${Math.min(LEVELS,pg*15+15)}`;$('#pgPrev').disabled=pg===0;$('#pgNext').disabled=(pg+1)*15>=LEVELS;
- let h='';for(let n=pg*15+1;n<=Math.min(LEVELS,pg*15+15);n++){const st=save.s[n]||0,lk=false;
+ let h='';for(let n=pg*15+1;n<=Math.min(LEVELS,pg*15+15);n++){const st=save.s[n]||0,lk=n>u;
   h+=`<button class="bub${lk?' lock':''}${n===u?' cur':''}${n===sel?' sel':''}" data-l="${n}" style="--tc:${hex(themeOf(n).a)}" aria-label="Level ${n}${lk?', locked':''}"><span class="st">${'<i>★</i>'.repeat(st)}${'★'.repeat(3-st)}</span>${n}${n%10===0?'<em>BOSS</em>':''}</button>`}
  $('#bubbles').innerHTML=h;
  const pb=$('#playBtn');pb.classList.toggle('lock',locked);$('#playLbl').textContent=locked?'Locked':'Level '+sel}
@@ -759,10 +759,10 @@ function finish(){if(state!=='play')return;state='end';endJoy();finishing=0;
  if(stars){tone(523,.15,'triangle',.08);setTimeout(()=>tone(659,.15,'triangle',.08),130);setTimeout(()=>tone(784,.25,'triangle',.08),260)}else tone(300,.4,'sawtooth',.05,.5);
  setTimeout(()=>showOv('#end'),350)}
 
-$('#playBtn').onclick=()=>startLevel(sel);
+$('#playBtn').onclick=()=>{if(sel<=save.u)startLevel(sel);else{tone(220,.12,'square',.04);toast('Beat level '+save.u+' first',1100,1)}};
 $('#bubbles').onclick=e=>{const b=e.target.closest('[data-l]');if(b){audio();tone(700,.06,'sine',.05);select(+b.dataset.l)}};
-$('#pgPrev').onclick=()=>{const p=Math.floor((sel-1)/15)-1;select(p*15+1)};
-$('#pgNext').onclick=()=>{const p=Math.floor((sel-1)/15)+1;select(p*15+1)};
+$('#pgPrev').onclick=()=>{const p=Math.floor((sel-1)/15)-1;select(Math.min(save.u,p*15+15)>p*15?Math.min(save.u,p*15+15):p*15+1)};
+$('#pgNext').onclick=()=>{const p=Math.floor((sel-1)/15)+1;select(save.u>p*15?Math.min(save.u,p*15+15):p*15+1)};
 $('#sndBtn').onclick=()=>{save.snd=save.snd?0:1;store();audio();renderMenu()};
 $('#colBtn').onclick=()=>{const nT=Object.keys(T).length,found=Object.keys(save.f).filter(k=>T[k]).length;
  $('#colInfo').textContent=`${found} of ${nT} found. Swallow something to add it.`;
