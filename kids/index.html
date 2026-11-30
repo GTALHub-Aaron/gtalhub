@@ -56,7 +56,14 @@ display:flex;align-items:center;gap:14px;background:var(--c,#3b2a8f)}
 display:flex;align-items:center;gap:8px;font:700 20px var(--font);box-shadow:0 4px 0 rgba(0,0,0,.25)}
 #back:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
 #back svg{width:30px;height:30px}
-#title{font-weight:700;font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--t,#fff)}
+#title{flex:1;font-weight:700;font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--t,#fff)}
+.refresh{appearance:none;border:0;cursor:pointer;width:50px;height:50px;flex:none;border-radius:50%;background:#fff;color:var(--ink);
+display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.refresh:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.refresh svg{width:28px;height:28px}
+.refresh.spin svg{animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#reloadAll{position:absolute;right:0;top:50%;margin-top:-25px;opacity:.9}
 #frame{flex:1;width:100%;border:0;display:block;background:#000}
 @media (prefers-reduced-motion:reduce){.tile{animation:none}}
 </style>
@@ -67,6 +74,7 @@ display:flex;align-items:center;gap:8px;font:700 20px var(--font);box-shadow:0 4
 <header>
 <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="16" width="56" height="34" rx="17" fill="#ffcc00" stroke="#1a1033" stroke-width="3"/><path d="M16 33h12M22 27v12" stroke="#1a1033" stroke-width="5" stroke-linecap="round"/><circle cx="42" cy="29" r="4" fill="#ff5c7a" stroke="#1a1033" stroke-width="2"/><circle cx="49" cy="37" r="4" fill="#00cc88" stroke="#1a1033" stroke-width="2"/></svg>
 <h1>Game Room</h1>
+<button class="refresh" id="reloadAll" type="button" aria-label="Refresh the Game Room"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 16a10 10 0 1 1-3-7.1" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M24.5 3.5v6.5H18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </header>
 <div class="grid" id="grid"></div>
 </main>
@@ -75,6 +83,7 @@ display:flex;align-items:center;gap:8px;font:700 20px var(--font);box-shadow:0 4
 <div class="bar">
 <button id="back" type="button" aria-label="Back to all games"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 15 16 5l12 10" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 13v13h6v-7h4v7h6V13" fill="#ffcc00" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Home</button>
 <span id="title"></span>
+<button class="refresh" id="reloadGame" type="button" aria-label="Refresh this game"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 16a10 10 0 1 1-3-7.1" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M24.5 3.5v6.5H18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
 </div>
 
@@ -436,12 +445,27 @@ function home(push = true){
 }
 $("grid").addEventListener("click", e => { const t = e.target.closest(".tile"); if (t) play(+t.dataset.i); });
 $("back").addEventListener("click", () => home());
+// Refresh buttons: a fresh ?r= number makes the iPad fetch the newest copy instead of a saved one
+const fresh = u => navigator.onLine === false ? u : u + (u.includes("?") ? "&" : "?") + "r=" + Date.now();
+$("reloadGame").addEventListener("click", e => {
+  const f = $("frame"), g = GAMES.find(x => x.name === $("title").textContent); if (!f || !g) return;
+  e.currentTarget.classList.add("spin"); f.addEventListener("load", () => $("reloadGame").classList.remove("spin"), { once: true });
+  f.src = fresh(g.url);
+});
+$("reloadAll").addEventListener("click", e => { e.currentTarget.classList.add("spin"); location.replace(fresh(location.pathname) + location.hash); });
 // Opening /kids/#rocket-builder goes straight to that game; the browser back button returns home
 function fromHash(){ const k = location.hash.slice(1), i = GAMES.findIndex(g => g.url.replace(/\//g, "") === k); i >= 0 ? play(i, false) : home(false); }
 addEventListener("popstate", fromHash);
+if (location.search) history.replaceState(history.state, "", location.pathname + location.hash);
 fromHash();
 // Stop pinch-zoom and double-tap zoom on the launcher itself
 document.addEventListener("gesturestart", e => e.preventDefault());
+// Offline support: saves this game on the device (see sw.js)
+try{if('serviceWorker' in navigator&&/(^|\.)gtalhub\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  // Also set up every game's offline copy now, so each one works without internet even if he hasn't opened it yet
+  GAMES.forEach(g => navigator.serviceWorker.register(g.url + 'sw.js', { scope: g.url }).catch(()=>{}));
+}}catch(e){}
 </script>
 </body>
 </html>
