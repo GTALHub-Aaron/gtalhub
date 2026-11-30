@@ -3408,6 +3408,8 @@ function frame(now){
  }else if(ND.on){ndUpdate(dt);ndRender(now/1000)}else if(HUB.on){hubUpdate(dt);hubRender(now/1000)}else menuBg(now/1000);
 }
 loadSave();resize();initOverlays();applyItemsPos();{const g=baseTick();if(g>=1)setTimeout(()=>toast(`+${fmtN(g)} ATP made while you were away`),600)}showMenu();cloudInit();updSoundChip();requestAnimationFrame(frame);
+// Offline support: saves this game on the device (see sw.js)
+try{if('serviceWorker' in navigator&&/(^|\.)gtalhub\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 </script>
 </body>
 </html>
