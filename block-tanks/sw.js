@@ -2,7 +2,7 @@
    First visit with internet: saves the game, its icons and its font on the device.
    After that it opens without internet. When online, it still fetches the newest page first,
    so updates show up right away. Bump VERSION whenever these files change. */
-const VERSION = 'block-tanks-v1';
+const VERSION = 'block-tanks-v5';
 const CORE = ['./', './index.html'];
 const LIBS = ['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Lilita+One&display=swap';
