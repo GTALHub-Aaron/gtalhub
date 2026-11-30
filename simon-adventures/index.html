@@ -605,5 +605,7 @@ drawSky();updateCount();requestAnimationFrame(frame);
 if(document.fonts)document.fonts.ready.then(()=>{if($('#levels').classList.contains('on'))showLevels(S.mode)});
 }
 
+// Offline support: saves this game on the device (see sw.js)
+try{if('serviceWorker' in navigator&&/(^|\.)gtalhub\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 </script>
 </body></html>
