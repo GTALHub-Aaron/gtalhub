@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>House Sale Prep | GTALHub</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical, calm, a shared to-do for two people on their phones
+   IDEA: a yard "For Sale" sign: white board, sign-red accent, bold sign lettering
+   PICTURE: the working room list itself, top of the page
+   COLOUR and TYPE: white ground, near-black ink, sign red #c8332b, warm gray; Archivo wide
+   LAYOUT: single column up to 760px, sticky summary, collapsible room cards */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#1b1c1e,#f1efec);--mute:light-dark(#6d6a66,#a29e98);--line:light-dark(#e6e2dc,#2c2a28);--card:light-dark(#faf8f5,#1b1a19);--red:light-dark(#c8332b,#ec5a50);--redsoft:light-dark(#fbe7e5,#3a1d1b);--amb:light-dark(#8a5a00,#e0b050);--ambsoft:light-dark(#fbf0d9,#33280f);--gry:light-dark(#5f6b72,#a9b4ba);--grysoft:light-dark(#eceff1,#24282b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,14px) 80px}
+header{display:flex;align-items:flex-end;gap:14px;border-top:8px solid var(--red);padding-top:16px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0;font-stretch:115%;font-weight:800;text-wrap:balance}
+.sub{color:var(--mute);font-size:14px;margin:4px 0 0}
+#status{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap;padding-bottom:4px}
+.sum{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat b{display:block;font-size:clamp(22px,5vw,30px);font-stretch:112%;line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
+.stat.red b{color:var(--red)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.room{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--card);overflow:hidden}
+.rhead{all:unset;box-sizing:border-box;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:14px 16px;cursor:pointer;min-height:56px}
+.rhead:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.chev{width:10px;height:10px;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);transform:rotate(-45deg);transition:transform .15s;justify-self:center}
+.room.open .chev{transform:rotate(45deg)}
+.rname{font-weight:700;font-size:18px;font-stretch:108%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rcount{font-size:13px;color:var(--mute);white-space:nowrap;text-align:right}
+.rcount .must{color:var(--red);font-weight:600}
+.bar{grid-column:2/4;height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red)}
+.room.done .bar i{background:var(--gry)}
+.rbody{display:none;border-top:1px solid var(--line);background:var(--bg)}
+.room.open .rbody{display:block}
+.task{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:start;border-bottom:1px solid var(--line)}
+.tick{all:unset;box-sizing:border-box;width:44px;height:48px;display:grid;place-items:center;cursor:pointer}
+.tick span{width:22px;height:22px;border:2px solid var(--mute);border-radius:6px;display:grid;place-items:center}
+.task.is-done .tick span{background:var(--gry);border-color:var(--gry)}
+.task.is-done .tick span::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.tmain{all:unset;box-sizing:border-box;padding:12px 14px 12px 0;cursor:pointer;display:block}
+.ttext{display:block;overflow-wrap:anywhere}
+.task.is-done .ttext{text-decoration:line-through;color:var(--mute)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;font-size:12.5px;color:var(--mute)}
+.tag{border-radius:5px;padding:1px 7px;font-weight:600;white-space:nowrap}
+.p-must{background:var(--redsoft);color:var(--red)}.p-should{background:var(--ambsoft);color:var(--amb)}.p-nice{background:var(--grysoft);color:var(--gry)}
+.note{font-style:italic}
+.empty{padding:14px 16px;color:var(--mute);font-size:14px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;padding:10px 12px}
+input,select,textarea{font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:9px 10px;min-height:44px;width:100%}
+.btn{border:0;border-radius:8px;background:var(--red);color:#fff;font-weight:700;padding:0 16px;min-height:44px;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.btn.danger{background:transparent;color:var(--red);border:1px solid var(--red);font-weight:600}
+.rtools{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
+.rtools .btn{font-size:14px;min-height:40px;padding:0 12px}
+.newroom{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:16px}
+.foot{font-size:13px;color:var(--mute);margin-top:18px}
+.sheet{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.on{display:flex}
+.panel{background:var(--bg);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:18px 18px 22px;max-height:92vh;overflow:auto}
+@media(min-width:620px){.sheet{align-items:center}.panel{border-radius:16px}}
+.panel h2{margin:0 0 12px;font-size:20px;font-stretch:110%}
+.panel label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:44px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.actions .grow{flex:1}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:30;font-size:14px;max-width:calc(100% - 28px)}
+#toast.on{display:flex}
+#toast button{background:transparent;border:0;color:var(--red);font-weight:700;min-height:36px}
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.gbox{width:100%;max-width:380px;border-top:8px solid var(--red);padding-top:18px}
+.gbox label{display:block;font-size:13px;color:var(--mute);margin:14px 0 4px}
+.gbox .btn{width:100%;margin-top:18px}
+.gerr{color:var(--red);font-size:14px;min-height:1.4em;margin:10px 0 0}
+.foot a,.linkbtn{color:var(--red)}
+.linkbtn{background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer;min-height:0}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.chev{transition:none}}
+@media(max-width:420px){.add{grid-template-columns:minmax(0,1fr) auto}.add select{grid-column:1}.stat span{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="gate" id="gate" hidden>
+  <form class="gbox" id="signin">
+    <h1>House Sale Prep</h1>
+    <p class="sub">Sign in with your GTALHub account.</p>
+    <label for="gEmail">Email</label><input id="gEmail" type="email" autocomplete="username" required>
+    <label for="gPass">Password</label><input id="gPass" type="password" autocomplete="current-password" required>
+    <button class="btn" type="submit" id="gBtn">Sign in</button>
+    <p class="gerr" id="gErr" role="alert"></p>
+    <p class="foot">Forgot your password? Reset it from the <a href="/weigh-off/">Weigh-Off</a> sign-in, then come back.</p>
+  </form>
+  <div class="gbox" id="denied" hidden>
+    <h1>No access</h1>
+    <p class="sub">This list is private, and <b id="dEmail"></b> isn’t one of the accounts allowed to open it.</p>
+    <button class="btn ghost" id="dOut">Sign out</button>
+  </div>
+</div>
+<div class="wrap" id="app" hidden>
+  <header>
+    <div>
+      <h1>Get the house ready</h1>
+      <p class="sub">Tap a room to open its list. Changes show up on both phones.</p>
+    </div>
+    <div id="status">Loading…</div>
+  </header>
+  <div class="sum">
+    <div class="stats" id="stats"></div>
+    <div class="filters" role="group" aria-label="Filter">
+      <button class="chip" data-f="all" aria-pressed="true">Everything</button>
+      <button class="chip" data-f="must" aria-pressed="false">Must-dos only</button>
+      <button class="chip" id="hideDone" aria-pressed="false">Hide done</button>
+      <button class="chip" id="expandAll" aria-pressed="false">Open all</button>
+    </div>
+  </div>
+  <main id="rooms"></main>
+  <form class="newroom" id="newRoom">
+    <input id="newRoomName" placeholder="Add a room or area" aria-label="New room name" maxlength="60">
+    <button class="btn" type="submit">Add room</button>
+  </form>
+  <p class="foot">Signed in as <span id="who"></span> · <button class="linkbtn" id="signOut">Sign out</button></p>
+</div>
+
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h2 id="sheetTitle">Edit task</h2>
+    <label for="fText">Task</label>
+    <textarea id="fText" rows="2" maxlength="200"></textarea>
+    <label>Priority</label>
+    <div class="seg" id="fPri">
+      <button type="button" data-p="must">Must do</button>
+      <button type="button" data-p="should">Should do</button>
+      <button type="button" data-p="nice">Nice to have</button>
+    </div>
+    <div class="row2">
+      <div><label for="fCost">Est. cost ($)</label><input id="fCost" inputmode="decimal" placeholder="0"></div>
+      <div><label for="fWho">Who</label><input id="fWho" list="whoList" placeholder="Anyone" maxlength="40"></div>
+    </div>
+    <datalist id="whoList"><option value="Aaron"><option value="Caitlin"><option value="Both"><option value="Contractor"></datalist>
+    <label for="fNote">Notes</label>
+    <textarea id="fNote" rows="2" maxlength="400" placeholder="e.g. realtor suggested this"></textarea>
+    <label for="fRoom">Room</label>
+    <select id="fRoom"></select>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="mUp" aria-label="Move up">↑ Up</button>
+      <button type="button" class="btn ghost" id="mDown" aria-label="Move down">↓ Down</button>
+      <button type="button" class="btn danger" id="mDel">Delete</button>
+      <span class="grow"></span>
+      <button type="button" class="btn ghost" id="mCancel">Cancel</button>
+      <button type="button" class="btn" id="mSave">Save</button>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SB_URL = 'https://hjwuluhdiczmssldyeus.supabase.co';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PRI = {must:'Must do', should:'Should do', nice:'Nice to have'};
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+const setStatus = t => { $('#status').textContent = t; };
+
+// The site's public (publishable) Supabase key lives on the GTALHub apps page; read it from there
+// so this page uses the same project and the same sign-in.
+async function getKey() {
+  const t = await fetch('/apps/', {cache: 'no-store'}).then(r => r.text());
+  const m = t.match(/sb_publishable_[\w-]+/);
+  if (!m) throw new Error('no key');
+  return m[0];
+}
+
+let sb, S = {rooms: [], seq: 0}, rev = 0, queue = [], busy = false, retryT = null;
+let filter = 'all', hideDone = false, openSet = new Set();
+try { hideDone = localStorage.getItem('hp-hide') === '1'; } catch (e) {}
+try { const o = JSON.parse(localStorage.getItem('hp-open')); if (Array.isArray(o)) openSet = new Set(o); } catch (e) {}
+const keepOpen = () => { try { localStorage.setItem('hp-open', JSON.stringify([...openSet])); } catch (e) {} };
+const nid = p => p + Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2, 5);
+const room = id => S.rooms.find(r => r.id === id);
+const findTask = id => { for (const r of S.rooms) { const i = r.tasks.findIndex(t => t.id === id); if (i > -1) return [r, i]; } return [null, -1]; };
+function swap(arr, i, j) { if (i < 0 || j < 0 || j >= arr.length) return false; [arr[i], arr[j]] = [arr[j], arr[i]]; return true; }
+
+// ---------- saving: every change is a small function, replayed on top of the newest list if both of you edit at once
+function mutate(fn) { try { fn(S); } catch (e) {} queue.push(fn); render(); setStatus('Saving…'); flush(); }
+async function flush() {
+  if (busy || !queue.length) return;
+  busy = true; clearTimeout(retryT);
+  const batch = queue.splice(0);
+  const { data, error } = await sb.rpc('house_prep_save', { p_doc: S, p_rev: rev });
+  busy = false;
+  if (error) { queue.unshift(...batch); setStatus('Offline, will retry'); retryT = setTimeout(flush, 4000); return; }
+  if (data.ok) { rev = data.rev; setStatus(queue.length ? 'Saving…' : 'Saved'); }
+  else {
+    S = data.doc; rev = data.rev;
+    for (const f of batch) { try { f(S); } catch (e) {} }
+    queue.unshift(...batch); render();
+  }
+  if (queue.length) flush();
+}
+async function load() {
+  const { data, error } = await sb.from('house_prep').select('doc,rev').eq('id', 1).maybeSingle();
+  if (error) throw error;
+  if (!data) return false;
+  if (!queue.length && !busy && data.rev !== rev) { S = data.doc; rev = data.rev; render(); }
+  return true;
+}
+
+function visible(t) { return !(hideDone && t.done) && !(filter === 'must' && t.p !== 'must'); }
+function render() {
+  const all = S.rooms.flatMap(r => r.tasks);
+  const left = all.filter(t => !t.done);
+  const mustLeft = left.filter(t => t.p === 'must').length;
+  const costLeft = left.reduce((a, t) => a + (+t.cost || 0), 0);
+  $('#stats').innerHTML =
+    `<div class="stat"><b>${all.length - left.length}/${all.length}</b><span>tasks done</span></div>` +
+    `<div class="stat red"><b>${mustLeft}</b><span>must-dos left</span></div>` +
+    `<div class="stat"><b>${money(costLeft)}</b><span>est. cost left</span></div>`;
+  $('#hideDone').setAttribute('aria-pressed', hideDone);
+  document.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === filter));
+  $('#expandAll').textContent = S.rooms.length && S.rooms.every(r => openSet.has(r.id)) ? 'Close all' : 'Open all';
+  $('#rooms').innerHTML = S.rooms.map((r, ri) => {
+    const n = r.tasks.length, d = r.tasks.filter(t => t.done).length;
+    const m = r.tasks.filter(t => !t.done && t.p === 'must').length;
+    const shown = r.tasks.filter(visible);
+    const open = openSet.has(r.id);
+    return `<section class="room${open ? ' open' : ''}${n && d === n ? ' done' : ''}" data-r="${esc(r.id)}">
+      <button class="rhead" data-act="toggle" aria-expanded="${open}">
+        <span class="chev"></span><span class="rname">${esc(r.name)}</span>
+        <span class="rcount">${m ? `<span class="must">${m} must</span> · ` : ''}${d} of ${n} done</span>
+        <span class="bar"><i style="width:${n ? Math.round(d / n * 100) : 0}%"></i></span>
+      </button>
+      <div class="rbody">
+        ${shown.length ? shown.map(t => `<div class="task${t.done ? ' is-done' : ''}" data-t="${esc(t.id)}">
+          <button class="tick" data-act="tick" aria-label="${t.done ? 'Mark not done' : 'Mark done'}: ${esc(t.t)}"><span></span></button>
+          <button class="tmain" data-act="edit"><span class="ttext">${esc(t.t)}</span>
+            <span class="meta"><span class="tag p-${esc(t.p)}">${PRI[t.p] || ''}</span>${+t.cost ? `<span>${money(+t.cost)}</span>` : ''}${t.who ? `<span>${esc(t.who)}</span>` : ''}${t.note ? `<span class="note">${esc(t.note)}</span>` : ''}</span>
+          </button></div>`).join('') : `<div class="empty">${n ? 'Nothing matches this filter.' : 'No tasks yet. Add the first one below.'}</div>`}
+        <form class="add" data-act="add">
+          <input name="t" placeholder="Add a task" aria-label="New task for ${esc(r.name)}" maxlength="200">
+          <select name="p" aria-label="Priority"><option value="must">Must</option><option value="should" selected>Should</option><option value="nice">Nice</option></select>
+          <button class="btn" type="submit">Add</button></form>
+        <div class="rtools">
+          <button class="btn ghost" data-act="rename">Rename</button>
+          <button class="btn ghost" data-act="rup" ${ri ? '' : 'disabled'} aria-label="Move room up">↑</button>
+          <button class="btn ghost" data-act="rdown" ${ri < S.rooms.length - 1 ? '' : 'disabled'} aria-label="Move room down">↓</button>
+          <button class="btn danger" data-act="rdel">Delete room</button></div>
+      </div></section>`;
+  }).join('') || '<p class="empty">No rooms yet. Add one below.</p>';
+}
+
+let undoFn = null, toastT = null;
+function toast(msg, undo) {
+  undoFn = undo; $('#toastMsg').textContent = msg; $('#toast').classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('on'), 6000);
+}
+$('#toastUndo').addEventListener('click', () => { if (undoFn) { mutate(undoFn); undoFn = null; } $('#toast').classList.remove('on'); });
+
+$('#rooms').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'FORM') return;
+  const rEl = b.closest('[data-r]'); const rid = rEl && rEl.dataset.r; const r = room(rid); if (!r) return;
+  const act = b.dataset.act, tid = b.closest('[data-t]')?.dataset.t;
+  if (act === 'toggle') { openSet.has(rid) ? openSet.delete(rid) : openSet.add(rid); keepOpen(); render(); }
+  else if (act === 'tick') { const now = !findTask(tid)[0].tasks[findTask(tid)[1]].done; mutate(D => { const x = D.rooms.flatMap(q => q.tasks).find(t => t.id === tid); if (x) x.done = now; }); }
+  else if (act === 'edit') openSheet(tid);
+  else if (act === 'rename') renameRoom(r, rEl);
+  else if (act === 'rup' || act === 'rdown') { const d = act === 'rup' ? -1 : 1; mutate(D => { const i = D.rooms.findIndex(q => q.id === rid); swap(D.rooms, i, i + d); }); }
+  else if (act === 'rdel') {
+    const copy = JSON.parse(JSON.stringify(r)), at = S.rooms.indexOf(r);
+    mutate(D => { D.rooms = D.rooms.filter(q => q.id !== rid); });
+    toast(`Deleted “${copy.name}”`, D => { if (!D.rooms.some(q => q.id === copy.id)) D.rooms.splice(Math.min(at, D.rooms.length), 0, copy); });
+  }
+});
+
+function renameRoom(r, rEl) {
+  const tools = rEl.querySelector('.rtools'); tools.innerHTML = '';
+  const inp = document.createElement('input'); inp.value = r.name; inp.maxLength = 60; inp.setAttribute('aria-label', 'Room name'); inp.style.flex = '1 1 180px';
+  const ok = document.createElement('button'); ok.className = 'btn'; ok.textContent = 'Save name';
+  const no = document.createElement('button'); no.className = 'btn ghost'; no.textContent = 'Cancel';
+  tools.append(inp, ok, no); inp.focus(); inp.select();
+  const done = keep => { const v = inp.value.trim(); if (keep && v && v !== r.name) mutate(D => { const q = D.rooms.find(z => z.id === r.id); if (q) q.name = v; }); else render(); };
+  ok.onclick = () => done(true); no.onclick = () => done(false);
+  inp.onkeydown = ev => { if (ev.key === 'Enter') done(true); if (ev.key === 'Escape') done(false); };
+}
+
+$('#rooms').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, rid = f.closest('[data-r]').dataset.r;
+  const t = f.t.value.trim(); if (!t) return;
+  const task = {id: nid('t'), t, p: f.p.value, cost: 0, who: '', done: false, note: ''};
+  if (filter === 'must' && task.p !== 'must') filter = 'all';
+  mutate(D => { const q = D.rooms.find(z => z.id === rid); if (q && !q.tasks.some(x => x.id === task.id)) q.tasks.push({...task}); });
+  const nf = document.querySelector(`[data-r="${CSS.escape(rid)}"] .add input`); nf && nf.focus();
+});
+
+$('#newRoom').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('#newRoomName').value.trim(); if (!v) return;
+  const id = nid('r'); openSet.add(id); keepOpen(); $('#newRoomName').value = '';
+  mutate(D => { if (!D.rooms.some(q => q.id === id)) D.rooms.push({id, name: v, tasks: []}); });
+});
+
+document.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => { filter = b.dataset.f; render(); }));
+$('#hideDone').addEventListener('click', () => { hideDone = !hideDone; try { localStorage.setItem('hp-hide', hideDone ? '1' : '0'); } catch (e) {} render(); });
+$('#expandAll').addEventListener('click', () => { const all = S.rooms.every(r => openSet.has(r.id)); openSet = new Set(all ? [] : S.rooms.map(r => r.id)); keepOpen(); render(); });
+
+// ---------- edit sheet
+let cur = null, curPri = 'should';
+function openSheet(tid) {
+  const [r, i] = findTask(tid); if (!r) return; const t = r.tasks[i]; cur = tid;
+  $('#fText').value = t.t; $('#fCost').value = +t.cost ? t.cost : ''; $('#fWho').value = t.who || ''; $('#fNote').value = t.note || '';
+  curPri = t.p; setPri();
+  $('#fRoom').innerHTML = S.rooms.map(x => `<option value="${esc(x.id)}"${x.id === r.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
+  $('#sheet').classList.add('on'); $('#sheet').setAttribute('aria-hidden', 'false'); $('#fText').focus();
+}
+function closeSheet() { $('#sheet').classList.remove('on'); $('#sheet').setAttribute('aria-hidden', 'true'); cur = null; }
+function setPri() { document.querySelectorAll('#fPri button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === curPri)); }
+document.querySelectorAll('#fPri button').forEach(b => b.addEventListener('click', () => { curPri = b.dataset.p; setPri(); }));
+$('#mSave').addEventListener('click', () => {
+  if (!cur) return; const tid = cur;
+  const v = { t: $('#fText').value.trim(), p: curPri, cost: Math.max(0, parseFloat($('#fCost').value.replace(/[$,]/g, '')) || 0),
+    who: $('#fWho').value.trim(), note: $('#fNote').value.trim(), to: $('#fRoom').value };
+  openSet.add(v.to); keepOpen(); closeSheet();
+  mutate(D => {
+    let src, i = -1; for (const q of D.rooms) { i = q.tasks.findIndex(x => x.id === tid); if (i > -1) { src = q; break; } }
+    if (!src) return; const t = src.tasks[i];
+    if (v.t) t.t = v.t; t.p = v.p; t.cost = v.cost; t.who = v.who; t.note = v.note;
+    const dst = D.rooms.find(q => q.id === v.to);
+    if (dst && dst !== src) { src.tasks.splice(i, 1); dst.tasks.push(t); }
+  });
+});
+const move = d => { if (!cur) return; const tid = cur; mutate(D => { for (const q of D.rooms) { const i = q.tasks.findIndex(x => x.id === tid); if (i > -1) { swap(q.tasks, i, i + d); return; } } }); };
+$('#mUp').addEventListener('click', () => move(-1));
+$('#mDown').addEventListener('click', () => move(1));
+$('#mDel').addEventListener('click', () => {
+  if (!cur) return; const tid = cur; const [r, i] = findTask(tid); const copy = {...r.tasks[i]}, rid = r.id;
+  closeSheet();
+  mutate(D => { for (const q of D.rooms) q.tasks = q.tasks.filter(x => x.id !== tid); });
+  toast(`Deleted “${copy.t}”`, D => { const q = D.rooms.find(z => z.id === rid) || D.rooms[0]; if (q && !D.rooms.some(z => z.tasks.some(x => x.id === tid))) q.tasks.splice(Math.min(i, q.tasks.length), 0, copy); });
+});
+$('#mCancel').addEventListener('click', closeSheet);
+$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur) closeSheet(); });
+
+// ---------- sign-in and live updates
+function show(which) { $('#gate').hidden = which === 'app'; $('#app').hidden = which !== 'app'; $('#signin').hidden = which !== 'signin'; $('#denied').hidden = which !== 'denied'; }
+let channel = null;
+async function enter(session) {
+  const email = session.user.email || '';
+  let ok = false;
+  try { ok = await load(); } catch (e) { ok = false; }
+  if (!ok) { $('#dEmail').textContent = email; show('denied'); return; }
+  $('#who').textContent = email; show('app'); setStatus('Up to date');
+  if (!openSet.size && S.rooms[0]) openSet.add(S.rooms[0].id);
+  render();
+  if (!channel) channel = sb.channel('house-prep')
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'house_prep' }, p => {
+      const n = p.new; if (!n || !n.doc || n.rev <= rev || queue.length || busy) return;
+      S = n.doc; rev = n.rev; render(); setStatus('Updated');
+    }).subscribe();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && sb && !$('#app').hidden) load().catch(() => {}); });
+
+$('#signin').addEventListener('submit', async e => {
+  e.preventDefault(); $('#gErr').textContent = ''; $('#gBtn').disabled = true; $('#gBtn').textContent = 'Signing in…';
+  const { data, error } = await sb.auth.signInWithPassword({ email: $('#gEmail').value.trim(), password: $('#gPass').value });
+  $('#gBtn').disabled = false; $('#gBtn').textContent = 'Sign in';
+  if (error) { $('#gErr').textContent = /invalid/i.test(error.message) ? 'That email and password don’t match.' : error.message; return; }
+  enter(data.session);
+});
+const out = async () => { if (channel) { sb.removeChannel(channel); channel = null; } await sb.auth.signOut(); S = {rooms: [], seq: 0}; rev = 0; show('signin'); };
+$('#signOut').addEventListener('click', out);
+$('#dOut').addEventListener('click', out);
+
+try {
+  sb = createClient(SB_URL, await getKey());
+  const { data } = await sb.auth.getSession();
+  if (data.session) enter(data.session); else show('signin');
+} catch (e) {
+  show('signin'); $('#gErr').textContent = 'Couldn’t reach GTALHub. Check your connection and reload.';
+}
+</script>
+</body>
+</html>
