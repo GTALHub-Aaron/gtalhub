@@ -481,6 +481,8 @@ function showResult(){const h=maxH,old=best,rec=h>old+.5;if(rec){best=h;store.se
 addEventListener('resize',size);
 showCoins();sndIcon();renderTabs();renderCh();renderItems();size();stats();PH=panel.offsetHeight;place();requestAnimationFrame(frame);
 }
+// Offline support: saves this game on the device (see sw.js)
+try{if('serviceWorker' in navigator&&/(^|\.)gtalhub\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 </script>
 </body>
 </html>
