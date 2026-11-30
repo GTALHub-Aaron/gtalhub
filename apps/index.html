@@ -362,6 +362,29 @@ const BANNERS = {
     `<linearGradient id="rsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16124a"/><stop offset=".55" stop-color="#5b2d7a"/><stop offset=".9" stop-color="#e0624a"/><stop offset="1" stop-color="#ffb35c"/></linearGradient>`);
   },
 
+  // Hole Lotta Snacks: fruit slides across a pink checker table and drops into a blue-rimmed hole while a green rival prowls
+  hole: () => {
+    const items = [
+      ["o", 420, 60, 0], ["a", 430, 96, -.6], ["o", -30, 92, -1.2], ["m", -40, 58, -1.8], ["a", 200, 150, -2.4], ["o", 380, 128, -3], ["m", 20, 140, -3.6]
+    ];
+    const shape = k => k === "o" ? `<circle r="9" fill="#ff9a1f"/><circle r="6.5" fill="#ffd36a"/><path d="M-6 0H6M0 -6V6M-4.5 -4.5L4.5 4.5M-4.5 4.5L4.5 -4.5" stroke="#fff3d0" stroke-width=".8"/>`
+      : k === "a" ? `<circle r="8" fill="#e8322f"/><circle cx="-2.5" cy="-2.5" r="2.2" fill="#fff" opacity=".45"/><rect x="-.8" y="-12" width="1.6" height="5" fill="#6b3d1f"/><ellipse cx="3" cy="-10" rx="3.5" ry="1.6" fill="#4fb33a"/>`
+      : `<path d="M-11 4 A11 11 0 0 1 11 4Z" fill="#3aa847"/><path d="M-9 3 A9 9 0 0 1 9 3Z" fill="#ff4d5a"/><circle cx="-3" cy="-1" r=".9" fill="#2a1a1a"/><circle cx="3" cy="-1" r=".9" fill="#2a1a1a"/>`;
+    const D = 'dur="4.2s" repeatCount="indefinite"';
+    return SVG(`
+    <rect width="400" height="130" fill="#f58bc4"/><rect width="400" height="130" fill="url(#hlGrid)"/>
+    <g opacity=".95">${[[60, 34], [92, 30], [124, 30], [300, 30], [332, 34]].map(([x, y]) => `<g transform="translate(${x} ${y})">${shape("o")}</g>`).join("")}</g>
+    <ellipse cx="200" cy="80" rx="40" ry="17" fill="#050308"/><ellipse cx="200" cy="83" rx="30" ry="11" fill="#1c1430"/>
+    ${items.map(([k, x, y, b]) => `<g><animateTransform attributeName="transform" type="translate" values="${x} ${y};200 80;200 86" keyTimes="0;.82;1" ${D} begin="${b}s"/>
+      <g><animateTransform attributeName="transform" type="scale" values="1;1;.15" keyTimes="0;.8;1" ${D} begin="${b}s"/><animate attributeName="opacity" values="1;1;0" keyTimes="0;.85;1" ${D} begin="${b}s"/>${shape(k)}</g></g>`).join("")}
+    <ellipse cx="200" cy="80" rx="40" ry="17" fill="none" stroke="#2f7cf6" stroke-width="6"/><ellipse cx="200" cy="77.5" rx="40" ry="16" fill="none" stroke="#8fd0ff" stroke-width="1.6" opacity=".9"/>
+    <g><animateTransform attributeName="transform" type="translate" values="330 98;300 108;330 98" dur="5s" repeatCount="indefinite"/>
+      <ellipse rx="16" ry="7" fill="#050308"/><ellipse rx="16" ry="7" fill="none" stroke="#3fd04a" stroke-width="3.5"/>
+      <rect x="-15" y="-21" width="30" height="11" rx="5" fill="#3fd04a"/><text y="-12.6" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="7.5" fill="#fff">PIP</text></g>
+    <text x="200" y="48" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="13" fill="#ffd23a" stroke="#1b1f3b" stroke-width="1.2" opacity="0">+1<animate attributeName="opacity" values="0;1;0" keyTimes="0;.15;.4" dur="1.4s" repeatCount="indefinite"/></text>`,
+      grid("hlGrid", 26, "#ffffff", .22));
+  },
+
   // Block Tanks: a voxel tank lobs a shell across the water and blows a chunk out of the enemy's cover
   tank: () => {
     const T = 'dur="3s" repeatCount="indefinite"';
@@ -451,7 +474,7 @@ const BANNERS = {
 };
 function bannerFor(a) {
   const k = `${a.url} ${a.name}`.toLowerCase();
-  return (/simon/.test(k) ? BANNERS.simon : /tank/.test(k) ? BANNERS.tank : /rocket/.test(k) ? BANNERS.rocket : /stunt|rooftop/.test(k) ? BANNERS.stunt : /mirror/.test(k) ? BANNERS.mirror : /gift|exchange/.test(k) ? BANNERS.gift : /pioneer/.test(k) ? BANNERS.pfm : /weigh/.test(k) ? BANNERS.weigh : /aura|pack/.test(k) ? BANNERS.aura
+  return (/hole|snack/.test(k) ? BANNERS.hole : /simon/.test(k) ? BANNERS.simon : /tank/.test(k) ? BANNERS.tank : /rocket/.test(k) ? BANNERS.rocket : /stunt|rooftop/.test(k) ? BANNERS.stunt : /mirror/.test(k) ? BANNERS.mirror : /gift|exchange/.test(k) ? BANNERS.gift : /pioneer/.test(k) ? BANNERS.pfm : /weigh/.test(k) ? BANNERS.weigh : /aura|pack/.test(k) ? BANNERS.aura
     : /layout/.test(k) ? BANNERS.layout : /immune/.test(k) ? BANNERS.immune : /paver/.test(k) ? BANNERS.paver : /marble/.test(k) ? BANNERS.marble : /print/.test(k) ? BANNERS.print : BANNERS.other)();
 }
 
