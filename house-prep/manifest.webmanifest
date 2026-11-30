@@ -1,0 +1,13 @@
+{
+  "name": "House Sale Prep",
+  "short_name": "House Prep",
+  "start_url": "/house-prep/",
+  "scope": "/house-prep/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#c8332b",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
