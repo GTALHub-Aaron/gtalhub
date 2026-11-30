@@ -194,7 +194,7 @@ body.map{background:radial-gradient(circle at 50% 36%,#b07cff 0%,#8247e8 42%,#5a
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
-const PI=Math.PI, LEVELS=200, R0=.55, PASS=.75;
+const PI=Math.PI, LEVELS=500, R0=.55, PASS=.75;
 const $=s=>document.querySelector(s);
 
 /* ---------- item catalogue: parts are [geom, colour, x,y,z, sx,sy,sz, rx,ry,rz] ---------- */
@@ -345,6 +345,87 @@ D('coffin','Coffin',.9,.5,[['box',0x5a3a2a,0,.22,0,.7,.44,1.7],['box',0x6b4a3a,0
 D('throne','Throne',.8,1.9,[['box',0x6a3fc4,0,.25,0,1.1,.5,.9],['box',0xffc21a,0,1.0,-.38,1.1,1.6,.16],['box',0xd8262b,0,.52,.04,.9,.06,.7],...mir('box',0xffc21a,.52,.6,0,.08,.3,.85),...mir('sph',0xd8262b,.5,1.8,-.38,.1,.1,.1),['sph',0x5fe0ff,0,1.6,-.29,.12,.12,.04]]);
 D('swordStone','Sword in the stone',1.0,1.6,[['dodec',0x8a8490,0,.4,0,.95,.5,.85],['box',0xd8e0ea,0,.95,0,.08,.9,.025],['box',0xffc21a,0,1.42,0,.4,.06,.08],['cyl',0x6b3d1f,0,1.58,0,.035,.25,.035],['sph',0xffc21a,0,1.72,0,.06,.06,.06]]);
 D('dungeonTower','Dungeon tower',1.6,4.6,[['cyl',0x5a5266,0,1.8,0,1.4,3.6,1.4],['cyl',0x4a4256,0,3.75,0,1.6,.3,1.6],...ar(8,a=>['box',0x5a5266,Math.cos(a)*1.4,4.1,-Math.sin(a)*1.4,.45,.5,.45,0,a,0]),['box',0x221a2a,0,.6,1.38,.7,1.2,.1],['box',0xff8a1c,0,2.4,1.39,.3,.5,.05],['box',0xff8a1c,1.0,1.4,1.0,.3,.5,.05,0,PI/4,0]]);
+// ---- Pirate Cove
+D('cannonball','Cannonball',.18,.36,[['sph',0x2a2a35,0,.18,0,.18,.18,.18],['sph',0x6a6a78,-.06,.26,.06,.04,.03,.04]]);
+D('compass','Compass',.2,.1,[['cyl',0xffc21a,0,.04,0,.2,.08,.2],['cyl',0xfff8e8,0,.05,0,.16,.081,.16],['box',0xe8322f,0,.091,.05,.03,.005,.12],['box',0x3a3a48,0,.091,-.05,.03,.005,.12]]);
+D('treasureMap','Treasure map',.32,.08,[['box',0xf2dfa8,0,.02,0,.55,.04,.4],...mir('cyl',0xd9b880,.28,.04,0,.04,.42,.04,PI/2),['box',0xe8322f,.1,.042,.05,.14,.005,.03,0,.8,0],['box',0xe8322f,.1,.042,.05,.14,.005,.03,0,-.8,0],['box',0x8a5a2b,-.08,.042,-.05,.2,.005,.015,0,.4,0]]);
+D('parrot','Parrot',.25,.62,[['sph',0xe8322f,0,.3,0,.15,.22,.14],['sph',0xe8322f,0,.55,.03,.11,.11,.11],['cone',0xffd23a,0,.53,.15,.04,.09,.04,PI/2+.4],...mir('sph',0x3f8ff0,.13,.3,-.02,.05,.17,.1,0,0,.2),['box',0x3f8ff0,0,.1,-.12,.08,.2,.03,.5],...mir('sph',0xffffff,.05,.58,.09,.025,.025,.02)]);
+D('lifebuoy','Life ring',.42,.16,[['tor',0xffffff,0,.08,0,.32,.32,.32,PI/2],...ar(4,a=>['box',0xe8322f,Math.cos(a)*.32,.08,-Math.sin(a)*.32,.22,.23,.14,0,a,0])]);
+D('anchor','Anchor',.5,.2,[['box',0x5a6270,0,.06,0,.12,.12,.8],['torT',0x5a6270,0,.06,-.48,.12,.12,.12,PI/2],['arc',0x5a6270,0,.06,.15,.32,.32,.32,PI/2,0,.47],['box',0x5a6270,0,.06,-.25,.5,.1,.1]]);
+D('cannon','Cannon',.65,.75,[['cyl',0x2a2a35,0,.45,.05,.16,1.1,.16,PI/2-.25],['sph',0x2a2a35,0,.38,-.5,.17,.17,.17],['box',0x8a5a2b,0,.2,-.1,.5,.25,.8],...mir4('cyl',0x6b4a2a,.3,.16,.25,.16,.08,.16,0,0,PI/2)]);
+D('pirateShip','Pirate ship',2.4,3.6,[['box',0x7a4a2a,0,.45,0,1.5,.9,4],['box',0x7a4a2a,0,.45,2,1.06,.9,1.06,0,PI/4,0],['box',0xc8945a,0,.91,0,1.4,.04,3.9],['box',0x8a5a32,0,1.2,-1.5,1.3,.6,.9],['cyl',0x5a3a1a,0,2.1,.6,.07,2.6,.07],['cyl',0x5a3a1a,0,1.8,-.6,.06,2,.06],['box',0xfff4e0,0,2.3,.6,1.6,1.2,.04],['box',0xfff4e0,0,1.9,-.6,1.3,.9,.04],['box',0x111111,.25,3.3,.6,.5,.3,.02],['box',0xffffff,.25,3.3,.615,.12,.12,.01],...mir('box',0x222222,.76,.55,0,.02,.15,.2)]);
+// ---- Construction Zone
+D('brick','Brick',.2,.13,[['box',0xc8553a,0,.065,0,.38,.13,.19]]);
+D('hardhat','Hard hat',.25,.26,[['hemi',0xffc21a,0,.04,0,.2,.2,.22],['cyl',0xffc21a,0,.04,.03,.24,.03,.26],['box',0xffd84a,0,.17,0,.03,.08,.38]]);
+D('wrench','Wrench',.3,.06,[['box',0x9aa3ad,0,.03,0,.07,.04,.45],['torT',0x9aa3ad,0,.03,.27,.08,.08,.08,PI/2],['torT',0x9aa3ad,0,.03,-.27,.07,.07,.07,PI/2]]);
+D('cementBag','Cement bag',.33,.18,[['box',0xd8ccb0,0,.09,0,.42,.16,.56],['box',0x3a6fd0,0,.171,0,.25,.005,.2]]);
+D('trafficBarrier','Barrier',.55,.6,[['box','umb',0,.45,0,1,.2,.06],...mir('box',0x777777,.4,.22,0,.05,.44,.05),...mir('box',0x777777,.4,.02,0,.05,.04,.4)]);
+D('pipeStack','Pipe stack',.6,.5,[...[[-.2,.13],[.2,.13],[0,.36]].map(([x,y])=>['cyl',0x6a7380,x,y,0,.13,1.1,.13,PI/2]),...[[-.2,.13],[.2,.13],[0,.36]].map(([x,y])=>['cyl',0x2a2f38,x,y,.551,.09,.01,.09,PI/2])]);
+D('portaPotty','Porta-potty',.5,1.45,[['box',0x3f8ff0,0,.65,0,.7,1.3,.7],['box',0xeeeeee,0,1.36,0,.76,.12,.76],['box',0x2f6fd0,0,.6,.351,.5,1.1,.01],['box',0xffffff,.15,.65,.36,.06,.02,.01]]);
+D('bulldozer','Bulldozer',1.2,1.4,[...mir('box',0x333333,.5,.2,0,.3,.4,1.5),['box',0xffc21a,0,.6,-.1,.8,.5,1.2],['box',0xffc21a,0,1.05,-.3,.65,.5,.6],['box',0xbfe6ff,0,1.1,-.3,.67,.3,.5],['box',0xd9a400,0,.3,.95,1.4,.55,.12,-.2],...mir('box',0x777777,.3,.45,.65,.08,.08,.5,.5)]);
+D('cementMixer','Cement mixer',1.45,1.7,[['box',0xeeeeee,0,.55,-.2,1,.4,2.4],['box',0xe8322f,0,1,1.1,.95,.8,.7],['box',0xbfe6ff,0,1.15,1.46,.8,.35,.02],['sph','umb',0,1.15,-.4,.6,.9,.6,PI/2-.3],...[1.05,-.6,-1.1].flatMap(z=>mir('cyl',0x2a2a2a,.5,.25,z,.25,.15,.25,0,0,PI/2))]);
+D('excavator','Excavator',1.6,2,[...mir('box',0x333333,.55,.22,0,.35,.44,1.6),['box',0xffc21a,0,.7,0,1.2,.55,1.3],['box',0xbfe6ff,.3,1.2,.2,.5,.5,.5],['box',0xffc21a,-.2,1.25,.1,.25,.25,1.4,-.5],['box',0xffc21a,-.2,1.25,1.1,.22,.22,1,.7],['box',0x666666,-.2,.55,1.5,.5,.35,.35,.3]]);
+// ---- Dino Valley
+D('dinoEgg','Dino egg',.2,.42,[['sph',0xf3ead2,0,.21,0,.16,.21,.16],...[[.08,.25,.13],[-.1,.15,.11],[.04,.32,-.13]].map(([x,y,z])=>['sph',0x8fcf6a,x,y,z,.04,.04,.03])]);
+D('fern','Fern',.32,.4,ar(6,a=>['sph',0x3fa34a,Math.cos(a)*.18,.15,-Math.sin(a)*.18,.22,.03,.07,0,a,.5]));
+D('boulder','Boulder',.5,.8,[['dodec',0x8a8f9a,0,.4,0,.5,.4,.45],['dodec',0x9aa0aa,.25,.25,.2,.22,.2,.2]]);
+D('babyDino','Baby dino',.35,.5,[['sph',0x6fd04a,0,.2,0,.15,.15,.2],['sph',0x6fd04a,0,.38,.17,.1,.1,.12],['cone',0x6fd04a,0,.18,-.28,.07,.25,.07,-PI/2],...mir4('cyl',0x5fbf3a,.08,.06,.08,.035,.12,.035),...mir('sph',0x111111,.05,.42,.26,.02,.02,.02)]);
+D('stego','Stegosaurus',1.2,1.3,[['sph',0x7fb84a,0,.55,0,.45,.4,.85],['sph',0x7fb84a,0,.45,.9,.18,.16,.22],['cone',0x7fb84a,0,.45,-1.1,.18,.7,.18,-PI/2],...mir4('cyl',0x6fa83a,.28,.18,.4,.1,.36,.1),...[-.5,-.2,.1,.4].map(z=>['box',0xff8a3c,0,.98,z,.05,.35,.3]),['cone',0xfff2dc,0,.4,-1.4,.04,.15,.04,-PI/2]]);
+D('triceratops','Triceratops',1.2,1.1,[['sph',0x5a8fd0,0,.55,0,.5,.42,.8],['sph',0x5a8fd0,0,.55,.85,.3,.28,.32],['half',0x4a7fc0,0,.5,1,.45,.06,.45,-PI/2],...mir('cone',0xfff2dc,.14,.78,1.05,.04,.35,.04,PI/2-.5),['cone',0xfff2dc,0,.55,1.18,.04,.18,.04,PI/2],...mir4('cyl',0x4a7fc0,.3,.2,.4,.12,.4,.12),['cone',0x5a8fd0,0,.5,-.95,.16,.6,.16,-PI/2]]);
+D('tRex','T. rex',1.3,2,[['sph',0x4fb33a,0,1.05,0,.45,.55,.7,-.5],['sph',0x4fb33a,0,1.65,.65,.32,.3,.48],['box',0xffffff,0,1.52,1,.4,.04,.2],['cone',0x4fb33a,0,.8,-.95,.22,1.1,.22,-PI/2-.3],...mir('cyl',0x3f9a2c,.25,.45,-.05,.14,.9,.14),...mir('box',0x3f9a2c,.25,.05,.15,.2,.1,.4),...mir('cyl',0x4fb33a,.2,1.05,.55,.04,.25,.04,.8),...mir('sph',0x111111,.2,1.78,.8,.04,.05,.04)]);
+D('longneck','Longneck',1.8,3.4,[['sph',0x9a8fd0,0,1.2,0,.7,.6,1.1],['cyl',0x9a8fd0,0,2.2,1.05,.2,2,.2,.5],['sph',0x9a8fd0,0,3.1,1.55,.22,.2,.3],['cone',0x9a8fd0,0,1,-1.6,.25,1.3,.25,-PI/2-.2],...mir4('cyl',0x8a7fc0,.42,.35,.55,.17,.7,.17),...mir('sph',0x111111,.12,3.15,1.7,.03,.04,.03)]);
+D('volcano','Volcano',2.3,2.4,[['frust',0x7a5a4a,0,1.1,0,2.3,2.2,2.3],['cyl',0xff5a1a,0,2.2,0,.5,.05,.5],['box',0xff8a1c,0,1.4,1.2,.25,1.6,.1,.5],['sph',0xffc21a,0,2.3,0,.3,.2,.3]]);
+// ---- Ocean Reef
+const fish=(k,l,c,c2)=>D(k,l,.22,.3,[['sph',c,0,.15,0,.09,.13,.2],['cone',c2,0,.15,-.25,.12,.12,.03,PI/2],...mir('sph',0x111111,.06,.19,.12,.02,.02,.02),['box',c2,0,.15,.03,.19,.25,.03]]);
+fish('fish','Clownfish',0xff8a1c,0xffffff);fish('fishB','Blue tang',0x3f8ff0,0xffd23a);
+D('seaweed','Seaweed',.22,.95,[...[[-.06,0],[.07,.05],[0,-.07]].map(([x,z],i)=>['cone',0x3fa34a,x,.4+i*.05,z,.05,.8+i*.1,.04,0,i,.1*(i-1)])]);
+D('coral','Coral',.38,.62,[['cyl',0xff6fa0,0,.2,0,.07,.4,.07],...ar(5,a=>['cyl',0xff6fa0,Math.cos(a)*.12,.38,-Math.sin(a)*.12,.05,.35,.05,0,a,-.5]),...ar(5,a=>['sph',0xff9fc0,Math.cos(a)*.2,.55,-Math.sin(a)*.2,.06,.06,.06])]);
+D('jellyfish','Jellyfish',.3,.7,[['hemi',0xff9fe0,0,.4,0,.28,.25,.28],...ar(5,a=>['cyl',0xffc0ee,Math.cos(a)*.15,.22,-Math.sin(a)*.15,.02,.36,.02])]);
+D('turtle','Sea turtle',.7,.45,[['hemi',0x4f9a3a,0,.12,0,.45,.3,.55],['cyl',0xc8d48a,0,.12,0,.43,.04,.53],['sph',0x9ad46a,0,.17,.62,.15,.12,.17],...mir('sph',0x9ad46a,.45,.12,.3,.3,.04,.12,0,-.5,0),...mir('sph',0x9ad46a,.35,.12,-.4,.18,.04,.09,0,.5,0)]);
+D('octopus','Octopus',.6,.78,[['sph',0xb05ae0,0,.45,0,.3,.32,.3],...ar(8,a=>['cyl',0xb05ae0,Math.cos(a)*.3,.08,-Math.sin(a)*.3,.05,.45,.05,0,a,PI/2-.2]),...mir('sph',0xffffff,.11,.5,.25,.07,.08,.04),...mir('sph',0x111111,.11,.5,.28,.035,.04,.03)]);
+D('submarine','Submarine',1.3,1.6,[['sph',0xffd23a,0,.5,0,.45,.45,1.2],['box',0xffd23a,0,1,-.1,.35,.4,.6],['cyl',0x777777,0,1.35,0,.04,.4,.04],['box',0x777777,0,1.55,.05,.05,.05,.15],...[-.4,0,.4].flatMap(z=>mir('cyl',0x7fe0ff,.44,.55,z,.12,.03,.12,0,0,PI/2)),['cone',0x777777,0,.5,-1.25,.15,.25,.15,-PI/2]]);
+D('whale','Whale',2.3,1.8,[['sph',0x3f6fd0,0,.75,0,.9,.75,2],['sph',0xe8f0ff,0,.45,.3,.75,.4,1.6],['box',0x3f6fd0,0,.7,-2.2,1.2,.08,.4],...mir('box',0x3f6fd0,.9,.45,.6,.6,.06,.3,0,-.4,-.3),...mir('sph',0x111111,.7,.85,1.2,.06,.06,.06),['cyl',0x9fe0ff,0,1.6,.7,.04,.5,.04]]);
+// ---- Spooky Town
+D('candyCorn','Candy corn',.15,.3,[['cone',0xffd23a,0,.15,0,.13,.3,.13],['cone',0xff8a1c,0,.205,0,.095,.19,.095],['cone',0xffffff,0,.26,0,.05,.08,.05]]);
+D('bat','Bat',.3,.38,[['sph',0x2a2a35,0,.25,0,.08,.1,.08],...mir('box',0x3a3a48,.18,.27,0,.24,.02,.12,0,0,-.3),...mir('cone',0x2a2a35,.04,.36,0,.02,.06,.02),...mir('sph',0xffd23a,.03,.28,.07,.015,.015,.01)]);
+D('spider','Spider',.3,.22,[['sph',0x1a1a22,0,.1,0,.12,.1,.14],['sph',0x1a1a22,0,.1,.17,.07,.06,.07],...ar(8,a=>['cyl',0x1a1a22,Math.cos(a)*.18,.08,-Math.sin(a)*.18,.015,.24,.015,0,a,PI/2-.3]),...mir('sph',0xe8322f,.03,.13,.22,.015,.015,.01)]);
+D('witchHat','Witch hat',.3,.6,[['cyl',0x2a1a3a,0,.02,0,.3,.04,.3],['cone',0x2a1a3a,0,.3,0,.16,.55,.16,-.15],['cyl',0xb05ae0,0,.08,0,.165,.07,.165]]);
+D('ghost','Ghost',.3,.78,[['sph',0xf7f4ff,0,.45,0,.22,.3,.2],['cyl',0xf7f4ff,0,.22,0,.22,.3,.2],...mir('sph',0x111111,.07,.52,.18,.04,.05,.02),['sph',0x111111,0,.4,.19,.04,.05,.02]]);
+D('jackOLantern','Jack-o-lantern',.62,.8,[...T.pumpkin.parts,...mir('box',0xffd23a,.15,.45,.57,.1,.1,.02,0,0,PI/4),['box',0xffd23a,0,.25,.57,.3,.07,.02]]);
+D('hauntedHouse','Haunted house',1.8,3.2,[['box',0x6a5a7a,0,.8,0,2.2,1.6,2],['cone4',0x3a2a4a,0,2.1,0,1.85,1,1.6,0,PI/4,0],['box',0x6a5a7a,.6,2.2,-.3,.5,1.2,.5],['cone4',0x3a2a4a,.6,3,-.3,.45,.6,.45,0,PI/4,0],...mir('box',0xffd23a,.55,1.05,1.01,.35,.4,.02),['box',0x2a1a2a,0,.45,1.01,.4,.8,.02],['box',0xffd23a,.6,2.3,-.04,.2,.25,.02]]);
+// ---- Sports Park
+const ball=(k,l,c,r,lc)=>D(k,l,r,r*2,[['sph',c,0,r,0,r,r,r],['torT',lc,0,r,0,r,r,r*.6],['torT',lc,0,r,0,r,r,r*.6,0,PI/2,0]]);
+ball('tennisBall','Tennis ball',0xd8f03a,.13,0xffffff);ball('baseball','Baseball',0xfaf6ee,.13,0xe8322f);ball('basketball','Basketball',0xff8a1c,.26,0x3a2010);
+D('soccerBall','Soccer ball',.24,.48,[['sph',0xffffff,0,.23,0,.23,.23,.23],...[[0,.46,0],[.2,.3,.1],[-.2,.3,.1],[0,.3,-.21],[.13,.12,.17],[-.13,.12,.17]].map(([x,y,z])=>['sph',0x222222,x,y,z,.07,.07,.07])]);
+D('football','Football',.25,.3,[['sph',0x8a4a2a,0,.14,0,.14,.14,.24],['box',0xffffff,0,.28,0,.02,.01,.14],...[-.04,0,.04].map(z=>['box',0xffffff,0,.28,z,.06,.01,.012])]);
+D('waterBottle','Water bottle',.12,.42,[['cyl',0x3fa9f5,0,.16,0,.08,.32,.08],['cyl',0xffffff,0,.36,0,.05,.08,.05],['cyl',0xffffff,0,.16,0,.081,.1,.081]]);
+D('bowlingPin','Bowling pin',.14,.6,[['sph',0xffffff,0,.15,0,.13,.17,.13],['cyl',0xffffff,0,.35,0,.06,.2,.06],['sph',0xffffff,0,.5,0,.08,.1,.08],['cyl',0xe8322f,0,.38,0,.065,.04,.065]]);
+D('trophy','Trophy',.25,.75,[['box',0x6b4a2a,0,.06,0,.3,.12,.3],['cyl',0xffc21a,0,.25,0,.04,.26,.04],['cylT',0xffc21a,0,.5,0,.2,.28,.2],...mir('torT',0xffc21a,.2,.5,0,.08,.08,.08)]);
+D('basketballHoop','Basketball hoop',.75,2.6,[['box',0x555555,0,.05,-.2,.6,.1,.6],['cyl',0x555555,0,1.2,-.3,.06,2.3,.06],['box',0xffffff,0,2.3,-.15,1,.65,.05],['box',0xe8322f,0,2.2,-.12,.4,.3,.055],['torT',0xff5a1a,0,2.05,.15,.2,.2,.2,PI/2]]);
+D('soccerGoal','Soccer goal',1.5,1.3,[...mir('cyl',0xffffff,1.4,.6,0,.05,1.2,.05),['cyl',0xffffff,0,1.2,0,.05,2.8,.05,0,0,PI/2],['box',0xe8eef4,0,.6,-.5,2.8,1.2,.02],...mir('box',0xe8eef4,1.4,.6,-.25,.02,1.2,.5),['box',0xe8eef4,0,1.2,-.25,2.8,.02,.5]]);
+D('bleachers','Bleachers',1.8,1.5,[...[0,1,2,3].map(i=>['box',i%2?0x3f8ff0:0xe8322f,0,.2+i*.35,-.2*i+.3,3.2,.12,.5]),...[0,1,2,3].map(i=>['box',0x9aa3ad,0,.1+i*.175,-.2*i+.3,3.2,.2+i*.35,.06])]);
+// ---- Campground
+D('marshmallow','Marshmallow',.1,.14,[['cyl',0xfff8f0,0,.07,0,.09,.14,.09]]);
+D('acorn','Acorn',.12,.26,[['sph',0xa8763a,0,.1,0,.09,.11,.09],['hemi',0x6b4a2a,0,.13,0,.1,.07,.1],['cyl',0x6b4a2a,0,.21,0,.015,.05,.015]]);
+D('pinecone','Pinecone',.16,.3,[0,1,2,3].map(i=>['cone',0x8a5a32,0,.06+i*.06,0,.14-i*.03,.12,.14-i*.03,PI]));
+D('lantern','Lantern',.18,.56,[['cyl',0x333333,0,.03,0,.15,.06,.15],['cyl',0xffe9a0,0,.2,0,.11,.28,.11],['cone',0x333333,0,.4,0,.15,.12,.15],['torT',0x333333,0,.5,0,.07,.07,.07]]);
+D('log','Log',.5,.4,[['cyl',0x8a5a32,0,.2,0,.2,.9,.2,0,0,PI/2],...mir('cyl',0xd9b07a,.451,.2,0,.17,.01,.17,0,0,PI/2)]);
+D('campfire','Campfire',.55,.7,[...ar(3,a=>['cyl',0x6b4a2a,0,.1,0,.08,.8,.08,0,a/2,PI/2]),...ar(6,a=>['dodec',0x8a8f9a,Math.cos(a)*.42,.06,-Math.sin(a)*.42,.1,.07,.1]),['cone',0xff8a1c,0,.35,0,.2,.5,.2],['cone',0xffd23a,0,.3,0,.12,.3,.12]]);
+D('tent','Tent',1.1,1.2,[['cone4',0xff8a1c,0,.6,0,1.1,1.2,1.3,0,PI/4,0],['box',0x8a3a0a,0,.3,.74,.35,.5,.02]]);
+D('canoe','Canoe',1.1,.35,[['sph',0xe8322f,0,.15,0,.32,.18,1.1],['sph',0x8a5a32,0,.2,0,.26,.05,.95],['box',0x8a5a32,0,.25,.3,.6,.04,.08],['box',0xd9b07a,.25,.3,-.2,.06,.03,1,0,.3,0]]);
+D('bear','Bear',.85,1.1,[['sph',0x7a4a2a,0,.5,0,.5,.45,.7],['sph',0x7a4a2a,0,.75,.65,.3,.3,.3],['sph',0xc8946a,0,.7,.9,.12,.1,.1],['sph',0x111111,0,.74,.99,.04,.03,.03],...mir('sph',0x7a4a2a,.2,1.02,.6,.09,.09,.06),...mir('sph',0x111111,.1,.82,.88,.03,.03,.02),...mir4('cyl',0x6a3a1a,.28,.15,.4,.14,.3,.14)]);
+D('picnicTable','Picnic table',.95,.8,[['box',0xb5793f,0,.75,0,1.6,.06,.8],['box',0xb5793f,0,.42,.65,1.6,.05,.25],['box',0xb5793f,0,.42,-.65,1.6,.05,.25],...mir('box',0x8a5a32,.6,.38,0,.06,.75,1.3)]);
+D('camper','Camper van',1.6,1.6,[['box',0xfff4e0,0,.8,0,1.2,1.1,3],['box',0x3fb0b0,0,.55,0,1.21,.25,3.01],['box',0xbfe6ff,0,1,1.5,1,.4,.02],...mir('box',0xbfe6ff,.61,1,-.3,.02,.35,.8),...mir4('cyl',0x2a2a2a,.6,.25,1,.25,.14,.25,0,0,PI/2),['box',0xe8eef4,0,1.42,-.4,.9,.12,1.2]]);
+// ---- Airport
+const bag=(k,l,c)=>D(k,l,.26,.38,[['box',c,0,.18,0,.4,.34,.18],['box',0x333333,0,.37,0,.16,.04,.04],...mir('cyl',0x222222,.15,.02,-.06,.03,.03,.03,0,0,PI/2)]);
+bag('suitcase','Suitcase',0x3f8ff0);bag('suitcaseB','Pink suitcase',0xff5fa8);
+D('windsock','Windsock',.3,1.3,[['cyl',0xcccccc,0,.6,0,.03,1.2,.03],['cylT',0xff8a1c,.3,1.1,0,.1,.55,.1,0,0,PI/2],['cyl',0xffffff,.25,1.1,0,.1,.1,.1,0,0,PI/2]]);
+D('luggageCart','Luggage cart',.7,.8,[['box',0x9aa3ad,0,.2,0,.8,.05,1.2],...mir4('cyl',0x222222,.35,.08,.5,.08,.06,.08,0,0,PI/2),['box',0x3f8ff0,-.15,.4,.2,.4,.34,.18],['box',0xffd23a,.15,.42,-.2,.4,.38,.2],['box',0x5fd03a,0,.68,0,.4,.2,.3]]);
+D('baggageTractor','Baggage tractor',.65,.9,[['box',0xffc21a,0,.35,0,.7,.4,1.1],['box',0xffc21a,0,.7,-.2,.65,.3,.5],['box',0xbfe6ff,0,.75,0,.66,.2,.1],...mir4('cyl',0x222222,.36,.18,.35,.18,.12,.18,0,0,PI/2)]);
+D('helicopter','Helicopter',1.2,1.2,[['sph',0xe8322f,0,.6,.2,.5,.45,.7],['sph',0xbfe6ff,0,.7,.6,.35,.3,.25],['cyl',0xe8322f,0,.65,-.9,.08,1.2,.08,PI/2],['box',0xe8322f,0,.85,-1.45,.05,.4,.25],['box',0x333333,0,1.12,.2,.12,.04,2.2,0,.6,0],['box',0x333333,0,1.12,.2,.12,.04,2.2,0,.6+PI/2,0],['cyl',0x333333,0,1.05,.2,.05,.15,.05],...mir('box',0x555555,.35,.08,.2,.05,.05,1.1)]);
+D('smallPlane','Small plane',1.4,1,[['cyl',0xffffff,0,.55,0,.22,2,.22,PI/2],['cone',0xffffff,0,.55,1.15,.22,.3,.22,PI/2],['box',0xe8322f,0,.6,.1,2.6,.06,.5],['box',0xe8322f,0,.65,-.9,.9,.04,.3],['box',0xe8322f,0,.9,-.9,.04,.5,.35],['box',0xbfe6ff,0,.75,.5,.3,.15,.4],['box',0x333333,0,.55,1.32,.6,.05,.03],...mir('cyl',0x222222,.3,.15,.3,.1,.06,.1,0,0,PI/2),['cyl',0x777777,0,.3,.3,.02,.3,.02]]);
+D('controlTower','Control tower',1.2,5,[['cyl',0xe8eef4,0,1.8,0,.55,3.6,.55],['cyl',0x7fe0ff,0,3.9,0,1,.6,1],['cyl',0x555555,0,4.3,0,1.1,.2,1.1],['cyl',0xcccccc,0,4.6,0,.04,.5,.04],['sph',0xff3a3a,0,4.85,0,.07,.07,.07],['box',0xe8eef4,0,.4,0,1.6,.8,1.6]]);
+D('jet','Jumbo jet',2.9,1.9,[['cyl',0xffffff,0,1,0,.5,4.4,.5,PI/2],['sph',0xffffff,0,1,2.2,.5,.5,.6],['cone',0xffffff,0,1.1,-2.6,.5,.9,.5,-PI/2],['box',0x3f8ff0,0,.85,.2,5.4,.1,1.1],['box',0x3f8ff0,0,1.15,-2.6,1.8,.08,.6],['box',0x3f8ff0,0,1.7,-2.6,.08,1.1,.7],...mir('cyl',0x9aa3ad,1.2,.6,.4,.2,.6,.2,PI/2),['box',0x3f6fd0,0,1.05,0,1.02,.1,4.3],['box',0x2a2f38,0,1.2,2.25,.5,.15,.3]]);
 const CITY_BASE=['pigeon','cone','hydrant','trash','lamp','bench','tree','fountain','busStop','car','taxi','bus',...PEOPLE];
 const THEMES=[
  {name:'Fruit Market',a:0xf79ac9,b:0xf08cc0,e:0xd9609f,items:['melonSlice','orangeSlice','avocado','appleR','appleG','lemon','banana','cherry','grapes','strawberry','pear','pineapple','jamJar','watermelon']},
@@ -357,7 +438,15 @@ const THEMES=[
  {name:'Barnyard',a:0xa8e070,b:0x9dd765,e:0x3a8ef0,water:1,items:['chick','egg','flower','sheep','pig','hayBale','fence','tractor','barn']},
  {name:'Downtown',a:0xc8ced6,b:0xbfc6cf,e:0x3a8ef0,water:1,city:{near:['shop'],mid:['apartment','office'],far:['office','skyscraper']},items:[...CITY_BASE,'shop','apartment','office','skyscraper']},
  {name:'Snow Day',a:0xf2f8ff,b:0xe3eefb,e:0x6fb0ea,water:1,items:['snowball','present','iceBlock','penguin','mug','snowman','pine','sled','igloo','bigPine']},
- {name:'Outer Space',a:0x353a7a,b:0x2e3370,e:0x161840,items:['star','gem','asteroid','astronaut','rocket','ufo','satellite','planet']}
+ {name:'Outer Space',a:0x353a7a,b:0x2e3370,e:0x161840,items:['star','gem','asteroid','astronaut','rocket','ufo','satellite','planet']},
+ {name:'Pirate Cove',a:0xd9a86a,b:0xcf9e60,e:0x2f8fe0,water:1,items:['coins','cannonball','compass','treasureMap','parrot','lifebuoy','barrel','crate','chest','anchor','cannon','palm','pirateShip']},
+ {name:'Construction Zone',a:0xd9b27a,b:0xcfa870,e:0x7a8290,items:['brick','hardhat','wrench','cone','cementBag','trafficBarrier','pipeStack','wheelbarrow','portaPotty','bulldozer','cementMixer','excavator']},
+ {name:'Dino Valley',a:0x8fd16a,b:0x84c85f,e:0x2f8fe0,water:1,items:['dinoEgg','fern','bones','babyDino','boulder','palm','stego','triceratops','tRex','longneck','volcano']},
+ {name:'Ocean Reef',a:0xf2e2b0,b:0xeadaa6,e:0x1f6fd0,water:1,items:['fish','fishB','shell','starfish','seaweed','coral','crab','jellyfish','turtle','octopus','chest','submarine','whale']},
+ {name:'Spooky Town',a:0x5a4a6a,b:0x524262,e:0x3a2a5a,water:1,items:['candyCorn','candy','skull','bat','spider','witchHat','ghost','jackOLantern','gravestone','cauldron','skeleton','zombie','hauntedHouse']},
+ {name:'Sports Park',a:0x7fcf4a,b:0x76c642,e:0xd9603a,items:['tennisBall','baseball','waterBottle','bowlingPin','football','soccerBall','basketball','trophy','cone','basketballHoop','soccerGoal','bleachers']},
+ {name:'Campground',a:0x6fae4a,b:0x66a442,e:0x2f8fe0,water:1,items:['marshmallow','acorn','pinecone','lantern','mushroom','log','campfire','tent','canoe','bear','picnicTable','pine','camper']},
+ {name:'Airport',a:0x8a8f9a,b:0x82878f,e:0x3a8ef0,water:1,items:['suitcase','suitcaseB','cone','trash','lamp','windsock','luggageCart','baggageTractor','helicopter','smallPlane','controlTower','jet']}
 ];
 
 /* ---------- level generator (seeded, so level N is always the same) ---------- */
@@ -505,7 +594,7 @@ const TEX={
 const GEO={};
 function geo(k){if(GEO[k])return GEO[k];let g;switch(k){
  case'sph':g=new THREE.SphereGeometry(1,14,10);break;case'hemi':g=new THREE.SphereGeometry(1,18,8,0,PI*2,0,PI/2);break;
- case'cyl':g=new THREE.CylinderGeometry(1,1,1,20);break;case'cylT':g=new THREE.CylinderGeometry(1,.78,1,18);break;
+ case'cyl':g=new THREE.CylinderGeometry(1,1,1,20);break;case'cylT':g=new THREE.CylinderGeometry(1,.78,1,18);break;case'frust':g=new THREE.CylinderGeometry(.25,1,1,18);break;
  case'cone':g=new THREE.ConeGeometry(1,1,18);break;case'cone4':g=new THREE.ConeGeometry(1,1,4);break;
  case'box':g=new THREE.BoxGeometry(1,1,1);break;case'tor':g=new THREE.TorusGeometry(1,.35,10,26);break;
  case'torT':g=new THREE.TorusGeometry(1,.18,8,26);break;case'half':g=new THREE.CylinderGeometry(1,1,1,18,1,false,-PI/2,PI);break;
@@ -565,10 +654,18 @@ const camPos=new THREE.Vector3(0,20,20),camLook=new THREE.Vector3();
 function setInst(it){const g=it.g;if(it.st===2)_o.makeScale(0,0,0);else{_e.set(it.ax,0,it.az);_q.setFromEuler(_e);_q2.setFromAxisAngle(UP,it.ry);_q.multiply(_q2);_p.set(it.x,it.y,it.z);const s=it.sc*(it.shr||1);_s.set(s,s,s);_o.compose(_p,_q,_s)}
  for(let k=0;k<g.pm.length;k++){_m.multiplyMatrices(_o,g.pm[k]);g.meshes[k].setMatrixAt(it.ti,_m)}g.dirty=true}
 
-function build(n){
+function preview(n){const th=themeOf(n),rnd=mulberry(THEMES.indexOf(th)*31+7),pick=a=>a[Math.floor(rnd()*a.length)],by=f=>th.items.filter(k=>f(T[k]));
+ const sm=by(t=>t.r<=.36),md=by(t=>t.r>.36&&t.r<=.75),lg=by(t=>t.r>.75),stk=sm.filter(k=>T[k].h<=.7),items=[];
+ const add=(k,x,z,sc=1,ry=rnd()*PI*2,y=0)=>items.push({k,x,z,y,ry,sc,r:T[k].r*sc});
+ const big=lg.length?lg[lg.length-1]:pick(md),bs=Math.min(1.5,2.4/T[big].r);add(big,0,0,bs,.6);
+ const R1=T[big].r*bs+1.1;for(let i=0;i<8;i++){const a=i/8*PI*2,k=md.length?md[i%md.length]:sm[i%sm.length];add(k,Math.cos(a)*R1,Math.sin(a)*R1,1)}
+ const R2=R1+1.5;for(let i=0;i<18;i++){const a=(i+.5)/18*PI*2;add(sm[i%sm.length],Math.cos(a)*R2,Math.sin(a)*R2,1)}
+ const c=R2+.4;[[c,c],[-c,c],[c,-c],[-c,-c]].forEach(([x,z],i)=>{const k=(stk.length?stk:sm)[i%(stk.length||sm.length)];const h=T[k].h<=.7?3+i%3:1;for(let j=0;j<h;j++)add(k,x,z,1,.3,j*T[k].h)});
+ const hw=+(c+1.3).toFixed(2);return{n,th,mix:null,arch:'',hw,hd:hw,sx:0,sz:hw,items,K:1,time:60,G:null}}
+function build(n,data){
  for(const g of groups)for(const m of g.meshes){scene.remove(m);if(m.dispose)m.dispose()}
  groups=[];fallers=[];wob.clear();
- L=gen(n);lvl=n;items=L.items.map(o=>Object.assign({},o,{st:0,ax:0,az:0,w:0,wt:0,vy:0,shr:1}));
+ L=data||gen(n);lvl=n;items=L.items.map(o=>Object.assign({},o,{st:0,ax:0,az:0,w:0,wt:0,vy:0,shr:1}));
  movers=items.filter(i=>i.mv);
  const map=new Map();
  for(const it of items){let g=map.get(it.k);if(!g){g={k:it.k,list:[],pm:T[it.k].parts.map(partMat),meshes:[],dirty:true};map.set(it.k,g);groups.push(g)}it.g=g;it.ti=g.list.length;g.list.push(it)}
@@ -715,7 +812,12 @@ const SKINS=[
  {id:'neon',name:'Neon',c:0x00f0ff,hi:0xffffff,need:100,glow:.8},
  {id:'reaper',name:'Reaper',c:0x6a0a1a,hi:0xff2a4a,kills:50,pulse:1},
  {id:'rainbow',name:'Rainbow',c:0xff5a5a,hi:0xffffff,need:130,rainbow:1},
- {id:'diamond',name:'Diamond',c:0xe0f8ff,hi:0x7fe0ff,need:180,glow:.5}
+ {id:'diamond',name:'Diamond',c:0xe0f8ff,hi:0x7fe0ff,need:180,glow:.5},
+ {id:'ocean',name:'Deep Sea',c:0x1f6fd0,hi:0x7fe8ff,need:250,pulse:1},
+ {id:'pumpkin',name:'Pumpkin',c:0xff7a1a,hi:0x3a1a0a,need:350},
+ {id:'royal',name:'Royal',c:0x6a2ac8,hi:0xffd23a,need:500,glow:.4},
+ {id:'cosmic',name:'Cosmic',c:0x111133,hi:0x7fe0ff,need:750,rainbow:1},
+ {id:'legend',name:'Legend',c:0xffd23a,hi:0xffffff,need:1200,glow:.9}
 ];
 const starTotal=()=>Object.values(save.s).reduce((a,b)=>a+b,0);
 const skinOpen=k=>k.kills?(save.kills||0)>=k.kills:starTotal()>=k.need;
@@ -730,7 +832,7 @@ $('#skinBtn').onclick=()=>{renderSkins();showOv('#skins')};
 const hex=c=>'#'+c.toString(16).padStart(6,'0'),themeOf=n=>{const b=n%10===0;return THEMES[b?(n/10-1)%THEMES.length:(n-1)%THEMES.length]};
 function renderMenu(){const u=Math.min(save.u,LEVELS),pg=Math.floor((sel-1)/15),locked=sel>u,best=save.s[sel]||0;
  $('#wName').textContent=L.th.name;
- $('#wSub').textContent=locked?`Level ${sel} · Locked`:`Level ${sel} · ${L.arch} · ${L.items.length} things`+(best?' · '+'★'.repeat(best):'');
+ $('#wSub').textContent=locked?`Level ${sel} · Locked`:`Level ${sel} · ${selInfo.arch} · ${selInfo.count} things`+(best?' · '+'★'.repeat(best):'');
  $('#starTot').textContent=Object.values(save.s).reduce((a,b)=>a+b,0)+' / '+LEVELS*3;
  $('#snkTot').textContent=Object.keys(save.f).filter(k=>T[k]).length+' / '+Object.keys(T).length;
  $('#sndBtn').classList.toggle('off',!save.snd);
@@ -739,7 +841,7 @@ function renderMenu(){const u=Math.min(save.u,LEVELS),pg=Math.floor((sel-1)/15),
   h+=`<button class="bub${lk?' lock':''}${n===u?' cur':''}${n===sel?' sel':''}" data-l="${n}" style="--tc:${hex(themeOf(n).a)}" aria-label="Level ${n}${lk?', locked':''}"><span class="st">${'<i>★</i>'.repeat(st)}${'★'.repeat(3-st)}</span>${n}${n%10===0?'<em>BOSS</em>':''}</button>`}
  $('#bubbles').innerHTML=h;
  const pb=$('#playBtn');pb.classList.toggle('lock',locked);$('#playLbl').textContent=locked?'Locked':'Level '+sel}
-function select(n){sel=Math.max(1,Math.min(LEVELS,n));build(sel);renderMenu()}
+let selInfo=null;function select(n){sel=Math.max(1,Math.min(LEVELS,n));const g=gen(sel);selInfo={arch:g.arch,count:g.items.length};build(sel,preview(sel));renderMenu()}
 function toMenu(){state='menu';bots=[];$('#skulls').hidden=true;toastEl.classList.remove('on');endJoy();showOv('#menu');select(Math.min(save.u,LEVELS))}
 function startLevel(n){audio();state='play';build(n);initBots();snapCam();showOv(null);
  mile=0;toast(L.arch,1100);setTimeout(()=>state==='play'&&eaten<5&&toast('Eat everything!',1500,1),1300);if(n===1)setTimeout(()=>state==='play'&&eaten<3&&toast('Drag to move',1400,1),3000)}
