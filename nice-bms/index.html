@@ -5584,7 +5584,7 @@ function renderNav(){
   const dd=(icon,label,key,body)=>`<div class="item" data-k="${key}"><button class="top dropdown-toggle ${h.startsWith(key)?'cur':''}" aria-haspopup="true"><i class="${icon} fa-lg"></i> ${label}</button><div class="menu">${body}</div></div>`;
   const hd=(icon,t)=>`<div class="hd"><strong><i class="${icon} fa-lg"></i> &nbsp; ${t}</strong></div>`;
   const it=(icon,href,t)=>`<a href="#${href}"><i class="${icon} fa-lg text-info"></i> ${t}</a>`;
-  const byCo=(what,fn)=>Object.keys(COMPANIES).map(c=>hd('fas fa-cog',`${what} for ${esc(COMPANIES[c])}`.toUpperCase())+fn(c)).join('');
+  const byCo=(what,fn)=>Object.keys(COMPANIES).map(c=>hd('fas fa-cog',what.toUpperCase())+fn(c)).join('');
   
   document.getElementById('nav').innerHTML=`
    <a class="brand" href="#dashboard" title="NICE BMS"><span class="logo" role="img" aria-label="NICE"></span><b class="bmsw">BMS</b></a>
@@ -5592,12 +5592,12 @@ function renderNav(){
    <a class="top ${h.startsWith('sandbox')?'cur':''}" href="#sandbox"><i class="fas fa-box-open fa-lg"></i> Sandbox</a>
    ${dd('fas fa-cogs','Assemblies','asm',byCo('Assemblies',c=>Object.keys(ATYPES).map(t=>it('fas fa-cog',`asm-${c}-${t}`,esc(ATYPES[t]))).join('')))}
    ${dd('fas fa-cog','Parts','parts',byCo('Parts',c=>Object.keys(PTYPES).map(t=>it('fas fa-cog',`parts-${c}-${t}`,esc(PTYPES[t]))).join('')))}
-   ${!can('admin')?'':dd('fas fa-shield-alt','Administration','admin',hd('fas fa-shield-alt','Administration')+it('fas fa-cogs','admin-assembly-types','Assembly Types')+it('fas fa-cog','admin-part-types','Part Types')+it('fas fa-building','admin-companies','Companies')+it('fas fa-truck','admin-vendors','Vendors')+it('fas fa-users','admin-users','Users')+it('fas fa-user-shield','admin-roles','Roles')+it('fas fa-database','admin-data','Data and Backups'))}
+   ${!can('admin')?'':dd('fas fa-shield-alt','Administration','admin',hd('fas fa-shield-alt','Administration')+it('fas fa-cogs','admin-assembly-types','Assembly Types')+it('fas fa-cog','admin-part-types','Part Types')+it('fas fa-users','admin-users','Users')+it('fas fa-user-shield','admin-roles','Roles')+it('fas fa-database','admin-data','Data and Backups'))}
    <span class="spacer"></span>
    <span class="syncst" id="syncst" hidden></span>
    <button class="top thm" id="thm" type="button" title="${isLight()?'Switch to dark mode':'Switch to light mode'}" aria-label="${isLight()?'Switch to dark mode':'Switch to light mode'}"><i class="fas fa-${isLight()?'moon':'sun'} fa-lg"></i></button>
    <div class="item right" data-k="user"><button class="top usr" aria-haspopup="true" title="${esc(actor)} · ${esc(roleName(me().role))}" aria-label="Signed in as ${esc(actor)}"><i class="fas fa-user-circle fa-2x"></i></button><div class="menu">
-     <div class="hd"><strong>${esc(actor)}</strong></div><div class="mnote">${esc(roleName(me().role))} · ${esc(me().company||'')}<br>${esc(NB.email()||'')}${NB.mode==='preview'?'<br><b>Preview mode:</b> data stays in this browser.':''}</div>
+     <div class="hd"><strong>${esc(actor)}</strong></div><div class="mnote">${esc(roleName(me().role))}<br>${esc(NB.email()||'')}${NB.mode==='preview'?'<br><b>Preview mode:</b> data stays in this browser.':''}</div>
      <a href="#admin-roles"><i class="fas fa-user-shield text-info"></i> What each level can do</a>
      ${can('export')?'<a href="javascript:void(0)" id="m-backup"><i class="fas fa-download text-info"></i> Download a data backup</a>':''}
      <a href="javascript:void(0)" id="m-out"><i class="fas fa-sign-out-alt text-info"></i> Sign out</a>
@@ -5635,7 +5635,7 @@ function listView(kind,co,type){
   <div class="crumb"><h1><i class="fas ${isA?'fa-cogs':'fa-cog'}"></i> ${isA?'Assemblies':'Parts'}</h1>${can('items.add')?`<button class="btn link" id="add"><i class="fas fa-file-alt fa-lg"></i> Add New ${isA?'Assembly':'Part'}</button>`:''}${isA&&can('items.add')&&can('bom.edit')?`<button class="btn link" id="add-sw"><i class="fas fa-file-import fa-lg"></i> New from SolidWorks BOM</button>`:''}</div>
   <div class="wrap">
     <section class="card"><div class="ch"><i class="fas fa-filter"></i> Filter Criteria</div><div class="cb filters">
-      <div><label class="lb" for="f-co">Company:</label><select id="f-co">${coOpts}</select></div>
+      <div hidden><select id="f-co">${coOpts}</select></div>
       <div><label class="lb" for="f-type">${isA?'Assembly':'Part'} Type:</label><select id="f-type">${tOpts}</select></div>
       <div><label class="lb" for="f-q">Search:</label><input id="f-q" placeholder="Part number, description, file name" value="${esc(st.q)}"></div>
       
@@ -5715,7 +5715,7 @@ function usageView(k,id){
     <div class="cb usehd">
      <div class="uimg">${img?`<button class="zoom" data-zk="${k}" data-zid="${id}" title="Click to view image"><img src="${img}" data-hr="${k}${id}" alt=""></button>`:`<img src="${ASSET.noimg}" alt="">`}</div>
      <div class="ugrid">
-      ${fld('Company',esc(COMPANIES[it.companyId]||''))}${fld(isA?'Assembly Type':'Part Type',esc(isA?ATYPES[it.assemblyTypeId]:PTYPES[it.partTypeId]))}
+      ${fld(isA?'Assembly Type':'Part Type',esc(isA?ATYPES[it.assemblyTypeId]:PTYPES[it.partTypeId]))}
       ${fld('Part Number',esc(it.partNumber)+protoTag(it)+ecnTag(it))}${fld('Description',esc(it.description))}
       ${fld('File Name',esc(it.fileName))}<div></div>
       ${fld('2D Revision',noRev(it)?'':esc(it.rev2D))}${fld('3D Revision',noRev(it)?'':esc(it.rev3D))}
@@ -5757,20 +5757,19 @@ const OPEN_ST=['Requested','In work','In review','Approved'];
 const REASONS=['Release to production','Error correction','Cost reduction','Manufacturing issue','Customer request','Performance','Safety','Other'];
 const DISPOS=['Use as is','Rework','Scrap','Not applicable'];
 const ROLES=[
-  {key:'Admin',name:'Administrator',desc:'Full access, including Administration: users, companies, vendors, and part and assembly types.'},
+  {key:'Admin',name:'Administrator',desc:'Full access, including Administration: users, part and assembly types, and data and backups.'},
   {key:'Employee',name:'Employee',desc:'Staff who keep the data up to date: add, edit and delete parts and assemblies, build BOMs and use the sandbox. Everything except Administration.'},
-  {key:'Vendor',name:'Vendor',desc:'Outside vendor accounts. Each one belongs to a vendor on the Vendors list. Read-only unless an Administrator gives their vendor extra access.'},
   {key:'Viewer',name:'Viewer',desc:'Read-only access for anyone who needs to look things up.'}];
 const PERMS=[
-  ['view','View parts, assemblies, BOMs and drawing links',['Admin','Employee','Vendor','Viewer']],
-  ['export','Download BOM Excel files and data backups',['Admin','Employee','Vendor','Viewer']],
+  ['view','View parts, assemblies, BOMs and drawing links',['Admin','Employee','Viewer']],
+  ['export','Download BOM Excel files and data backups',['Admin','Employee','Viewer']],
   ['items.add','Add and clone parts and assemblies',['Admin','Employee']],
   ['items.edit','Edit item details: part number, description, type, revs, file name and thumbnail',['Admin','Employee']],
   ['items.delete','Delete parts and assemblies that nothing uses',['Admin','Employee']],
   ['bom.edit','Change assembly BOMs: drag, cut, copy, paste, quantities',['Admin','Employee']],
   ['links.edit','Add and change 2D drawing and 3D geometry links',['Admin','Employee']],
   ['sandbox.edit','Use sandboxes and push parts to production',['Admin','Employee']],
-  ['admin','Administration: users, companies, vendors, part and assembly types',['Admin']]];
+  ['admin','Administration: users, part and assembly types, data and backups',['Admin']]];
 const EX_VENDOR_CO='Example Vendor Co.', EX_VENDOR='Example Vendor User';
 const roleName=k=>(ROLES.find(r=>r.key===k)||{}).name||k;
 let actor='';
@@ -6432,7 +6431,6 @@ function editDialog(k,r,opt={}){
     <div class="full" id="tab-d" ${opt.tab==='history'&&!isNew?'hidden':''}>
       ${imgBlock()}
       <div class="bgrid">
-        <div><label class="lb">Company:</label><input readonly value="${esc(COMPANIES[r.companyId])}"></div>
         <div><label class="lb" for="e-type">${isA?'Assembly':'Part'} Type:${locked?' <i class="fas fa-lock lockic" title="Released: changing the type means a new part number"></i>':''}</label><select id="e-type" ${locked?'disabled data-lock="1"':''}>${Object.entries(types).map(([v,t])=>`<option value="${v}" ${v==r[tk]?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
         <div><label class="lb" for="e-pn">Part Number:${locked?' <i class="fas fa-lock lockic" title="Released: a different part number is a new part"></i>':''}</label><input id="e-pn" value="${esc(r.partNumber)}" ${locked?'readonly data-lock="1"':''}></div>
         <div><label class="lb" for="e-desc">Description:${locked?' <i class="fas fa-lock lockic" title="Released: change it with a correction ECN"></i>':''}</label><input id="e-desc" value="${esc(r.description)}" ${locked?'readonly data-lock="1"':''}></div>
@@ -6477,7 +6475,7 @@ function treeView(id){
       <div class="ntabs"><button class="ntab ${TS.ptab==='P'?'on':''}" data-pt="P">Parts</button><button class="ntab ${TS.ptab==='A'?'on':''}" data-pt="A">Assemblies</button></div>
       <div class="relpanel">
         <div class="pbar"><div class="srch"><input id="pq" placeholder="Search ${TS.ptab==='P'?'parts':'assemblies'}..." value="${esc(TS.pq)}" autocomplete="off"><button id="pqx" title="Clear search" aria-label="Clear search">×</button></div>
-          ${Object.keys(COMPANIES).map(c=>`<button class="cotog ${TS.pco==c?'on':''}" data-co="${c}">${esc(CO_SHORT[c].replace(' ',''))}</button>`).join('')}</div>
+          ${Object.keys(COMPANIES).length<2?'':Object.keys(COMPANIES).map(c=>`<button class="cotog ${TS.pco==c?'on':''}" data-co="${c}">${esc(CO_SHORT[c].replace(' ',''))}</button>`).join('')}</div>
         <small id="pqn" class="pqn"></small>
         <div id="ptree" class="ptree"></div>
       </div>
@@ -7167,8 +7165,8 @@ function dashboard(){
   app.innerHTML=`<div class="crumb"><h1><span class="hic">${ICON2.dash}</span>DASHBOARD</h1></div>
   <div class="wrap">
     <section class="card"><div class="ch"><span class="hic">${ICON2.gear}</span>RECENTLY USED ASSEMBLIES</div><div class="cb">
-      <div class="tw"><table class="bms nocase"><thead><tr><th class="ns"></th><th class="ns">Assembly</th><th class="ns">Part Number</th><th class="ns">Company</th><th class="ns">Assembly Type</th><th class="ns">Description</th><th class="ns">Last Updated By</th><th class="ns">Last Updated</th></tr></thead>
-      <tbody>${rows.map(({r,a})=>`<tr><td class="c"><a class="ic" href="#tree-${a.id}" title="Assembly Relationships">${ICON.tree}</a></td><td class="c">${thumbHtml('A',a.id,'')}</td><td>${esc(a.partNumber)}</td><td>${esc(COMPANIES[a.companyId])}</td><td class="c">${esc(ATYPES[a.assemblyTypeId]||'')}</td><td>${esc(a.description)}</td><td class="c">${esc(r.by)}</td><td class="c num">${ts(r.at)}</td></tr>`).join('')||'<tr><td colspan="8" class="c" style="padding:20px">No recently used assemblies.</td></tr>'}</tbody></table></div></div></section>
+      <div class="tw"><table class="bms nocase"><thead><tr><th class="ns"></th><th class="ns">Assembly</th><th class="ns">Part Number</th><th class="ns">Assembly Type</th><th class="ns">Description</th><th class="ns">Last Updated By</th><th class="ns">Last Updated</th></tr></thead>
+      <tbody>${rows.map(({r,a})=>`<tr><td class="c"><a class="ic" href="#tree-${a.id}" title="Assembly Relationships">${ICON.tree}</a></td><td class="c">${thumbHtml('A',a.id,'')}</td><td>${esc(a.partNumber)}</td><td class="c">${esc(ATYPES[a.assemblyTypeId]||'')}</td><td>${esc(a.description)}</td><td class="c">${esc(r.by)}</td><td class="c num">${ts(r.at)}</td></tr>`).join('')||'<tr><td colspan="8" class="c" style="padding:20px">No recently used assemblies.</td></tr>'}</tbody></table></div></div></section>
   </div>`;
 }
 
@@ -7187,7 +7185,7 @@ function sandboxList(){
 }
 function sandboxDlg(s){
   openModal(s?'EDIT SANDBOX':'ADD SANDBOX',`<div class="full bgrid one">
-    <div><label class="lb" for="sb-co">Company:</label><select id="sb-co" ${s?'disabled':''}>${Object.keys(COMPANIES).map(c=>`<option value="${c}" ${s&&s.company==c?'selected':''}>${esc(COMPANIES[c])}</option>`).join('')}</select></div>
+    <div hidden><select id="sb-co" ${s?'disabled':''}>${Object.keys(COMPANIES).map(c=>`<option value="${c}" ${s&&s.company==c?'selected':''}>${esc(COMPANIES[c])}</option>`).join('')}</select></div>
     <div><label class="lb" for="sb-n">Name:</label><input id="sb-n" value="${esc(s?s.name:'')}"></div>
     <div><label class="lb" for="sb-d">Description:</label><input id="sb-d" value="${esc(s?s.desc:'')}"></div>
     <div><label class="lb" for="sb-note">Note:</label><textarea id="sb-note" rows="3">${esc(s?s.note:'')}</textarea></div><div class="err" id="sb-err" hidden></div></div>`,
@@ -7386,12 +7384,12 @@ function users(){
   app.innerHTML=`<div class="crumb"><h1><span class="hic">${ICON2.users}</span>USER ADMINISTRATION</h1><button class="btn link" id="u-new"><span class="hic">${ICON2.newdoc}</span>New User</button></div>
   <div class="wrap">
     <section class="card"><div class="ch"><span class="hic">${ICON2.filter}</span>FILTER CRITERIA</div><div class="cb filters">
-      <div><label class="lb" for="u-co">Company:</label><select id="u-co"><option value="all">[All Companies]</option>${cos.map(c=>`<option ${st.co===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+      <div hidden><select id="u-co"><option value="all">all</option></select></div>
       <div><label class="lb" for="u-role">Level:</label><select id="u-role"><option value="all">[All Levels]</option>${ROLES.map(r=>`<option value="${r.key}" ${st.role===r.key?'selected':''}>${r.name}</option>`).join('')}</select></div>
     </div></section>
     <section class="card"><div class="ch">USERS</div><div class="cb"><div class="found"><span class="hic">${ICON2.db}</span>FOUND ${rows.length} TOTAL ENTRIES</div>
-      <div class="tw"><table class="bms nocase"><thead><tr><th class="ns" style="width:70px"></th><th class="ns">Name</th><th class="ns">Company</th><th class="ns">Level</th><th class="ns">Email (sign-in)</th></tr></thead>
-      <tbody>${rows.map(u=>`<tr><td class="c nowrap"><button class="ic" data-ue="${u.id}" title="Edit User">${ICON.edit}</button><button class="ic r" data-ud="${u.id}" ${(u.email||'').toLowerCase()===(NB.email()||'').toLowerCase()||(u.role==='Admin'&&USERS.filter(x=>x.role==='Admin').length<2)?'disabled title="You can\'t delete yourself or the last Administrator."':'title="Delete User"'}>${ICON.trash}</button></td><td style="color:var(--ink)">${esc(u.name)}${u.example?' <span class="vtag ex">EXAMPLE</span>':''}</td><td>${esc(u.company)}</td><td><span class="lvl lvl-${u.role.toLowerCase()}">${roleName(u.role)}</span></td><td>${esc(u.email)||'<span class="sub">—</span>'}</td></tr>`).join('')||'<tr><td colspan="5" class="c empty">No users match this filter.</td></tr>'}</tbody></table></div>
+      <div class="tw"><table class="bms nocase"><thead><tr><th class="ns" style="width:70px"></th><th class="ns">Name</th><th class="ns">Level</th><th class="ns">Email (sign-in)</th></tr></thead>
+      <tbody>${rows.map(u=>`<tr><td class="c nowrap"><button class="ic" data-ue="${u.id}" title="Edit User">${ICON.edit}</button><button class="ic r" data-ud="${u.id}" ${(u.email||'').toLowerCase()===(NB.email()||'').toLowerCase()||(u.role==='Admin'&&USERS.filter(x=>x.role==='Admin').length<2)?'disabled title="You can\'t delete yourself or the last Administrator."':'title="Delete User"'}>${ICON.trash}</button></td><td style="color:var(--ink)">${esc(u.name)}${u.example?' <span class="vtag ex">EXAMPLE</span>':''}</td><td><span class="lvl lvl-${u.role.toLowerCase()}">${roleName(u.role)}</span></td><td>${esc(u.email)||'<span class="sub">—</span>'}</td></tr>`).join('')||'<tr><td colspan="5" class="c empty">No users match this filter.</td></tr>'}</tbody></table></div>
       <p class="hint" style="margin-top:8px">Adding someone emails them an invite to choose their password. Nobody can sign themselves up. If an invite gets lost, open the user and choose <b>Send invite email</b>. <a href="#admin-roles">What each level can do</a>.</p></div></section>
   </div>`;
   $('#u-co').onchange=e=>{st.co=e.target.value;users()}; $('#u-role').onchange=e=>{st.role=e.target.value;users()};
@@ -7416,7 +7414,7 @@ function userDlg(u){
     <div><label class="lb" for="us-n">Name:</label><input id="us-n" value="${esc(u?u.name:'')}"></div>
     <div><label class="lb" for="us-e">Email:</label><input id="us-e" type="email" value="${esc(u?u.email:'')}"></div>
     <div><label class="lb">Level:</label><div class="seg" role="radiogroup">${ROLES.map(r=>`<button type="button" data-rl="${r.key}" class="${role===r.key?'on':''}">${r.name}</button>`).join('')}</div></div>
-    <div id="us-cw"><label class="lb" for="us-co">${role==='Vendor'?'Vendor':'Company'}:</label><select id="us-co">${coOpts(role)}</select></div>
+    <div id="us-cw" hidden><label class="lb" for="us-co">${role==='Vendor'?'Vendor':'Company'}:</label><select id="us-co">${coOpts(role)}</select></div>
     ${nvHtml}
     <p class="span2 hint" id="us-h">${esc(ROLES.find(r=>r.key===role).desc)}</p>
     <div class="err span2" id="us-err" hidden></div></div>`,
@@ -7450,7 +7448,7 @@ function rolesPage(){
     <section class="card"><div class="ch">What each level can do</div>
       <div class="tw"><table class="bms nocase permt"><thead><tr><th class="ns">Permission</th>${ROLES.map(r=>`<th class="ns c">${r.name}</th>`).join('')}</tr></thead>
       <tbody>${PERMS.map(p=>`<tr><td style="color:var(--ink)">${esc(p[1])}</td>${ROLES.map(r=>`<td class="c">${p[2].includes(r.key)?'<i class="fas fa-check yes" aria-label="Yes"></i>':r.key==='Vendor'&&VGRANT[p[0]]?'<span class="grtag" title="Not by default. An Administrator can grant it to a vendor on Administration › Vendors.">If granted</span>':'<i class="fas fa-times no" aria-label="No"></i>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-      <div class="cb note"><p><b>If granted:</b> an Administrator can give a particular vendor extra access on <a href="#admin-vendors">Administration › Vendors</a>: add new items, edit item details, and use the sandbox and BOMs. It applies to everyone at that vendor.</p></div></section>
+      </section>
   </div>`;
 }
 function dataAdmin(){
@@ -7673,7 +7671,7 @@ function route(soft){
   if((m=h.match(/^bom-(\d+)$/)))return bomView(+m[1]);
   if(h.startsWith('admin-')&&h!=='admin-roles'&&!can('admin'))return noAccess('use Administration');
   if(h==='admin-roles')return rolesPage();
-  if((m=h.match(/^admin-(assembly-types|part-types|companies|vendors)$/)))return adminPage(m[1]);
+  if((m=h.match(/^admin-(assembly-types|part-types)$/)))return adminPage(m[1]);
   if((m=h.match(/^(parts|asm)-(\d+)-(\d+)$/)))return listView(m[1],m[2],m[3]);
   if((m=h.match(/^tree-(\d+)$/)))return treeView(+m[1]);
   if((m=h.match(/^usage-(a|p)-(\d+)$/)))return usageView(m[1]==='a'?'A':'P',+m[2]);
