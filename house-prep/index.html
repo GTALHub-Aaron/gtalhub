@@ -98,6 +98,24 @@ input,select,textarea{font-size:16px;border:1px solid var(--line);border-radius:
 .foot a,.linkbtn{color:var(--red)}
 .linkbtn{background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer;min-height:0}
 [hidden]{display:none!important}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin:16px 0 0}
+.tabs button{border:0;background:transparent;border-radius:9px;min-height:44px;font-weight:600;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tabs .n{font-weight:500;opacity:.7;margin-left:4px}
+.todo{border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden;margin-bottom:12px}
+.titem{display:grid;grid-template-columns:34px 44px minmax(0,1fr) auto;align-items:start;border-bottom:1px solid var(--line)}
+.titem:last-child{border-bottom:0}
+.rank{font-weight:800;font-stretch:112%;font-size:18px;color:var(--red);text-align:right;padding-top:12px}
+.titem.is-done .rank{color:var(--mute)}
+.titem.is-done .ttext{text-decoration:line-through;color:var(--mute)}
+.titem.is-done .tick span{background:var(--gry);border-color:var(--gry)}
+.titem.is-done .tick span::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.arrows{display:flex;flex-direction:column}
+.arrows button{border:0;background:transparent;width:44px;height:30px;color:var(--mute);font-size:16px}
+.arrows button:disabled{opacity:.25}
+.tadd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:14px 0 12px}
+.subhead{font-size:13px;color:var(--mute);margin:18px 0 8px;display:flex;justify-content:space-between;align-items:center}
+.due.late{color:var(--red);font-weight:600}
 @media(prefers-reduced-motion:reduce){.chev{transition:none}}
 @media(max-width:420px){.add{grid-template-columns:minmax(0,1fr) auto}.add select{grid-column:1}.stat span{font-size:12px}}
 </style>
@@ -127,6 +145,20 @@ input,select,textarea{font-size:16px;border:1px solid var(--line);border-radius:
     </div>
     <div id="status">Loading…</div>
   </header>
+  <nav class="tabs" role="tablist" aria-label="View">
+    <button role="tab" id="tabRooms" data-view="rooms" aria-selected="true">Rooms</button>
+    <button role="tab" id="tabTodo" data-view="todo" aria-selected="false">To-do list<span class="n" id="todoCount"></span></button>
+  </nav>
+  <section id="todoView" hidden>
+    <form class="tadd" id="todoAdd">
+      <input id="todoText" placeholder="Add something to do" aria-label="New to-do" maxlength="200">
+      <button class="btn" type="submit">Add</button>
+    </form>
+    <p class="subhead"><span>Most important at the top. Use the arrows to reorder.</span></p>
+    <div class="todo" id="todoList"></div>
+    <div id="doneWrap"></div>
+  </section>
+  <div id="roomsView">
   <div class="sum">
     <div class="stats" id="stats"></div>
     <div class="filters" role="group" aria-label="Filter">
@@ -141,6 +173,7 @@ input,select,textarea{font-size:16px;border:1px solid var(--line);border-radius:
     <input id="newRoomName" placeholder="Add a room or area" aria-label="New room name" maxlength="60">
     <button class="btn" type="submit">Add room</button>
   </form>
+  </div>
   <p class="foot">Signed in as <span id="who"></span> · <button class="linkbtn" id="signOut">Sign out</button></p>
 </div>
 
@@ -171,6 +204,25 @@ input,select,textarea{font-size:16px;border:1px solid var(--line);border-radius:
       <span class="grow"></span>
       <button type="button" class="btn ghost" id="mCancel">Cancel</button>
       <button type="button" class="btn" id="mSave">Save</button>
+    </div>
+  </div>
+</div>
+<div class="sheet" id="tsheet" aria-hidden="true">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="tsTitle">
+    <h2 id="tsTitle">Edit to-do</h2>
+    <label for="tText">To-do</label>
+    <textarea id="tText" rows="2" maxlength="200"></textarea>
+    <div class="row2">
+      <div><label for="tWho">Who</label><input id="tWho" list="whoList" placeholder="Anyone" maxlength="40"></div>
+      <div><label for="tDue">Due</label><input id="tDue" type="date"></div>
+    </div>
+    <label for="tNote">Notes</label>
+    <textarea id="tNote" rows="2" maxlength="400"></textarea>
+    <div class="actions">
+      <button type="button" class="btn danger" id="tDel">Delete</button>
+      <span class="grow"></span>
+      <button type="button" class="btn ghost" id="tCancel">Cancel</button>
+      <button type="button" class="btn" id="tSave">Save</button>
     </div>
   </div>
 </div>
@@ -229,8 +281,40 @@ async function load() {
   return true;
 }
 
+const todos = D => (D.todos = Array.isArray(D.todos) ? D.todos : []);
+let view = 'rooms';
+try { view = location.hash === '#todo' ? 'todo' : (localStorage.getItem('hp-view') || 'rooms'); } catch (e) {}
+function setView(v) {
+  view = v; try { localStorage.setItem('hp-view', v); } catch (e) {}
+  try { history.replaceState(null, '', v === 'todo' ? '#todo' : location.pathname); } catch (e) {}
+  render();
+}
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const fmtDue = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('en-US', {month: 'short', day: 'numeric'}); };
+function todoRow(t, i, n, rankable) {
+  const late = t.due && !t.done && t.due < today();
+  return `<div class="titem${t.done ? ' is-done' : ''}" data-td="${esc(t.id)}">
+    <span class="rank">${rankable ? i + 1 : ''}</span>
+    <button class="tick" data-tact="tick" aria-label="${t.done ? 'Mark not done' : 'Mark done'}: ${esc(t.t)}"><span></span></button>
+    <button class="tmain" data-tact="edit"><span class="ttext">${esc(t.t)}</span>
+      <span class="meta">${t.due ? `<span class="due${late ? ' late' : ''}">${late ? 'Overdue · ' : 'Due '}${esc(fmtDue(t.due))}</span>` : ''}${t.who ? `<span>${esc(t.who)}</span>` : ''}${t.note ? `<span class="note">${esc(t.note)}</span>` : ''}</span></button>
+    ${rankable ? `<span class="arrows"><button data-tact="up" ${i ? '' : 'disabled'} aria-label="Move up">↑</button><button data-tact="down" ${i < n - 1 ? '' : 'disabled'} aria-label="Move down">↓</button></span>` : '<span></span>'}
+  </div>`;
+}
+let showDone = false;
+function renderTodos() {
+  const list = Array.isArray(S.todos) ? S.todos : [];
+  const open = list.filter(t => !t.done), done = list.filter(t => t.done);
+  $('#todoCount').textContent = open.length ? '(' + open.length + ')' : '';
+  $('#todoList').innerHTML = open.length ? open.map((t, i) => todoRow(t, i, open.length, true)).join('') : '<div class="empty">Nothing on the list. Add the first thing you need to do above.</div>';
+  $('#doneWrap').innerHTML = done.length ? `<p class="subhead"><span>Done (${done.length})</span><button class="linkbtn" id="toggleDone">${showDone ? 'Hide' : 'Show'}</button></p>${showDone ? `<div class="todo">${done.map(t => todoRow(t, 0, 0, false)).join('')}</div>` : ''}` : '';
+}
 function visible(t) { return !(hideDone && t.done) && !(filter === 'must' && t.p !== 'must'); }
 function render() {
+  $('#roomsView').hidden = view !== 'rooms'; $('#todoView').hidden = view !== 'todo';
+  $('#tabRooms').setAttribute('aria-selected', view === 'rooms'); $('#tabTodo').setAttribute('aria-selected', view === 'todo');
+  renderTodos();
   const all = S.rooms.flatMap(r => r.tasks);
   const left = all.filter(t => !t.done);
   const mustLeft = left.filter(t => t.p === 'must').length;
@@ -326,6 +410,52 @@ $('#newRoom').addEventListener('submit', e => {
 document.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => { filter = b.dataset.f; render(); }));
 $('#hideDone').addEventListener('click', () => { hideDone = !hideDone; try { localStorage.setItem('hp-hide', hideDone ? '1' : '0'); } catch (e) {} render(); });
 $('#expandAll').addEventListener('click', () => { const all = S.rooms.every(r => openSet.has(r.id)); openSet = new Set(all ? [] : S.rooms.map(r => r.id)); keepOpen(); render(); });
+
+$('#todoAdd').addEventListener('submit', e => {
+  e.preventDefault();
+  const t = $('#todoText').value.trim(); if (!t) return;
+  const item = {id: nid('d'), t, done: false, who: '', due: '', note: ''};
+  $('#todoText').value = '';
+  mutate(D => { const L = todos(D); if (!L.some(x => x.id === item.id)) { const k = L.findIndex(x => x.done); k < 0 ? L.push({...item}) : L.splice(k, 0, {...item}); } });
+  $('#todoText').focus();
+});
+$('#todoView').addEventListener('click', e => {
+  if (e.target.id === 'toggleDone') { showDone = !showDone; renderTodos(); return; }
+  const b = e.target.closest('[data-tact]'); if (!b) return;
+  const id = b.closest('[data-td]').dataset.td, act = b.dataset.tact;
+  if (act === 'edit') return openTodo(id);
+  if (act === 'tick') {
+    const cur = (S.todos || []).find(x => x.id === id); if (!cur) return; const now = !cur.done;
+    mutate(D => { const L = todos(D), i = L.findIndex(x => x.id === id); if (i < 0) return; const [x] = L.splice(i, 1); x.done = now;
+      if (now) L.push(x); else { const k = L.findIndex(y => y.done); k < 0 ? L.push(x) : L.splice(k, 0, x); } });
+  }
+  if (act === 'up' || act === 'down') {
+    mutate(D => { const L = todos(D), open = L.filter(x => !x.done), i = open.findIndex(x => x.id === id), j = i + (act === 'up' ? -1 : 1);
+      if (i < 0 || j < 0 || j >= open.length) return; const a = L.indexOf(open[i]), c = L.indexOf(open[j]); [L[a], L[c]] = [L[c], L[a]]; });
+  }
+});
+let curTodo = null;
+function openTodo(id) {
+  const t = (S.todos || []).find(x => x.id === id); if (!t) return; curTodo = id;
+  $('#tText').value = t.t; $('#tWho').value = t.who || ''; $('#tDue').value = t.due || ''; $('#tNote').value = t.note || '';
+  $('#tsheet').classList.add('on'); $('#tsheet').setAttribute('aria-hidden', 'false'); $('#tText').focus();
+}
+function closeTodo() { $('#tsheet').classList.remove('on'); $('#tsheet').setAttribute('aria-hidden', 'true'); curTodo = null; }
+$('#tCancel').addEventListener('click', closeTodo);
+$('#tsheet').addEventListener('click', e => { if (e.target.id === 'tsheet') closeTodo(); });
+$('#tSave').addEventListener('click', () => {
+  if (!curTodo) return; const id = curTodo;
+  const v = {t: $('#tText').value.trim(), who: $('#tWho').value.trim(), due: $('#tDue').value, note: $('#tNote').value.trim()};
+  closeTodo();
+  mutate(D => { const x = todos(D).find(y => y.id === id); if (!x) return; if (v.t) x.t = v.t; x.who = v.who; x.due = v.due; x.note = v.note; });
+});
+$('#tDel').addEventListener('click', () => {
+  if (!curTodo) return; const id = curTodo, L0 = S.todos || [], at = L0.findIndex(x => x.id === id), copy = {...L0[at]};
+  closeTodo();
+  mutate(D => { D.todos = todos(D).filter(x => x.id !== id); });
+  toast(`Deleted “${copy.t}”`, D => { const L = todos(D); if (!L.some(x => x.id === id)) L.splice(Math.min(at, L.length), 0, copy); });
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && curTodo) closeTodo(); });
 
 // ---------- edit sheet
 let cur = null, curPri = 'should';
