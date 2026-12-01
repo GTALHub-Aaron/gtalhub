@@ -344,6 +344,173 @@ function twin(cx, cz) {
   for (let x = cx - 3; x <= cx + 2; x++) for (let z = cz - 1; z <= cz + 1; z++) { setB(x, 7, z, '#5aa7ff'); if (z !== cz) setB(x, 8, z, '#c9ced8'); }
   for (let y = 0; y < 4; y++) for (let x = cx - 3; x <= cx + 2; x++) for (let z = cz - 1; z <= cz + 2; z++) { const e = x === cx - 3 || x === cx + 2 || z === cz - 1 || z === cz + 2; if (e || y === 0 || y === 3) setB(x, y, z, y === 3 ? '#ffd23f' : (e && y > 0 && (x + y) % 2 ? '#eaf6ff' : '#3d8cf0')); }
 }
+// ---------- shape helpers ----------
+const CF = (c, x, y, z) => typeof c === 'function' ? c(x, y, z) : c;
+function ringAt(cx, cz, r0, r1, y, c) { const R = Math.ceil(r1); for (let x = cx - R; x <= cx + R; x++) for (let z = cz - R; z <= cz + R; z++) { const d = Math.hypot(x - cx, z - cz); if (d <= r1 + .01 && d >= r0) setB(x, y, z, CF(c, x, y, z)); } }
+function tube(cx, cz, r, y0, h, c, floors) { for (let y = y0; y < y0 + h; y++) ringAt(cx, cz, (floors && (y - y0) % floors === 0) ? 0 : r - 1.15, r, y, c); }
+function dome(cx, cy, cz, r, c, t) { t = t || 1.25; const R = Math.ceil(r); for (let x = -R; x <= R; x++) for (let y = 0; y <= R; y++) for (let z = -R; z <= R; z++) { const d = Math.hypot(x, y, z); if (d <= r + .01 && d >= r - t) setB(cx + x, cy + y, cz + z, CF(c, cx + x, cy + y, cz + z)); } }
+function shellBox(x0, y0, z0, w, h, d, c, floors) { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) for (let z = z0; z < z0 + d; z++) { const e = x === x0 || x === x0 + w - 1 || z === z0 || z === z0 + d - 1; if (e || (floors && (y - y0) % floors === 0)) setB(x, y, z, CF(c, x, y, z, e)); } }
+const WIN = '#eaf6ff';
+
+// ---------- new buildings ----------
+function pirateShip(cx, cz) {
+  const H = '#8a5a35', H2 = '#6e4426', G = '#ffd23f';
+  fill(cx - 7, 0, cz - 1, 14, 1, 3, H2);
+  for (let x = cx - 8; x <= cx + 7; x++) for (let z = cz - 2; z <= cz + 2; z++) setB(x, 1, z, H);
+  for (let x = cx - 9; x <= cx + 8; x++) for (let z = cz - 2; z <= cz + 2; z++) { const e = z === cz - 2 || z === cz + 2 || x === cx - 9 || x === cx + 8; setB(x, 2, z, e ? (z === cz + 2 && x % 3 === 0 ? '#2b2b33' : G) : H); }
+  fill(cx - 9, 3, cz - 2, 18, 1, 5, '#b07a4a');
+  for (let x = cx - 9; x <= cx + 8; x += 2) { setB(x, 4, cz - 2, H); setB(x, 4, cz + 2, H); }
+  shellBox(cx - 9, 4, cz - 2, 4, 3, 5, (x, y, z) => (z === cz + 2 && y === 5 && x === cx - 8) ? WIN : H);
+  fill(cx - 9, 7, cz - 2, 4, 1, 5, H2);
+  for (const [mx, top] of [[cx - 1, 16], [cx + 4, 13]]) {
+    for (let y = 4; y <= top; y++) setB(mx, y, cz, '#5a3a22');
+    for (let x = mx - 2; x <= mx + 2; x++) for (let y = top - 7; y <= top - 2; y++) setB(x, y, cz + 1, (y === top - 5) ? '#ff3b3b' : '#fbfbf5');
+    ringAt(mx, cz, 0, 1.5, top + 1, '#5a3a22'); setB(mx, top + 2, cz, '#ff3b3b');
+  }
+  setB(cx + 9, 3, cz, H); setB(cx + 10, 3, cz, H);
+}
+function rocket(cx, cz) {
+  const W = '#f4f6ff';
+  tube(cx, cz, 2.4, 0, 18, (x, y, z) => (y % 6 === 5 ? '#ff3b3b' : ((y === 9 || y === 13) && z >= cz + 2 && Math.abs(x - cx) <= 0 ? '#6ec6ff' : W)), 4);
+  [[2.1, 18], [1.7, 19], [1.2, 20], [.6, 21]].forEach(([r, y]) => ringAt(cx, cz, 0, r, y, '#ff3b3b'));
+  for (const [dx, dz] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) for (let y = 0; y < 4; y++) { setB(cx + dx, y, cz + dz, '#ff3b3b'); if (y < 2) setB(cx + dx * 4 / 3, y, cz + dz * 4 / 3, '#ff3b3b'); }
+  const tx = cx + 6;
+  for (let y = 0; y < 20; y++) for (const [x, z] of [[tx, cz - 1], [tx + 1, cz - 1], [tx, cz + 1], [tx + 1, cz + 1]]) setB(x, y, z, y % 4 === 0 ? '#ffd23f' : '#8b93a7');
+  for (const y of [8, 15, 20]) fill(tx, y, cz - 1, 2, 1, 3, '#ffd23f');
+  for (const y of [8, 15]) { setB(tx - 1, y, cz, '#8b93a7'); setB(tx - 2, y, cz, '#8b93a7'); }
+}
+function windmill(cx, cz) {
+  for (let y = 0; y < 11; y++) ringAt(cx, cz, y % 4 === 0 ? 0 : 1.9, 3 - y * .06, y, (x, yy, z) => (yy % 4 === 2 && z > cz + 1.5 && Math.abs(x - cx) < 1) ? WIN : (yy < 1 ? '#c9b48f' : '#efe3c9'));
+  [[3, 11], [2.4, 12], [1.6, 13], [.8, 14]].forEach(([r, y]) => ringAt(cx, cz, 0, r, y, '#8a5a35'));
+  const hz = cz + 4, hy = 10; setB(cx, hy, cz + 3, '#5a3a22'); setB(cx, hy, hz, '#5a3a22');
+  for (let i = 1; i <= 5; i++) { const c = i === 5 ? '#c48a52' : '#fbfbf5'; setB(cx, hy + i, hz, c); setB(cx, hy - i, hz, c); setB(cx + i, hy, hz, c); setB(cx - i, hy, hz, c); if (i > 1 && i < 5) { setB(cx + 1, hy + i, hz, '#fbfbf5'); setB(cx - 1, hy - i, hz, '#fbfbf5'); setB(cx + i, hy - 1, hz, '#fbfbf5'); setB(cx - i, hy + 1, hz, '#fbfbf5'); } }
+  house(cx + 5, cz - 2, 5, 4, '#f4e2c6', '#3a86ff');
+}
+function barn(cx, cz) {
+  const x0 = cx - 7, z0 = cz - 3, w = 9, d = 6, x1 = x0 + w - 1, z1 = z0 + d - 1, R = '#d8352a';
+  shellBox(x0, 0, z0, w, 5, d, (x, y, z) => (z === z1 && x > x0 + 2 && x < x1 - 2 && y < 4) ? ((x - x0 + y) % 2 ? '#ffffff' : '#c42d23') : (y === 0 ? '#8a3a2a' : R), 4);
+  [[x0 - 1, x1 + 1, 5], [x0 - 1, x1 + 1, 6], [x0, x1, 7], [x0 + 1, x1 - 1, 8], [x0 + 3, x1 - 3, 9]].forEach(([a, b, y]) => { for (let x = a; x <= b; x++) for (let z = z0 - 1; z <= z1 + 1; z++) { setB(x, y, z, z === z1 + 1 && y === 6 && Math.abs(x - (x0 + x1) / 2) < 1 ? '#ffffff' : '#5b5f6e'); } });
+  tube(cx + 6, cz, 2.2, 0, 12, (x, y) => y % 3 === 0 ? '#9fb3c8' : '#c3d2e0', 4); dome(cx + 6, 12, cz, 2.2, '#8b93a7', 1.3);
+}
+function pagoda(cx, cz) {
+  for (let i = 0; i < 4; i++) {
+    const s = 9 - 2 * i, h = 3, y0 = i * 4, x0 = cx - (s >> 1), z0 = cz - (s >> 1);
+    shellBox(x0, y0, z0, s, h, s, (x, y, z) => ((x === x0 || x === x0 + s - 1) && (z === z0 || z === z0 + s - 1)) ? '#d8352a' : (y === y0 ? '#d8352a' : (((x + z) % 2) ? '#fff3dc' : '#ffe7bf')), 3);
+    for (let x = x0 - 1; x <= x0 + s; x++) for (let z = z0 - 1; z <= z0 + s; z++) setB(x, y0 + 3, z, '#2f8f6e');
+    for (const [x, z] of [[x0 - 1, z0 - 1], [x0 + s, z0 - 1], [x0 - 1, z0 + s], [x0 + s, z0 + s]]) setB(x, y0 + 4, z, '#ffd23f');
+  }
+  for (let y = 16; y < 20; y++) setB(cx, y, cz, '#ffd23f');
+}
+function skyscraper(cx, cz) {
+  const glass = (x, y, z) => (x + z) % 2 ? '#7fc8ff' : '#e6eef8';
+  shellBox(cx - 4, 0, cz - 3, 9, 10, 7, (x, y, z) => y % 3 === 0 ? '#e6eef8' : glass(x, y, z), 3);
+  fill(cx - 4, 10, cz - 3, 9, 1, 7, '#c9d4e6');
+  shellBox(cx - 3, 11, cz - 2, 7, 6, 5, (x, y, z) => y % 3 === 0 ? '#e6eef8' : glass(x, y, z), 3);
+  fill(cx - 3, 17, cz - 2, 7, 1, 5, '#c9d4e6');
+  shellBox(cx - 2, 18, cz - 1, 5, 5, 3, (x, y, z) => y % 3 === 0 ? '#e6eef8' : glass(x, y, z), 3);
+  fill(cx - 2, 23, cz - 1, 5, 1, 3, '#ffd23f');
+  for (let y = 24; y < 27; y++) setB(cx, y, cz, '#8b93a7'); setB(cx, 27, cz, '#ff3b3b');
+}
+function igloo(cx, cz) {
+  const ice = (x, y, z) => (y % 2 ? '#ffffff' : '#dff0ff');
+  dome(cx - 2, 0, cz, 5.4, ice, 1.7);
+  shellBox(cx - 4, 0, cz + 5, 5, 3, 3, ice); for (let x = cx - 3; x <= cx - 1; x++) for (let y = 0; y < 2; y++) blocks.delete(K(x, y, cz + 7));
+  for (let x = cx - 3; x <= cx - 1; x++) for (let y = 0; y < 2; y++) for (let z = cz + 4; z <= cz + 6; z++) blocks.delete(K(x, y, z));
+  const sx = cx + 7, sz = cz + 1;
+  dome(sx, 0, sz, 2.2, '#ffffff', 2.2); ringAt(sx, sz, 0, 2.2, 0, '#ffffff');
+  for (let y = 3; y < 7; y++) ringAt(sx, sz, 0, y < 5 ? 1.7 - (y - 3) * .1 : 1.3, y, '#ffffff');
+  for (let y = 7; y < 9; y++) ringAt(sx, sz, 0, 1.2, y, '#ffffff');
+  setB(sx, 8, sz + 2, '#ff7a1a'); setB(sx - 1, 9, sz, '#2b2b33'); setB(sx, 9, sz, '#2b2b33'); setB(sx + 1, 9, sz, '#2b2b33'); setB(sx, 10, sz, '#2b2b33');
+  for (let x = sx - 1; x <= sx + 1; x++) setB(x, 6, sz + 2, '#ff3b3b');
+}
+function treehouse(cx, cz) {
+  fill(cx - 1, 0, cz - 1, 3, 13, 3, '#8a5a35');
+  fill(cx - 4, 6, cz - 3, 9, 1, 7, '#c48a52');
+  for (let x = cx - 4; x <= cx + 4; x += 2) { setB(x, 7, cz + 3, '#8a5a35'); }
+  shellBox(cx - 3, 7, cz - 3, 5, 3, 4, (x, y, z) => (z === cz && y === 8 && x === cx - 1) ? WIN : '#e8b36a');
+  for (let i = 0; i < 4; i++) { const a = cx - 4 + i, b = cx + 2 - i; if (a > b) break; for (let x = a; x <= b; x++) for (let z = cz - 4; z <= cz + 1; z++) setB(x, 10 + i, z, '#3cbf4a'); }
+  dome(cx + 1, 12, cz, 4.2, (x, y, z) => (x + y + z) % 3 ? '#5fd35a' : '#43b545', 2.2); ringAt(cx + 1, cz, 0, 4.2, 12, '#43b545');
+  for (let y = 0; y < 6; y++) setB(cx + 3, y, cz + 3, y % 2 ? '#c48a52' : '#8a5a35');
+}
+function robot(cx, cz) {
+  const M = '#9aa7c0', D = '#5f6b85', B = '#3d8cf0';
+  fill(cx - 3, 0, cz - 1, 2, 5, 3, D); fill(cx + 1, 0, cz - 1, 2, 5, 3, D);
+  fill(cx - 3, 0, cz + 1, 2, 1, 2, '#3a3f55'); fill(cx + 1, 0, cz + 1, 2, 1, 2, '#3a3f55');
+  shellBox(cx - 4, 5, cz - 2, 9, 6, 5, (x, y, z) => (z === cz + 2 && y >= 7 && y <= 9 && Math.abs(x - cx) <= 1) ? ((x + y) % 2 ? '#ffd23f' : '#ff3b3b') : (y === 5 ? D : B), 3);
+  fill(cx - 4, 11, cz - 2, 9, 1, 5, M);
+  for (const s of [-1, 1]) { const ax = s < 0 ? cx - 6 : cx + 5; fill(ax, 0, cz - 1, 2, 10, 2, (x, y) => y < 2 ? '#3a3f55' : (y % 3 === 0 ? D : M)); }
+  shellBox(cx - 2, 12, cz - 2, 5, 4, 4, (x, y, z) => (z === cz + 1 && y === 13 && (x === cx - 1 || x === cx + 1)) ? '#ffe14d' : M, 3);
+  fill(cx - 2, 16, cz - 2, 5, 1, 4, D); for (let y = 17; y < 20; y++) setB(cx, y, cz, '#8b93a7'); setB(cx, 20, cz, '#ff3b3b');
+}
+function bridge(cx, cz) {
+  for (const px of [-10, -4, 2, 8]) fill(cx + px, 0, cz - 1, 2, 6, 3, (x, y) => y % 2 ? '#c9c2b8' : '#d8d2c9');
+  fill(cx - 11, 6, cz - 1, 22, 1, 3, '#8b93a7');
+  for (let x = cx - 11; x <= cx + 10; x++) { if (x % 2 === 0) { setB(x, 7, cz - 1, '#ff3b3b'); setB(x, 7, cz + 1, '#ff3b3b'); } }
+  for (const tx of [cx - 11, cx + 9]) { fill(tx, 7, cz - 1, 2, 6, 3, (x, y) => y === 12 ? '#ff3b3b' : '#e0dad0'); setB(tx, 13, cz, '#ffd23f'); }
+  house(cx - 3, cz - 9, 6, 4, '#f4e2c6', '#ff4b3a');
+}
+function colosseum(cx, cz) {
+  for (let y = 0; y < 8; y++) ringAt(cx, cz, 6.2, 7.6, y, (x, yy, z) => {
+    const a = Math.atan2(z - cz, x - cx), seg = Math.floor((a + Math.PI) / (Math.PI * 2) * 20);
+    return (yy % 3 === 0) ? '#e6d3a8' : (seg % 2 ? '#d9c18c' : '#ccb27a');
+  });
+  for (let x = cx - 8; x <= cx + 8; x++) for (let z = cz - 8; z <= cz + 8; z++) for (let y = 1; y < 7; y++) {
+    if (y % 3 === 0) continue; const k = K(x, y, z); if (!blocks.has(k)) continue;
+    const a = Math.atan2(z - cz, x - cx), seg = Math.floor((a + Math.PI) / (Math.PI * 2) * 20);
+    if (seg % 2 && Math.hypot(x - cx, z - cz) > 6.9 === false) continue;
+    if (seg % 2) blocks.delete(k);
+  }
+  for (let x = cx - 8; x <= cx + 8; x++) for (let z = cz - 8; z <= cz + 8; z++) { const a = Math.atan2(z - cz, x - cx); if (a > .3 && a < 1.4) for (let y = 6; y < 8; y++) blocks.delete(K(x, y, z)); }
+  ringAt(cx, cz, 0, 6.2, 0, '#e8c27a');
+}
+function cake(cx, cz) {
+  const tiers = [[6, '#ff9ccf'], [4.3, '#ffe066'], [2.7, '#8ecbff']];
+  let y = 0;
+  tiers.forEach(([r, c], i) => {
+    for (let k = 0; k < 3; k++) ringAt(cx, cz, k === 0 ? 0 : r - 1.15, r, y + k, (x, yy, z) => (k === 2 && ((x + z) % 3 === 0)) ? '#ffffff' : c);
+    ringAt(cx, cz, 0, r, y + 3, '#ffffff'); y += 4;
+  });
+  for (const [x, z] of [[cx - 1, cz], [cx + 1, cz], [cx, cz + 1]]) { setB(x, y, z, '#ff6b9e'); setB(x, y + 1, z, '#ff6b9e'); setB(x, y + 2, z, '#ffc21a'); }
+  for (let a = 0; a < 8; a++) { const x = Math.round(cx + Math.cos(a * .785) * 5.2), z = Math.round(cz + Math.sin(a * .785) * 5.2); setB(x, 4, z, '#ff2d3d'); }
+}
+function fireStation(cx, cz) {
+  const x0 = cx - 7, z0 = cz - 3, R = '#d8352a';
+  shellBox(x0, 0, z0, 11, 6, 6, (x, y, z) => {
+    if (z === z0 + 5 && y < 4 && ((x >= x0 + 1 && x <= x0 + 4) || (x >= x0 + 6 && x <= x0 + 9))) return y % 2 ? '#e8ecf4' : '#c9d0de';
+    if (z === z0 + 5 && y === 5 && x > x0 + 2 && x < x0 + 8) return '#ffd23f';
+    return y === 0 ? '#9a2a22' : R;
+  }, 3);
+  fill(x0, 6, z0, 11, 1, 6, '#5b5f6e');
+  shellBox(cx + 5, 0, cz - 2, 3, 14, 3, (x, y) => y % 3 === 0 ? '#ffffff' : R, 4);
+  fill(cx + 5, 14, cz - 2, 3, 1, 3, '#5b5f6e'); setB(cx + 6, 15, cz - 1, '#ffd23f');
+}
+function observatory(cx, cz) {
+  shellBox(cx - 4, 0, cz - 4, 9, 6, 9, (x, y, z) => (y === 2 || y === 3) && (x + z) % 3 === 0 ? WIN : '#f4f6ff', 3);
+  fill(cx - 4, 6, cz - 4, 9, 1, 9, '#c9d4e6');
+  dome(cx, 7, cz, 4, (x, y, z) => (Math.abs(x - cx) < 1 && z > cz && y > 8) ? '#2b2f4a' : '#b9c4d8', 1.3);
+  for (let i = 1; i <= 3; i++) setB(cx, 9 + i, cz + 3 + Math.floor(i / 2), '#5f6b85');
+}
+function train(cx, cz) {
+  fill(cx - 12, 0, cz - 1, 24, 1, 3, '#8a6a4a');
+  for (let x = cx - 12; x < cx + 12; x += 3) for (const z of [cz - 1, cz + 1]) setB(x, 1, z, '#2b2b33');
+  fill(cx + 4, 2, cz - 1, 7, 1, 3, '#2b2b33');
+  fill(cx + 6, 3, cz - 1, 5, 3, 3, '#3cbf4a'); fill(cx + 4, 3, cz - 1, 2, 5, 3, '#ff3b3b'); fill(cx + 4, 8, cz - 1, 3, 1, 3, '#2b2b33');
+  setB(cx + 5, 6, cz + 1, WIN); setB(cx + 9, 6, cz, '#2b2b33'); setB(cx + 9, 7, cz, '#2b2b33'); setB(cx + 11, 3, cz, '#ffd23f');
+  const cars = [['#3d8cf0', -3], ['#ffc21a', -9]];
+  for (const [c, x0] of cars) { fill(cx + x0, 2, cz - 1, 6, 1, 3, '#2b2b33'); shellBox(cx + x0, 3, cz - 1, 6, 3, 3, (x, y) => y === 4 && (x % 2 === 0) ? WIN : c); fill(cx + x0, 6, cz - 1, 6, 1, 3, '#ffffff'); }
+}
+function mushroomHouse(cx, cz) {
+  tube(cx, cz, 2.3, 0, 6, (x, y, z) => (y === 1 || y === 2) && z > cz + 1.5 && x === cx ? '#8a5a35' : (y === 3 && z > cz + 1 && x === cx + 1 ? WIN : '#fff1d6'), 3);
+  const spot = (x, y, z) => ((x * 7 + z * 13 + y * 5) % 9 === 0) ? '#ffffff' : '#ff3b3b';
+  [[5, 6], [4.8, 7], [4.2, 8], [3.3, 9], [2.1, 10]].forEach(([r, y]) => ringAt(cx, cz, 0, r, y, spot));
+  tube(cx - 8, cz + 2, 1.3, 0, 3, '#fff1d6'); ringAt(cx - 8, cz + 2, 0, 2.6, 3, spot); ringAt(cx - 8, cz + 2, 0, 1.6, 4, spot);
+}
+function blockStack(cx, cz) {
+  const cols = ['#ff6b6b', '#ffd23f', '#4dc3ff', '#7ce36a', '#b66bff', '#ff9a3d'];
+  for (const [tx, h] of [[cx - 7, 13], [cx - 1, 17], [cx + 5, 11]]) for (let y = 0; y < h; y++) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const x = tx + (y % 2 ? i : j), z = cz - 1 + (y % 2 ? j : i); setB(x, y, z, cols[(y + (y % 2 ? j : i)) % 6]); }
+  fill(cx - 1, 17, cz - 1, 3, 1, 3, '#ffffff'); for (let x = cx - 7; x <= cx + 7; x++) setB(x, 0, cz + 2, '#e0e4ee');
+}
+
 const TEMPLATES = [
   () => house(-4, -7, 8, 6, '#f4e2c6', '#ff4b3a'),
   () => apartment(-3, -7, 6, 5, 12, '#3d8cf0', '#ffd23f', true),
@@ -353,7 +520,25 @@ const TEMPLATES = [
   () => pyramid(0, -5, 7),
   () => { lighthouse(-4, -6); house(2, -8, 7, 5, '#ffe6b8', '#3a86ff'); },
   () => { apartment(-8, -8, 7, 5, 15, '#ff8a3d', '#ffd23f', true); apartment(1, -7, 7, 5, 9, '#3d8cf0', '#ffd23f', true); },
+  () => pirateShip(0, -5),
+  () => rocket(-2, -5),
+  () => windmill(-3, -5),
+  () => barn(0, -5),
+  Object.assign(() => igloo(0, -6), { theme: { sky: ['#bfe6ff', '#eef9ff'], isl: '#eef5ff', cloud: '#ffffff' } }),
+  () => pagoda(0, -5),
+  () => robot(0, -5),
+  () => treehouse(0, -5),
+  () => bridge(0, -4),
+  Object.assign(() => cake(0, -5), { theme: { sky: ['#ffc6e3', '#fff0f8'], isl: '#b98cff', cloud: '#ffffff' } }),
+  () => skyscraper(0, -5),
+  () => fireStation(0, -5),
+  () => colosseum(0, -5),
+  () => observatory(0, -5),
+  () => train(0, -4),
+  () => mushroomHouse(1, -5),
+  () => blockStack(0, -5),
 ];
+const NAMES = ['House', 'Apartment Tower', 'Clock Tower', 'Twin Towers', 'Castle', 'Pyramid', 'Lighthouse', 'Apartments', 'Pirate Ship', 'Rocket', 'Windmill', 'Barn and Silo', 'Igloo', 'Pagoda', 'Giant Robot', 'Treehouse', 'Bridge', 'Birthday Cake', 'Skyscraper', 'Fire Station', 'Colosseum', 'Observatory', 'Train', 'Mushroom House', 'Block Stack'];
 
 // ---------- decor ----------
 function addDecor() {
@@ -381,16 +566,17 @@ function buildLevel(n) {
   seed = n * 7919 + 13;
   blocks = new Map(); debris = []; critters = []; balls = []; smoke = []; pops = []; knocked = 0; state = 'play'; endT = 0; earned = 0;
   const ti = (n - 1) % TEMPLATES.length;
-  theme = THEMES[(n - 1) % THEMES.length];
+  theme = TEMPLATES[ti].theme || THEMES[(n - 1) % THEMES.length];
   TEMPLATES[ti]();
   if (n > TEMPLATES.length && rnd() < .6) { // bonus small building on later levels
     const side = rnd() < .5 ? -1 : 1; const x0 = side < 0 ? -12 : 7;
     let clear = true; for (let x = x0; x < x0 + 5; x++) for (let z = -2; z < 2; z++) if (blocks.has(K(x, 0, z)) || blocks.has(K(x, 1, z))) clear = false;
     if (clear) apartment(x0, -3, 5, 4, 6 + Math.floor(rnd() * 4), '#9b6bff', '#ffd23f', false);
   }
+  const preCount = blocks.size, preMax = Math.max(...[...blocks.values()].map(b => b.y)); const preKeys = new Map(blocks);
   const snd = save.sound; save.sound = false; collapse(); save.sound = snd; debris = []; smoke = [];
   let maxY = 0, minX = 99, maxX = -99; for (const b of blocks.values()) { maxY = Math.max(maxY, b.y); minX = Math.min(minX, b.x); maxX = Math.max(maxX, b.x); }
-  lv = { n, maxY, minX, maxX, total: 0 };
+  lv = { n, maxY, minX, maxX, total: 0, dropped: preCount - blocks.size, preMax, droppedList: [...preKeys].filter(([k]) => !blocks.has(k)).map(([k, b]) => [b.x, b.y, b.z]).slice(0, 40) };
   // critters on exposed tops
   const want = Math.min(7, 2 + Math.floor((n - 1) * .8));
   const cand = [];
@@ -449,7 +635,7 @@ function collapse() {
     const cb = cost.get(K(b.x, b.y, b.z));
     for (const [dx, dy, dz] of [[0, 1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0]]) {
       const k = K(b.x + dx, b.y + dy, b.z + dz), nb = blocks.get(k); if (!nb) continue;
-      const nc = cb + (dy === 1 ? 0 : 1); if (nc > 3) continue;
+      const nc = cb + (dy === 1 ? 0 : 1); if (nc > 5) continue;
       const old = cost.get(k); if (old !== undefined && old <= nc) continue;
       cost.set(k, nc); if (dy === 1) front.push(nb); else dq.push(nb);
     }
@@ -820,7 +1006,7 @@ function frame(now) {
 layout();
 startLevel(save.level);
 requestAnimationFrame(frame);
-window.__ss = { collapse, home: () => project(add(SLING, [0, .5 * cam.slS, 0])),  get lv() { return lv; }, get critters() { return critters; }, get blocks() { return blocks; }, get debris() { return debris; }, get state() { return state; }, get ballsLeft() { return ballsLeft; }, get balls() { return balls; }, startLevel, project, fireAt(p) { aim = { tgt: p, dx: 0, dy: 0 }; fire(); aim = null; }, step(s) { for (let i = 0; i < s * 120; i++) stepWorld(1 / 120); tNow += s; }, save };
+window.__ss = { NAMES, nT: TEMPLATES.length, collapse, home: () => project(add(SLING, [0, .5 * cam.slS, 0])),  get lv() { return lv; }, get critters() { return critters; }, get blocks() { return blocks; }, get debris() { return debris; }, get state() { return state; }, get ballsLeft() { return ballsLeft; }, get balls() { return balls; }, startLevel, project, fireAt(p) { aim = { tgt: p, dx: 0, dy: 0 }; fire(); aim = null; }, step(s) { for (let i = 0; i < s * 120; i++) stepWorld(1 / 120); tNow += s; }, save };
 try { if ('serviceWorker' in navigator && /(^|\.)gtalhub\.com$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 }
 </script>
