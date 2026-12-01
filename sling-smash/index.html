@@ -30,7 +30,7 @@ button{font-family:var(--f);border:0;color:#fff;cursor:pointer}
 #gear{position:absolute;right:max(16px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 70px);width:58px;height:58px;border-radius:50%;background:#e9e4df;border:4px solid #fff;display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.12)}
 #gear svg{width:32px;height:32px;fill:#a9a29b}
 #balls{position:absolute;right:0;top:calc(max(14px,env(safe-area-inset-top)) + 146px);background:#2f86ea;border:4px solid #fff;border-right:0;border-radius:30px 0 0 30px;padding:6px 20px 6px 12px;display:flex;align-items:center;gap:10px;font-size:34px;font-weight:900}
-#balls i{width:30px;height:30px;border-radius:50%;background:var(--bc,#ff2d3d);display:block;box-shadow:inset -4px -4px 0 rgba(0,0,0,.18)}
+#balls i{width:30px;height:30px;border-radius:50%;background:var(--bc,#ff2d3d);background-size:cover;display:block;box-shadow:inset -4px -4px 0 rgba(0,0,0,.18)}
 #shopBtn{position:absolute;right:0;top:calc(max(14px,env(safe-area-inset-top)) + 222px);background:#5ad33a;border:4px solid #fff;border-right:0;border-radius:30px 0 0 30px;padding:8px 18px 8px 14px;display:flex;align-items:center}
 #shopBtn svg{width:40px;height:40px;fill:#fff}
 #hint{position:absolute;left:0;right:0;top:calc(max(14px,env(safe-area-inset-top)) + 300px);text-align:center;font-size:clamp(28px,6vw,48px);font-weight:900;color:rgba(255,255,255,.92);paint-order:stroke;-webkit-text-stroke:8px rgba(40,90,190,.55);pointer-events:none;transition:opacity .4s}
@@ -55,6 +55,11 @@ button{font-family:var(--f);border:0;color:#fff;cursor:pointer}
 .skin span .cn{width:18px;height:18px}
 .skin small{font-size:13px;font-weight:800;color:#7b93c4}
 .skin.poor{opacity:.55}
+.bl.spin{animation:spin 3s linear infinite}.bl.hue{animation:hue 2.5s linear infinite}.bl.pulse{animation:pulse 1.2s ease-in-out infinite}.bl.flick{animation:flick .5s steps(2) infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes hue{to{filter:hue-rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.08);filter:brightness(1.2)}}@keyframes flick{50%{filter:brightness(1.7)}}
+#balls i.spin{animation:spin 3s linear infinite}#balls i.hue{animation:hue 2.5s linear infinite}#balls i.pulse{animation:pulse 1.2s ease-in-out infinite}#balls i.flick{animation:flick .5s steps(2) infinite}
+.tabs{display:flex;gap:8px;justify-content:center;margin:4px 0 6px}.tabs button{background:#e8f1fd;color:#2f86ea;border-radius:16px;padding:10px 22px;font-weight:900;font-size:18px}.tabs button.on{background:#2f86ea;color:#fff}
+.skin .lv{width:92px;height:72px}
 .shake{animation:shk .35s}@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 #nogl{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;color:#2b4fa0;font-size:22px;font-weight:800}
 </style>
@@ -87,11 +92,12 @@ button{font-family:var(--f);border:0;color:#fff;cursor:pointer}
     <button class="go" id="resumeBtn">Resume</button>
     <button class="go blue" id="restartBtn">Restart Level</button>
   </div>
-  <div class="small"><button id="sndBtn">Sound: On</button><button id="shop2">Ball Shop</button></div>
+  <div class="small"><button id="sndBtn">Sound: On</button><button id="shop2">Shop</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="card">
-  <h2>Ball Shop</h2>
+  <h2>Shop</h2>
   <div class="row" style="margin:4px 0"><i class="cn"></i><span id="shopCoins">0</span></div>
+  <div class="tabs"><button id="tabBalls" class="on">Balls</button><button id="tabLaunch">Launchers</button></div>
   <div id="shopGrid"></div>
   <button class="go blue" id="shopClose">Done</button>
 </div></div>
@@ -101,17 +107,69 @@ button{font-family:var(--f);border:0;color:#fff;cursor:pointer}
 {
 // ================== save ==================
 const KEY = 'slingsmash.v1';
-let save = { level: 1, coins: 0, skin: 'rubber', owned: ['rubber'], sound: true, hinted: false };
+let save = { level: 1, coins: 0, skin: 'rubber', owned: ['rubber'], launcher: 'wood', ownedL: ['wood'], sound: true, hinted: false };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
 
 const SKINS = [
   { id: 'rubber', name: 'Rubber', cost: 0, col: '#ff2d3d', blast: 2.2, r: .55, note: 'Bouncy and red' },
-  { id: 'bowling', name: 'Bowling', cost: 150, col: '#2b3a8f', blast: 2.5, r: .58, note: 'Heavier smash' },
-  { id: 'melon', name: 'Watermelon', cost: 350, col: '#3cbf4a', blast: 2.8, r: .66, note: 'Big and juicy' },
-  { id: 'gold', name: 'Gold', cost: 700, col: '#ffc21a', blast: 3.05, r: .6, note: 'Shiny wrecker' },
-  { id: 'meteor', name: 'Meteor', cost: 1200, col: '#ff7a1a', blast: 3.4, r: .62, note: 'Biggest boom' },
+  { id: 'sky', name: 'Sky Blue', cost: 40, col: '#3fa9ff', blast: 2.2, r: .55, note: 'Paints it blue' },
+  { id: 'lime', name: 'Lime', cost: 40, col: '#8be04e', blast: 2.2, r: .55, note: 'Paints it green' },
+  { id: 'grape', name: 'Grape', cost: 60, col: '#9b5cff', blast: 2.25, r: .55, note: 'Paints it purple' },
+  { id: 'bubblegum', name: 'Bubblegum', cost: 60, col: '#ff7ac8', blast: 2.25, r: .55, note: 'Paints it pink' },
+  { id: 'sunny', name: 'Sunshine', cost: 80, col: '#ffd23f', blast: 2.3, r: .55, note: 'Paints it yellow' },
+  { id: 'snow', name: 'Snowball', cost: 100, col: '#ffffff', blast: 2.3, r: .58, note: 'Covers it in snow' },
+  { id: 'tennis', name: 'Tennis Ball', cost: 150, col: '#d7f542', blast: 2.2, r: .5, bands: [[0, .08, '#ffffff']], bounce: true, note: 'Super bouncy' },
+  { id: 'bowling', name: 'Bowling', cost: 200, col: '#2b3a8f', blast: 2.5, r: .58, spots: ['#10163a'], spotN: 3, heavy: true, note: 'Plows right through' },
+  { id: 'soccer', name: 'Soccer Ball', cost: 250, col: '#ffffff', blast: 2.45, r: .6, spots: ['#1d1d28'], note: 'Goooal!' },
+  { id: 'basket', name: 'Basketball', cost: 300, col: '#ff7a1a', blast: 2.5, r: .62, bands: [[0, .06, '#2b1a10'], [.62, .05, '#2b1a10'], [-.62, .05, '#2b1a10']], bounce: true, note: 'Bouncy slam dunk' },
+  { id: 'beach', name: 'Beach Ball', cost: 350, col: '#ffd23f', blast: 2.6, r: .8, bands: [[-.58, .34, '#ff3b3b'], [0, .3, '#ffffff'], [.58, .34, '#3fa9ff']], bounce: true, note: 'Big and bouncy' },
+  { id: 'melon', name: 'Watermelon', cost: 400, col: '#3cbf4a', blast: 2.8, r: .66, bands: [[-.6, .12, '#1f7a2b'], [-.2, .12, '#1f7a2b'], [.2, .12, '#1f7a2b'], [.6, .12, '#1f7a2b']], note: 'Big and juicy' },
+  { id: 'paint', name: 'Paint Bomb', cost: 500, col: '#ff3bd5', blast: 2.5, r: .6, bands: [[0, .08, '#ffffff']], paintR: 3, note: 'Giant paint splats' },
+  { id: 'rainbow', name: 'Rainbow', cost: 650, col: '#ff3b3b', blast: 2.6, r: .6, rainbow: true, note: 'Paints every color' },
+  { id: 'cluster', name: 'Cluster Ball', cost: 800, col: '#ff9f1a', blast: 2.5, r: .6, spots: ['#7a3a00'], cluster: true, note: 'Splits into 3 balls' },
+  { id: 'gold', name: 'Gold', cost: 900, col: '#ffc21a', blast: 3.05, r: .6, note: 'Shiny wrecker' },
+  { id: 'disco', name: 'Disco Ball', cost: 1100, col: '#e8ecf4', blast: 2.9, r: .62, spots: ['#ff3b8a', '#3fa9ff', '#ffd23f', '#8be04e', '#b66bff'], disco: true, anim: 'disco', css: 'spin', note: 'Sparkly party paint' },
+  { id: 'moon', name: 'Moon', cost: 1300, col: '#c9ccd6', blast: 3.2, r: .95, spots: ['#9aa0b0'], note: 'Huge and heavy', heavy: true },
+  { id: 'meteor', name: 'Meteor', cost: 1600, col: '#ff7a1a', blast: 3.4, r: .62, spots: ['#b83a08'], trail: true, note: 'Flaming big boom' },
+  { id: 'earth', name: 'Planet Earth', cost: 1900, col: '#2f86ea', blast: 3.4, r: .9, spots: ['#3cbf4a'], spotS: 1.5, bounce: true, note: 'A whole planet!' },
+  { id: 'giant', name: 'Giant Ball', cost: 2200, col: '#35d0ba', blast: 3.9, r: 1.2, heavy: true, note: 'The biggest smash' },
+  { id: 'smiley', name: 'Smiley', cost: 450, col: '#ffd23f', blast: 2.5, r: .62, anim: 'smiley', paints: ['#ffd23f'], note: 'Looks back and blinks' },
+  { id: 'swirl', name: 'Candy Swirl', cost: 700, col: '#ffffff', blast: 2.6, r: .62, anim: 'swirl', paints: ['#ff7ac8', '#ffffff'], css: 'spin', note: 'Spinning stripes' },
+  { id: 'neon', name: 'Neon', cost: 900, col: '#ff3bd5', blast: 2.8, r: .62, anim: 'neon', css: 'hue', note: 'Glows every color' },
+  { id: 'lava', name: 'Lava Ball', cost: 1000, col: '#ff5a1a', blast: 3.1, r: .66, anim: 'lava', heavy: true, paints: ['#ff5a1a', '#ffb02e', '#d8261a'], css: 'pulse', note: 'Bubbling hot, heavy' },
+  { id: 'electric', name: 'Electric', cost: 1200, col: '#2f6dff', blast: 2.9, r: .62, anim: 'electric', zap: true, bounce: true, paints: ['#3fa9ff', '#bfe6ff'], css: 'flick', note: 'Zaps nearby critters' },
+  { id: 'fire', name: 'Fireball', cost: 1500, col: '#ff7a1a', blast: 3.3, r: .62, anim: 'fire', trail: true, paints: ['#ff7a1a', '#ffd23f', '#ff3b1a'], css: 'pulse', note: 'Flickering flames' },
+  { id: 'saturn', name: 'Ringed Planet', cost: 2000, col: '#e6c27a', blast: 3.5, r: .85, anim: 'saturn', paints: ['#e6c27a', '#c99a4a'], css: 'spin', note: 'Has its own ring!' },
+  { id: 'galaxy', name: 'Galaxy', cost: 2800, col: '#2a1150', blast: 3.8, r: .8, anim: 'galaxy', paints: ['#7a3cff', '#3fa9ff', '#ff7ac8', '#2a1150', '#ffffff'], css: 'spin', note: 'Swirling stars, huge smash' },
 ];
+const LAUNCHERS = [
+  { id: 'wood', name: 'Wood Slingshot', cost: 0, model: 'sling', c1: '#ff7a33', c2: '#e8662a', band: '#3a3540', note: 'The classic' },
+  { id: 'candy', name: 'Candy Sling', cost: 300, model: 'sling', c1: '#ff7ac8', c2: '#ffffff', band: '#7a2a5a', stripes: true, extra: 1, note: '+1 ball every level' },
+  { id: 'steel', name: 'Steel Sling', cost: 600, model: 'sling', c1: '#b9c4d8', c2: '#8b93a7', band: '#2b2f4a', blastMul: 1.15, note: 'Bigger smashes' },
+  { id: 'catapult', name: 'Catapult', cost: 1000, model: 'catapult', c1: '#b5753f', c2: '#7a4a28', extra: 1, blastMul: 1.1, note: '+1 ball, bigger smashes' },
+  { id: 'cannon', name: 'Cannon', cost: 1600, model: 'cannon', c1: '#3a3f55', c2: '#b5753f', blastMul: 1.3, note: 'Boom! Much bigger smashes' },
+  { id: 'goldsling', name: 'Golden Sling', cost: 2400, model: 'sling', c1: '#ffc21a', c2: '#e0a000', band: '#7a5a00', extra: 2, blastMul: 1.2, note: '+2 balls, bigger smashes' },
+  { id: 'twin', name: 'Twin Cannon', cost: 3500, model: 'twin', c1: '#4a5a8a', c2: '#ffd23f', blastMul: 1.2, multi: 2, note: 'Fires two balls at once' },
+];
+const launcher = () => LAUNCHERS.find(l => l.id === save.launcher) || LAUNCHERS[0];
+function hsl(h, s, l) { s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); }
+function ballCSS(s) {
+  if (s.rainbow) return 'conic-gradient(#ff3b3b,#ff9f1a,#ffd23f,#8be04e,#3fa9ff,#b66bff,#ff3b3b)';
+  if (s.anim === 'galaxy') return 'radial-gradient(circle at 30% 30%,#fff 0 3%,transparent 4%),radial-gradient(circle at 65% 25%,#ffd23f 0 3%,transparent 4%),radial-gradient(circle at 70% 65%,#fff 0 4%,transparent 5%),radial-gradient(circle at 38% 72%,#3fa9ff 0 3%,transparent 4%),conic-gradient(from 0deg,#2a1150,#7a3cff,#2a1150,#3f1f8f,#ff7ac8,#2a1150)';
+  if (s.anim === 'lava') return 'radial-gradient(circle at 35% 35%,#ffd23f 0 9%,transparent 10%),radial-gradient(circle at 68% 60%,#ffd23f 0 7%,transparent 8%),radial-gradient(circle at 50% 50%,#ff9f1a,#d8261a)';
+  if (s.anim === 'electric') return 'radial-gradient(circle at 35% 30%,#ffffff 0 10%,transparent 11%),radial-gradient(circle at 50% 50%,#6ec6ff,#2f6dff 60%,#1a3fae)';
+  if (s.anim === 'swirl') return 'repeating-conic-gradient(#ff7ac8 0 30deg,#ffffff 30deg 60deg)';
+  if (s.anim === 'neon') return 'radial-gradient(circle at 50% 50%,#ffffff 0 18%,#ff3bd5 40%,#7a3cff)';
+  if (s.anim === 'fire') return 'radial-gradient(circle at 50% 60%,#ffd23f 0 25%,#ff7a1a 55%,#ff3b1a)';
+  if (s.anim === 'saturn') return 'linear-gradient(170deg,transparent 44%,#f2e0b0 44% 56%,transparent 56%),radial-gradient(circle,#e6c27a 0 60%,#c99a4a)';
+  if (s.anim === 'smiley') return 'radial-gradient(ellipse 7% 11% at 36% 38%,#2b1a10 90%,transparent),radial-gradient(ellipse 7% 11% at 64% 38%,#2b1a10 90%,transparent),radial-gradient(ellipse 26% 16% at 50% 62%,#2b1a10 60%,transparent 64%),radial-gradient(ellipse 26% 14% at 50% 56%,#ffd23f 70%,transparent 74%),#ffd23f';
+  if (s.disco) return `radial-gradient(circle at 30% 30%,#ff3b8a 0 9%,transparent 10%),radial-gradient(circle at 68% 38%,#3fa9ff 0 9%,transparent 10%),radial-gradient(circle at 45% 70%,#ffd23f 0 9%,transparent 10%),radial-gradient(circle at 75% 72%,#8be04e 0 8%,transparent 9%),repeating-conic-gradient(#f4f6ff 0 15deg,#c9ccd6 15deg 30deg)`;
+  if (s.bands) { const st = []; s.bands.slice().sort((a, b) => b[0] - a[0]).forEach(([lat, t, c]) => { const m = 50 - lat * 50, h = t * 50; st.push(`transparent ${m - h}%`, `${c} ${m - h}%`, `${c} ${m + h}%`, `transparent ${m + h}%`); }); return `linear-gradient(180deg,${st.join(',')}),${s.col}`; }
+  if (s.spots) { const c = s.spots, z = s.spotS ? 16 : 11; return `radial-gradient(circle at 30% 32%,${c[0]} 0 ${z}%,transparent ${z + 1}%),radial-gradient(circle at 70% 40%,${c[1 % c.length]} 0 ${z}%,transparent ${z + 1}%),radial-gradient(circle at 48% 72%,${c[2 % c.length]} 0 ${z}%,transparent ${z + 1}%),${s.col}`; }
+  return s.col;
+}
+const ICO = [[-1, 1.618, 0], [1, 1.618, 0], [-1, -1.618, 0], [1, -1.618, 0], [0, -1, 1.618], [0, 1, 1.618], [0, -1, -1.618], [0, 1, -1.618], [1.618, 0, -1], [1.618, 0, 1], [-1.618, 0, -1], [-1.618, 0, 1]].map(v => { const l = Math.hypot(...v); return v.map(x => x / l); });
 const skin = () => SKINS.find(s => s.id === save.skin) || SKINS[0];
 
 // ================== sound ==================
@@ -595,7 +653,7 @@ function buildLevel(n) {
     critters.push({ p: [c.b.x, c.b.y + 1, c.b.z], v: [0, 0, 0], q: QI(), w: [0, 0, 0], st: 'idle', ph: rnd() * 6, col: ['#ff3344', '#ff5b2e', '#e8304f'][critters.length % 3], say: null, sayT: 0, bx: c.b.x, by: c.b.y, bz: c.b.z });
   }
   lv.total = critters.length;
-  ballsLeft = lv.total + 2;
+  ballsLeft = lv.total + 2 + (launcher().extra || 0);
   addDecor();
   // camera fits the building
   const H = Math.max(10, maxY + 4), W = Math.max(14, maxX - minX + 8);
@@ -607,7 +665,7 @@ function buildLevel(n) {
 }
 
 // ================== physics ==================
-function blastAt(c, R, vel, col) {
+function blastAt(c, R, vel, col, extraPaint) {
   let n = 0;
   const r = Math.ceil(R);
   for (let x = Math.round(c[0]) - r; x <= Math.round(c[0]) + r; x++) for (let y = Math.floor(c[1]) - r; y <= Math.floor(c[1]) + r; y++) for (let z = Math.round(c[2]) - r; z <= Math.round(c[2]) + r; z++) {
@@ -619,7 +677,7 @@ function blastAt(c, R, vel, col) {
     spawnDebris(b, add(add(scl(vel, .3), scl(out, 5 + Math.random() * 6)), [0, 2 + Math.random() * 3, 0]), 1);
   }
   for (const d of debris) { const dd = sub(d.p, c), dl = len(dd); if (dl < R + 1.5 && dl > .01) { d.v = add(d.v, scl(dd, 5 / dl)); d.sleep = false; d.rest = 0; } }
-  if (col) paintAround(c, R + 1.3, col);
+  if (col) paintAround(c, R + 1.3 + (extraPaint || 0), col);
   if (n) { puff(c, 2 + Math.min(4, n / 3), 1.3); SFX.crash(n / 14); collapse(); }
   return n;
 }
@@ -753,18 +811,21 @@ function stepBalls(dt) {
     b.p = add(b.p, scl(b.v, dt));
     b.rot = qNorm(qMul(qAxis([1, 0, 0], -len(b.v) * dt / b.r), b.rot));
     const sp = len(b.v);
+    if (b.sk.trail && Math.random() < .5) smoke.push({ p: b.p.slice(), v: [0, .5, 0], t: 0, life: .45, s: b.r * 1.4, q: qRand(), col: Math.random() < .5 ? '#ffb02e' : '#ff5a1a' });
     if (sp > 6) {
       sphereVsBlocks(b.p, b.v, b.r, .4, () => {
         if (b.t - b.lastHit < .05) return false;
-        b.lastHit = b.t; const n = blastAt(b.p, b.blast * Math.min(1.15, .6 + sp / 40), b.v, b.col);
-        b.v = scl(b.v, .72); b.hits++; lastActT = tNow;
+        b.lastHit = b.t; const n = blastAt(b.p, b.blast * Math.min(1.15, .6 + sp / 40), b.v, paintCol(b), b.sk.paintR);
+        if (n && b.sk.zap) for (const c of critters) if (c.st === 'idle' && len(sub(c.p, b.p)) < b.blast + 2.5) { puff(add(c.p, [0, .6, 0]), 3, .6); knock(c, [0, 3, 0], '#3fa9ff'); }
+        if (n && b.sk.cluster && !b.split) { b.split = true; for (const a of [-.45, .45]) { const q = qAxis([0, 1, 0], a), c2 = makeBall(b.sk, b.p.slice(), scl(qRot(q, b.v), .85), { blastMul: b.blast / b.sk.blast }); c2.split = true; c2.t = b.t; c2.lastHit = b.t; balls.push(c2); } }
+        b.v = scl(b.v, b.sk.heavy ? .86 : .72); b.hits++; lastActT = tNow;
         return n > 0;
       });
-    } else sphereVsBlocks(b.p, b.v, b.r, .4, (x, y, z) => { const bk = blocks.get(K(x, y, z)); if (bk) bk.c = b.col; return false; });
-    if (onIsland(b.p[0], b.p[2]) && b.p[1] < b.r) { b.p[1] = b.r; if (b.v[1] < 0) { if (b.v[1] < -5) SFX.clack(); b.v[1] = -b.v[1] * .45; } b.v[0] *= .97; b.v[2] *= .97; }
-    for (const c of critters) if (c.st !== 'idle' && len(sub(add(c.p, [0, .5, 0]), b.p)) < b.r + .8) c.col = b.col;
-    for (const c of critters) if (c.st === 'idle' && len(sub(add(c.p, [0, .6, 0]), b.p)) < b.r + .8) knock(c, scl(b.v, .45), b.col);
-    for (const d of debris) { const dd = sub(d.p, b.p), dl = len(dd), R = b.r + .45 * d.s; if (dl < R && dl > 1e-4) { const nn = scl(dd, 1 / dl); d.p = add(d.p, scl(nn, R - dl)); d.v = add(d.v, add(scl(nn, 2), scl(b.v, .25))); d.c = b.col; d.sleep = false; d.rest = 0; } }
+    } else sphereVsBlocks(b.p, b.v, b.r, b.sk.bounce ? .85 : .4, (x, y, z) => { const bk = blocks.get(K(x, y, z)); if (bk) bk.c = paintCol(b); return false; });
+    if (onIsland(b.p[0], b.p[2]) && b.p[1] < b.r) { b.p[1] = b.r; if (b.v[1] < 0) { if (b.v[1] < -5) SFX.clack(); b.v[1] = -b.v[1] * (b.sk.bounce ? .8 : .45); } b.v[0] *= .97; b.v[2] *= .97; }
+    for (const c of critters) if (c.st !== 'idle' && len(sub(add(c.p, [0, .5, 0]), b.p)) < b.r + .8) c.col = paintCol(b);
+    for (const c of critters) if (c.st === 'idle' && len(sub(add(c.p, [0, .6, 0]), b.p)) < b.r + .8) knock(c, scl(b.v, .45), paintCol(b));
+    for (const d of debris) { const dd = sub(d.p, b.p), dl = len(dd), R = b.r + .45 * d.s; if (dl < R && dl > 1e-4) { const nn = scl(dd, 1 / dl); d.p = add(d.p, scl(nn, R - dl)); d.v = add(d.v, add(scl(nn, 2), scl(b.v, .25))); d.c = paintCol(b); d.sleep = false; d.rest = 0; } }
     if (b.t > 6 || b.p[1] < -40 || (b.t > 1 && len(b.v) < 1.2)) { b.dead = (b.dead || 0) + dt; }
     if (b.dead > .4) { balls.splice(i, 1); lastActT = tNow; }
   }
@@ -819,18 +880,103 @@ function launchVel(from, to) {
   const d = sub(to, from), dist = len(d); const T = Math.max(.35, Math.min(1.1, dist / 34));
   return [d[0] / T, d[1] / T + .5 * GRAV * T, d[2] / T];
 }
+function drawAnim(g, p, rot, r, sk) {
+  const t = tNow, A = sk.anim, z = v => v;
+  if (A === 'galaxy') {
+    put(g, p, rot, 2 * r, 2 * r, 2 * r, '#2a1150');
+    const sw = qMul(qAxis([0, 1, 0], t * 1.6), rot), cols = ['#ffffff', '#b66bff', '#3fa9ff', '#ff7ac8', '#ffd23f'];
+    ICO.forEach((d, i) => { const tw = .55 + .45 * Math.sin(t * 6 + i * 1.7), s2 = .3 * r * tw; put(g, add(p, qRot(sw, scl(d, r * .9))), sw, s2, s2, s2, cols[i % 5]); });
+    put(g, p, qMul(qAxis([0, 1, 0], -t * 2.4), rot), 2.04 * r, .35 * r, 2.04 * r, '#7a3cff');
+    for (let i = 0; i < 10; i++) { const a = t * 2.2 + i * Math.PI / 5, o = qRot(qAxis([1, 0, 0], .45), [Math.cos(a) * r * 1.5, Math.sin(a * 3) * .08 * r, Math.sin(a) * r * 1.5]), s2 = (.13 + .06 * Math.sin(t * 8 + i)) * r; put(g, add(p, o), QI(), s2, s2, s2, i % 2 ? '#ffffff' : '#ffd23f'); }
+  } else if (A === 'lava') {
+    put(g, p, rot, 2 * r, 2 * r, 2 * r, hsl(12 + 10 * Math.sin(t * 3), 95, 50));
+    ICO.forEach((d, i) => { const b = Math.max(0, Math.sin(t * 3.5 + i * 2.1)), s2 = (.15 + .3 * b) * r; put(g, add(p, qRot(rot, scl(d, r * (.85 + .1 * b)))), rot, s2, s2, s2, i % 3 ? '#ffb02e' : '#ffe14d'); });
+  } else if (A === 'electric') {
+    put(g, p, rot, 2 * r, 2 * r, 2 * r, Math.random() < .14 ? '#e6f4ff' : '#2f6dff');
+    put(g, p, rot, 1.4 * r, 1.4 * r, 1.4 * r, '#6ec6ff');
+    for (let k = 0; k < 3; k++) { const ax = [[1, 0, 0], [0, 1, 1], [1, 1, 0]][k], o = qRot(qMul(qAxis(ax, t * 9 + k * 2), qAxis([0, 0, 1], k)), [r * 1.35, 0, 0]); put(g, add(p, o), QI(), .26 * r, .26 * r, .26 * r, '#ffe14d'); put(g, add(p, scl(o, .8)), QI(), .14 * r, .14 * r, .14 * r, '#ffffff'); }
+  } else if (A === 'swirl') {
+    put(g, p, rot, 2 * r, 2 * r, 2 * r, '#ffffff');
+    const sq = qMul(qAxis([0, 0, 1], t * 4), qMul(rot, qAxis([1, 0, 0], .6)));
+    for (const lat of [-.66, -.22, .22, .66]) { const w = Math.sqrt(1 - lat * lat) * 2 * r * 1.03 + .02; put(g, add(p, qRot(sq, [0, lat * r, 0])), sq, w, .22 * r, w, '#ff7ac8'); }
+  } else if (A === 'neon') {
+    const c = hsl((t * 160) % 360, 100, 60), k = 1 + .07 * Math.sin(t * 8);
+    put(g, p, rot, 2 * r * k, 2 * r * k, 2 * r * k, c);
+    const rq = qMul(qAxis([0, 1, 0], t * 3), qAxis([1, 0, 0], .9)); put(g, p, rq, 2.1 * r * k, .14 * r, 2.1 * r * k, '#ffffff');
+    const rq2 = qMul(qAxis([0, 1, 0], -t * 2), qAxis([0, 0, 1], .9)); put(g, p, rq2, 2.1 * r * k, .14 * r, 2.1 * r * k, hsl((t * 160 + 180) % 360, 100, 60));
+  } else if (A === 'fire') {
+    put(g, p, rot, 2 * r, 2 * r, 2 * r, '#ff7a1a');
+    ICO.forEach((d, i) => { const f = .5 + .5 * Math.sin(t * 14 + i * 2.3), s2 = (.35 + .35 * f) * r; put(g, add(p, scl(d, r * (.75 + .3 * f))), QI(), s2, s2 * 1.3, s2, f > .6 ? '#ffd23f' : (i % 2 ? '#ff3b1a' : '#ff9f1a')); });
+  } else if (A === 'saturn') {
+    put(g, p, rot, 2 * r, 2 * r, 2 * r, '#e6c27a');
+    for (const lat of [-.4, .35]) { const w = Math.sqrt(1 - lat * lat) * 2 * r * 1.03 + .02; put(g, add(p, qRot(rot, [0, lat * r, 0])), rot, w, .18 * r, w, '#c99a4a'); }
+    const tilt = qAxis([1, 0, .3], .45);
+    for (let i = 0; i < 22; i++) { const a = t * .9 + i * Math.PI * 2 / 22, o = qRot(tilt, [Math.cos(a) * r * 1.65, 0, Math.sin(a) * r * 1.65]); put(g, add(p, o), QI(), .26 * r, .1 * r, .26 * r, i % 3 ? '#f2e0b0' : '#c9a86a'); }
+  } else if (A === 'smiley') {
+    put(g, p, rot, 2 * r, 2 * r, 2 * r, '#ffd23f');
+    const cd = nrm(sub(eye, p)), rt = nrm(crs([0, 1, 0], cd)), up = crs(cd, rt), look = qFromTo([0, 0, 1], cd);
+    const blink = (t % 3.2) < .14 ? .15 : 1;
+    for (const sx of [-.33, .33]) put(g, add(p, add(add(scl(cd, r * .86), scl(rt, sx * r)), scl(up, .25 * r))), look, .2 * r, .34 * r * blink, .14 * r, '#2b1a10');
+    for (let i = -2; i <= 2; i++) { const a = i * .32; put(g, add(p, add(add(scl(cd, r * .9), scl(rt, Math.sin(a) * .5 * r)), scl(up, (-.22 - Math.cos(a) * .18) * r))), look, .16 * r, .16 * r, .1 * r, '#2b1a10'); }
+    for (const sx of [-.55, .55]) put(g, add(p, add(add(scl(cd, r * .8), scl(rt, sx * r)), scl(up, -.05 * r))), look, .2 * r, .13 * r, .08 * r, '#ff8a5a');
+  } else if (A === 'disco') {
+    put(g, p, rot, 2 * r, 2 * r, 2 * r, '#e8ecf4');
+    const sp = qMul(qAxis([0, 1, 0], t * 1.2), rot), c = sk.spots;
+    ICO.forEach((d, i) => { const s2 = .5 * r * (.7 + .3 * Math.sin(t * 9 + i)); put(g, add(p, qRot(sp, scl(d, r * .86))), sp, s2, s2, s2, c[(i + Math.floor(t * 5)) % c.length]); });
+  }
+}
+function drawBallMesh(g, p, rot, r, sk, colOver) {
+  if (sk.anim) return drawAnim(g, p, rot, r, sk);
+  const base = colOver || sk.col;
+  put(g, p, rot, r * 2, r * 2, r * 2, base);
+  if (sk.bands) for (const [lat, t, c] of sk.bands) { const w = Math.sqrt(Math.max(0, 1 - lat * lat)) * 2 * r * 1.03 + .02; put(g, add(p, qRot(rot, [0, lat * r, 0])), rot, w, t * 2 * r, w, c); }
+  if (sk.spots) { const n = sk.spotN || 12; for (let i = 0; i < n; i++) { const d = ICO[i], z = (sk.spotS || 1) * .5 * r; put(g, add(p, qRot(rot, scl(d, r * .86))), rot, z, z, z, sk.spots[i % sk.spots.length]); } }
+}
 function drawSling() {
-  const s = cam.slS, base = SLING, O = '#ff7a33', Od = '#e8662a';
-  const fork = add(base, [0, -1.3 * s, 0]);
-  putCyl(G.cylN, add(base, [0, -14 * s, 0]), fork, .5 * s, O);
-  const tipL = add(base, [-1.55 * s, 1.1 * s, 0]), tipR = add(base, [1.55 * s, 1.1 * s, 0]);
-  putCyl(G.cylN, fork, tipL, .42 * s, Od); putCyl(G.cylN, fork, tipR, .42 * s, Od);
-  for (const t of [tipL, tipR]) { put(G.ballN, t, QI(), .85 * s, .9 * s, .85 * s, O); putCyl(G.cylN, add(t, [0, -.55 * s, 0]), add(t, [0, -.05 * s, 0]), .47 * s, '#9aa0ab'); }
-  const pp = pouchPos();
-  const bandA = add(tipL, [0, -.3 * s, 0]), bandB = add(tipR, [0, -.3 * s, 0]);
-  putCyl(G.cylN, bandA, add(pp, [-.45 * s, 0, 0]), .1 * s, '#3a3540'); putCyl(G.cylN, bandB, add(pp, [.45 * s, 0, 0]), .1 * s, '#3a3540');
-  put(G.cubeN, add(pp, [0, -.05 * s, .15 * s]), QI(), 1.1 * s, .5 * s, .45 * s, '#3a3540');
-  if (ballReady()) put(G.ballN, add(pp, [0, .35 * s, 0]), QI(), 1.2 * s * skin().r / .55, 1.2 * s * skin().r / .55, 1.2 * s * skin().r / .55, skin().col);
+  const s = cam.slS, base = SLING, L = launcher(), sk = skin(), pp = pouchPos();
+  const showBall = ballReady(), br = 1.2 * s * sk.r / .55 / 2;
+  const ballAt = (o) => drawBallMesh(G.ballN, add(pp, add([0, .35 * s, 0], o || [0, 0, 0])), QI(), br, sk, sk.rainbow ? hsl((tNow * 120) % 360, 90, 58) : null);
+  if (L.model === 'sling') {
+    const O = L.c1, Od = L.c2;
+    const fork = add(base, [0, -1.3 * s, 0]), foot = add(base, [0, -14 * s, 0]);
+    if (L.stripes) { for (let i = 0; i < 12; i++) { const a = add(foot, scl(sub(fork, foot), i / 12)), b2 = add(foot, scl(sub(fork, foot), (i + 1) / 12)); putCyl(G.cylN, a, b2, .5 * s, i % 2 ? O : Od); } }
+    else putCyl(G.cylN, foot, fork, .5 * s, O);
+    const tipL = add(base, [-1.55 * s, 1.1 * s, 0]), tipR = add(base, [1.55 * s, 1.1 * s, 0]);
+    putCyl(G.cylN, fork, tipL, .42 * s, L.stripes ? O : Od); putCyl(G.cylN, fork, tipR, .42 * s, L.stripes ? O : Od);
+    for (const t of [tipL, tipR]) { put(G.ballN, t, QI(), .85 * s, .9 * s, .85 * s, L.stripes ? Od : O); putCyl(G.cylN, add(t, [0, -.55 * s, 0]), add(t, [0, -.05 * s, 0]), .47 * s, L.id === 'goldsling' ? '#fff3b0' : '#9aa0ab'); }
+    const bandA = add(tipL, [0, -.3 * s, 0]), bandB = add(tipR, [0, -.3 * s, 0]);
+    putCyl(G.cylN, bandA, add(pp, [-.45 * s, 0, 0]), .1 * s, L.band); putCyl(G.cylN, bandB, add(pp, [.45 * s, 0, 0]), .1 * s, L.band);
+    put(G.cubeN, add(pp, [0, -.05 * s, .15 * s]), QI(), 1.1 * s, .5 * s, .45 * s, L.band);
+    if (showBall) ballAt();
+  } else if (L.model === 'catapult') {
+    const W = L.c1, D = L.c2, y0 = base[1] - 2.3 * s, z0 = base[2];
+    for (const sx of [-1.5, 1.5]) put(G.cubeN, [base[0] + sx * s, y0, z0 - .4 * s], QI(), .45 * s, .45 * s, 4.2 * s, D);
+    put(G.cubeN, [base[0], y0, z0 - 2.2 * s], QI(), 3.4 * s, .45 * s, .45 * s, D); put(G.cubeN, [base[0], y0, z0 + 1.4 * s], QI(), 3.4 * s, .45 * s, .45 * s, D);
+    for (const sx of [-1.85, 1.85]) for (const sz of [-1.9, 1.2]) put(G.cylN, [base[0] + sx * s, y0 - .2 * s, z0 + sz * s], qAxis([0, 0, 1], Math.PI / 2), 1.3 * s, .3 * s, 1.3 * s, '#5a3a22');
+    const piv = [base[0], base[1] - 1.1 * s, z0 - .9 * s];
+    for (const sx of [-1.4, 1.4]) putCyl(G.cylN, [base[0] + sx * s, y0, z0 - .9 * s], [base[0] + sx * s * .55, piv[1], piv[2]], .2 * s, W);
+    putCyl(G.cylN, add(piv, [-1 * s, 0, 0]), add(piv, [1 * s, 0, 0]), .22 * s, D);
+    const arm = nrm(sub(pp, piv));
+    putCyl(G.cylN, sub(piv, scl(arm, 1 * s)), add(pp, [0, -.1 * s, 0]), .24 * s, W);
+    put(G.cubeN, sub(piv, scl(arm, 1.3 * s)), QI(), .9 * s, .9 * s, .9 * s, '#6b7088');
+    put(G.cubeN, add(pp, [0, -.1 * s, 0]), QI(), 1.3 * s, .35 * s, 1.3 * s, D);
+    for (const [dx, dz] of [[-.6, 0], [.6, 0], [0, -.6], [0, .6]]) put(G.cubeN, add(pp, [dx * s, .12 * s, dz * s]), QI(), dx ? .15 * s : 1.3 * s, .4 * s, dz ? .15 * s : 1.3 * s, D);
+    if (showBall) ballAt();
+  } else {
+    const twin = L.model === 'twin', offs = twin ? [-1.05, 1.05] : [0];
+    const cz = base[2] + 1.5 * s, cy = base[1] - 1.25 * s;
+    put(G.cubeN, [base[0], cy, cz], QI(), (twin ? 3.4 : 2.2) * s, .8 * s, 2.4 * s, L.c2);
+    for (const sx of twin ? [-2.1, 2.1] : [-1.5, 1.5]) { put(G.cylN, [base[0] + sx * s, cy - .3 * s, cz], qAxis([0, 0, 1], Math.PI / 2), 2.4 * s, .4 * s, 2.4 * s, '#5a3a22'); put(G.cylN, [base[0] + sx * s * 1.02, cy - .3 * s, cz], qAxis([0, 0, 1], Math.PI / 2), .7 * s, .45 * s, .7 * s, L.c1); for (let k = 0; k < 4; k++) put(G.cubeN, [base[0] + sx * s, cy - .3 * s, cz], qAxis([1, 0, 0], k * Math.PI / 4), .3 * s, 2.2 * s, .18 * s, '#7a4a28'); }
+    for (const ox of offs) {
+      const piv = [base[0] + ox * s, cy + .7 * s, cz + .3 * s], muz = add(pp, [ox * s, .35 * s, 0]);
+      const dir = nrm(sub(muz, piv));
+      putCyl(G.cylN, sub(piv, scl(dir, .5 * s)), add(muz, scl(dir, .25 * s)), (twin ? .6 : .75) * s, L.c1);
+      putCyl(G.cylN, add(muz, scl(dir, -.05 * s)), add(muz, scl(dir, .35 * s)), (twin ? .7 : .88) * s, twin ? L.c2 : '#5f6478');
+      putCyl(G.cylN, sub(piv, scl(dir, .2 * s)), add(sub(piv, scl(dir, .2 * s)), scl(dir, .25 * s)), (twin ? .7 : .86) * s, twin ? L.c2 : '#5f6478');
+      put(G.ballN, sub(piv, scl(dir, .6 * s)), QI(), .75 * s, .75 * s, .75 * s, L.c1);
+      if (showBall) ballAt([ox * s, 0, 0]);
+    }
+  }
 }
 const ballReady = () => state === 'play' && ballsLeft > 0 && tNow > readyT;
 
@@ -853,8 +999,8 @@ function draw() {
   for (const d of debris) { const c = rgb(d.c); put(G.cube, d.p, d.q, d.s, d.s, d.s, [c[0] * d.cv, c[1] * d.cv, c[2] * d.cv]); }
   drawDecor();
   for (const c of critters) drawCritter(c);
-  for (const b of balls) { const k = b.dead ? Math.max(0, 1 - b.dead / .4) : 1; put(G.ball, b.p, b.rot, b.r * 2 * k, b.r * 2 * k, b.r * 2 * k, b.col); if (b.stripe) put(G.ball, b.p, b.rot, b.r * 2.02 * k, b.r * .5 * k, b.r * 2.02 * k, b.stripe); }
-  for (const s of smoke) { const k = Math.sin(Math.min(1, s.t / s.life) * Math.PI) * s.s; put(G.ballN, s.p, s.q, k, k * .9, k, '#e4e1de'); }
+  for (const b of balls) { const k = b.dead ? Math.max(0, 1 - b.dead / .4) : 1; if (k > 0) drawBallMesh(G.ball, b.p, b.rot, b.r * k, b.sk, b.sk.rainbow ? hsl((b.t * 300) % 360, 90, 58) : null); }
+  for (const s of smoke) { const k = Math.sin(Math.min(1, s.t / s.life) * Math.PI) * s.s; put(G.ballN, s.p, s.q, k, k * .9, k, s.col || '#e4e1de'); }
   drawSling();
 
   gl.viewport(0, 0, glc.width, glc.height);
@@ -923,13 +1069,28 @@ function updHud() {
   $('lvA').textContent = lv.n; $('lvB').textContent = lv.n + 1;
   $('lvFill').style.width = (lv.total ? knocked / lv.total * 100 : 0) + '%';
   $('ballN').textContent = ballsLeft; $('coinN').textContent = save.coins;
-  $('balls').style.setProperty('--bc', skin().col);
+  $('balls').style.setProperty('--bc', ballCSS(skin())); $('balls').querySelector('i').className = skin().css || '';
+}
+function makeBall(sk, p0, v, L) {
+  return { p: p0, v, r: sk.r, blast: sk.blast * (L.blastMul || 1), col: sk.col, sk, t: 0, lastHit: -1, hits: 0, rot: QI(), trail: [], split: false };
+}
+function paintCol(b) {
+  if (b.sk.rainbow) return hsl((b.t * 300 + b.hits * 70) % 360, 90, 58);
+  if (b.sk.anim === 'neon') return hsl((tNow * 160) % 360, 100, 60);
+  if (b.sk.disco) { const c = b.sk.spots; return c[Math.floor(Math.random() * c.length)]; }
+  if (b.sk.paints) { const c = b.sk.paints; return c[Math.floor(Math.random() * c.length)]; }
+  return b.col;
 }
 function fire() {
   if (!ballReady() || !aim) return;
-  const sk = skin(), p0 = add(pouchPos(), [0, .35 * cam.slS, 0]);
-  const b = { p: p0, v: launchVel(p0, aim.tgt), r: sk.r, blast: sk.blast, col: sk.col, stripe: sk.id === 'melon' ? '#1f7a2b' : sk.id === 'bowling' ? null : null, t: 0, lastHit: -1, hits: 0, rot: QI(), trail: [] };
-  balls.push(b); ballsLeft--; readyT = tNow + .55; lastActT = tNow; SFX.fire(); updHud();
+  const sk = skin(), L = launcher(), n = L.multi || 1;
+  for (let i = 0; i < n; i++) {
+    const ox = n > 1 ? (i ? .95 : -.95) * cam.slS : 0;
+    const p0 = add(pouchPos(), [ox, .35 * cam.slS, 0]), tgt = add(aim.tgt, [n > 1 ? (i ? .9 : -.9) : 0, 0, 0]);
+    balls.push(makeBall(sk, p0, launchVel(p0, tgt), L));
+  }
+  if (L.model === 'cannon' || L.model === 'twin') { puff(add(pouchPos(), [0, .5 * cam.slS, -.6 * cam.slS]), 5, 1.1); SFX.crash(.35); }
+  ballsLeft--; readyT = tNow + .55; lastActT = tNow; SFX.fire(); updHud();
   if (!save.hinted) { save.hinted = true; persist(); }
   $('hint').style.opacity = 0;
 }
@@ -981,25 +1142,39 @@ $('restartBtn').onclick = () => startLevel(lv.n);
 $('sndBtn').onclick = () => { save.sound = !save.sound; persist(); $('sndBtn').textContent = 'Sound: ' + (save.sound ? 'On' : 'Off'); };
 $('nextBtn').onclick = () => { SFX.init(); startLevel(save.level); };
 $('retryBtn').onclick = () => { SFX.init(); startLevel(lv.n); };
-function openShop() {
+let shopTab = 'balls';
+function launcherSVG(l) {
+  const a = l.c1, b = l.c2;
+  if (l.model === 'sling') return `<svg class="lv" viewBox="0 0 92 72"><path d="M46 70V42M46 42L28 14M46 42L64 14" stroke="${a}" stroke-width="9" stroke-linecap="round" fill="none"/>${l.stripes ? '<path d="M46 66v-4M46 56v-4M46 50v-3M38 30l-3-4M54 30l3-4" stroke="#fff" stroke-width="9"/>' : ''}<path d="M28 16Q46 34 64 16" stroke="${l.band}" stroke-width="3" fill="none"/><circle cx="46" cy="26" r="8" fill="#ff2d3d"/></svg>`;
+  if (l.model === 'catapult') return `<svg class="lv" viewBox="0 0 92 72"><rect x="10" y="50" width="72" height="8" fill="${b}"/><circle cx="20" cy="62" r="8" fill="#5a3a22"/><circle cx="72" cy="62" r="8" fill="#5a3a22"/><path d="M30 50L46 32L62 50" stroke="${a}" stroke-width="5" fill="none"/><path d="M38 44L70 12" stroke="${a}" stroke-width="6" stroke-linecap="round"/><rect x="64" y="4" width="16" height="10" fill="${b}"/><circle cx="72" cy="4" r="6" fill="#ff2d3d"/></svg>`;
+  const twin = l.model === 'twin';
+  const barrel = (y) => `<rect x="24" y="${y}" width="52" height="${twin ? 12 : 18}" rx="6" fill="${a}" transform="rotate(-28 46 40)"/><rect x="70" y="${y - 2}" width="8" height="${twin ? 16 : 22}" rx="3" fill="${twin ? b : '#5f6478'}" transform="rotate(-28 46 40)"/>`;
+  return `<svg class="lv" viewBox="0 0 92 72">${twin ? barrel(30) + barrel(46) : barrel(32)}<rect x="22" y="50" width="48" height="10" fill="${b}"/><circle cx="26" cy="60" r="10" fill="#5a3a22"/><circle cx="66" cy="60" r="10" fill="#5a3a22"/><circle cx="26" cy="60" r="3" fill="${a}"/><circle cx="66" cy="60" r="3" fill="${a}"/></svg>`;
+}
+function openShop(tab) {
+  if (tab) shopTab = tab;
   $('menu').classList.remove('show'); $('shopCoins').textContent = save.coins;
+  $('tabBalls').classList.toggle('on', shopTab === 'balls'); $('tabLaunch').classList.toggle('on', shopTab === 'launch');
   const g = $('shopGrid'); g.innerHTML = '';
-  for (const s of SKINS) {
-    const owned = save.owned.includes(s.id), sel = save.skin === s.id;
+  const isB = shopTab === 'balls', list = isB ? SKINS : LAUNCHERS, ownedList = isB ? save.owned : save.ownedL, cur = isB ? save.skin : save.launcher;
+  for (const s of list) {
+    const owned = ownedList.includes(s.id), sel = cur === s.id;
     const b = document.createElement('button'); b.className = 'skin' + (sel ? ' sel' : '') + (!owned && save.coins < s.cost ? ' poor' : '');
-    b.innerHTML = `<div class="bl" style="background:${s.col}"></div><b>${s.name}</b><small>${s.note}</small><span>${sel ? 'Using' : owned ? 'Use' : '<i class="cn"></i>' + s.cost}</span>`;
+    const icon = isB ? `<div class="bl ${s.css || ''}" style="background:${ballCSS(s)};width:${Math.round(44 + s.r * 26)}px;height:${Math.round(44 + s.r * 26)}px"></div>` : launcherSVG(s);
+    b.innerHTML = `${icon}<b>${s.name}</b><small>${s.note}</small><span>${sel ? 'Using' : owned ? 'Use' : '<i class="cn"></i>' + s.cost}</span>`;
     b.onclick = () => {
-      if (owned) save.skin = s.id;
-      else if (save.coins >= s.cost) { save.coins -= s.cost; save.owned.push(s.id); save.skin = s.id; SFX.coin(); }
-      else { b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); return; }
+      if (!owned) { if (save.coins < s.cost) { b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); return; } save.coins -= s.cost; ownedList.push(s.id); SFX.coin(); }
+      if (isB) save.skin = s.id; else { const before = launcher().extra || 0; save.launcher = s.id; if (state === 'play') { ballsLeft = Math.max(0, ballsLeft + (launcher().extra || 0) - before); } }
       persist(); updHud(); openShop();
     };
     g.appendChild(b);
   }
   $('shop').classList.add('show');
 }
+$('tabBalls').onclick = () => openShop('balls');
+$('tabLaunch').onclick = () => openShop('launch');
 $('shopBtn').onclick = () => { SFX.init(); openShop(); };
-$('shop2').onclick = openShop;
+$('shop2').onclick = () => openShop();
 $('shopClose').onclick = () => $('shop').classList.remove('show');
 
 // loop
@@ -1018,7 +1193,7 @@ function frame(now) {
 layout();
 startLevel(save.level);
 requestAnimationFrame(frame);
-window.__ss = { NAMES, nT: TEMPLATES.length, collapse, home: () => project(add(SLING, [0, .5 * cam.slS, 0])),  get lv() { return lv; }, get critters() { return critters; }, get blocks() { return blocks; }, get debris() { return debris; }, get state() { return state; }, get ballsLeft() { return ballsLeft; }, get balls() { return balls; }, startLevel, project, fireAt(p) { aim = { tgt: p, dx: 0, dy: 0 }; fire(); aim = null; }, step(s) { for (let i = 0; i < s * 120; i++) stepWorld(1 / 120); tNow += s; }, save };
+window.__ss = { SKINS, LAUNCHERS, NAMES, nT: TEMPLATES.length, collapse, home: () => project(add(SLING, [0, .5 * cam.slS, 0])),  get lv() { return lv; }, get critters() { return critters; }, get blocks() { return blocks; }, get debris() { return debris; }, get state() { return state; }, get ballsLeft() { return ballsLeft; }, get balls() { return balls; }, startLevel, project, fireAt(p) { aim = { tgt: p, dx: 0, dy: 0 }; fire(); aim = null; }, step(s) { for (let i = 0; i < s * 120; i++) stepWorld(1 / 120); tNow += s; }, save };
 try { if ('serviceWorker' in navigator && /(^|\.)gtalhub\.com$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 }
 </script>
