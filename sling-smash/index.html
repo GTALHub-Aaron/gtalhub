@@ -607,7 +607,7 @@ function buildLevel(n) {
 }
 
 // ================== physics ==================
-function blastAt(c, R, vel) {
+function blastAt(c, R, vel, col) {
   let n = 0;
   const r = Math.ceil(R);
   for (let x = Math.round(c[0]) - r; x <= Math.round(c[0]) + r; x++) for (let y = Math.floor(c[1]) - r; y <= Math.floor(c[1]) + r; y++) for (let z = Math.round(c[2]) - r; z <= Math.round(c[2]) + r; z++) {
@@ -615,9 +615,11 @@ function blastAt(c, R, vel) {
     const bc = [x, y + .5, z], d = len(sub(bc, c)); if (d > R) continue;
     blocks.delete(k); n++;
     const out = nrm(sub(bc, c));
+    if (col) { b.c = col; b.v = .9 + Math.random() * .2; }
     spawnDebris(b, add(add(scl(vel, .3), scl(out, 5 + Math.random() * 6)), [0, 2 + Math.random() * 3, 0]), 1);
   }
   for (const d of debris) { const dd = sub(d.p, c), dl = len(dd); if (dl < R + 1.5 && dl > .01) { d.v = add(d.v, scl(dd, 5 / dl)); d.sleep = false; d.rest = 0; } }
+  if (col) paintAround(c, R + 1.3, col);
   if (n) { puff(c, 2 + Math.min(4, n / 3), 1.3); SFX.crash(n / 14); collapse(); }
   return n;
 }
@@ -709,7 +711,16 @@ function stepDebris(dt) {
   }
 }
 
-function knock(c, v) {
+function paintAround(c, R, col) {
+  const r = Math.ceil(R);
+  for (let x = Math.round(c[0]) - r; x <= Math.round(c[0]) + r; x++) for (let y = Math.floor(c[1]) - r; y <= Math.floor(c[1]) + r; y++) for (let z = Math.round(c[2]) - r; z <= Math.round(c[2]) + r; z++) {
+    const b = blocks.get(K(x, y, z)); if (!b) continue;
+    if (len(sub([x, y + .5, z], c)) <= R) { b.c = col; b.v = .9 + Math.random() * .2; }
+  }
+  for (const d of debris) if (len(sub(d.p, c)) <= R) d.c = col;
+}
+function knock(c, v, col) {
+  if (col && c.st === 'idle') c.col = col;
   if (c.st !== 'idle') return;
   c.st = 'knocked'; c.v = add(v || [0, 0, 0], [(Math.random() - .5) * 2, 4, (Math.random() - .5) * 2]); c.w = [(Math.random() - .5) * 10, (Math.random() - .5) * 4, (Math.random() - .5) * 10];
   c.say = ['WAAAH!', 'OOF!', 'NOOO!', 'YIKES!'][Math.floor(Math.random() * 4)]; c.sayT = 1.2;
@@ -745,14 +756,15 @@ function stepBalls(dt) {
     if (sp > 6) {
       sphereVsBlocks(b.p, b.v, b.r, .4, () => {
         if (b.t - b.lastHit < .05) return false;
-        b.lastHit = b.t; const n = blastAt(b.p, b.blast * Math.min(1.15, .6 + sp / 40), b.v);
+        b.lastHit = b.t; const n = blastAt(b.p, b.blast * Math.min(1.15, .6 + sp / 40), b.v, b.col);
         b.v = scl(b.v, .72); b.hits++; lastActT = tNow;
         return n > 0;
       });
-    } else sphereVsBlocks(b.p, b.v, b.r, .4);
+    } else sphereVsBlocks(b.p, b.v, b.r, .4, (x, y, z) => { const bk = blocks.get(K(x, y, z)); if (bk) bk.c = b.col; return false; });
     if (onIsland(b.p[0], b.p[2]) && b.p[1] < b.r) { b.p[1] = b.r; if (b.v[1] < 0) { if (b.v[1] < -5) SFX.clack(); b.v[1] = -b.v[1] * .45; } b.v[0] *= .97; b.v[2] *= .97; }
-    for (const c of critters) if (c.st === 'idle' && len(sub(add(c.p, [0, .6, 0]), b.p)) < b.r + .8) knock(c, scl(b.v, .45));
-    for (const d of debris) { const dd = sub(d.p, b.p), dl = len(dd), R = b.r + .45 * d.s; if (dl < R && dl > 1e-4) { const nn = scl(dd, 1 / dl); d.p = add(d.p, scl(nn, R - dl)); d.v = add(d.v, add(scl(nn, 2), scl(b.v, .25))); d.sleep = false; d.rest = 0; } }
+    for (const c of critters) if (c.st !== 'idle' && len(sub(add(c.p, [0, .5, 0]), b.p)) < b.r + .8) c.col = b.col;
+    for (const c of critters) if (c.st === 'idle' && len(sub(add(c.p, [0, .6, 0]), b.p)) < b.r + .8) knock(c, scl(b.v, .45), b.col);
+    for (const d of debris) { const dd = sub(d.p, b.p), dl = len(dd), R = b.r + .45 * d.s; if (dl < R && dl > 1e-4) { const nn = scl(dd, 1 / dl); d.p = add(d.p, scl(nn, R - dl)); d.v = add(d.v, add(scl(nn, 2), scl(b.v, .25))); d.c = b.col; d.sleep = false; d.rest = 0; } }
     if (b.t > 6 || b.p[1] < -40 || (b.t > 1 && len(b.v) < 1.2)) { b.dead = (b.dead || 0) + dt; }
     if (b.dead > .4) { balls.splice(i, 1); lastActT = tNow; }
   }
@@ -872,7 +884,7 @@ function drawCritter(c) {
     else pz(G.ballN, up([sx * 1.05, eyeY - .02, .36]), q, .1, .12, .06, '#1d1d28');
   }
   pz(G.ballN, up([0, .45, .34]), q, dead ? .16 : .22, dead ? .16 : .08, .06, '#7a1020');
-  for (const sx of [-.17, .17]) pz(G.cube, at([sx, .08, .05]), q, .16, .16, .26, '#c21f33');
+  for (const sx of [-.17, .17]) pz(G.cube, at([sx, .08, .05]), q, .16, .16, .26, rgb(c.col).map(v => v * .72));
   for (const sx of [-.38, .38]) pz(G.ball, up([sx, .45 + (c.st === 'idle' ? Math.sin(c.ph * 6 + sx) * .08 : .2), .05]), q, .15, .3, .15, c.col);
 }
 function drawOverlay() {
