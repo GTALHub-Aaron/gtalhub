@@ -100,7 +100,8 @@ const GAMES = [
   { name: "Marble Wall",       url: "/marble-wall/",       art: "marble", c: "#29b6f6", d: "#0a7fb8" },
   { name: "Immune Response",   url: "/immune-response/",   art: "immune", c: "#b06cff", d: "#7a3cc9" },
   { name: "Splash Dash",       url: "/splash-dash/",       art: "slide",  c: "#3fa6ef", d: "#1f6fe0" },
-  { name: "Flop Stop",         url: "/flop-stop/",         art: "flop",   c: "#ef4f86", d: "#a12f5c" }
+  { name: "Flop Stop",         url: "/flop-stop/",         art: "flop",   c: "#ef4f86", d: "#a12f5c" },
+  { name: "Sling Smash",       url: "/sling-smash/",       art: "sling",  c: "#3d8cf0", d: "#1d5fb8" }
 ];
 
 // ---- Drawn scenes, copied from /apps so the tiles match the Lineup
@@ -349,6 +350,29 @@ const BANNERS = {
       <path d="M-13 0 L-3 13 M13 0 L3 13" stroke="#fff" stroke-width="1"/><circle cy="16" r="4.5" fill="#23232b"/><ellipse cy="21" rx="7" ry="3" fill="#ff7a1a" stroke="#fff" stroke-width="1.2"/></g>
     ${[0, 1, 2, 3, 4].map(i => `<circle cx="${278 + i * 5}" cy="104" r="2.2" fill="#fff" opacity="0"><animate attributeName="cy" values="104;${88 - i * 2};106" dur="1.2s" begin="${i * .12}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="1.2s" begin="${i * .12}s" repeatCount="indefinite"/></circle>`).join("")}`,
     `<linearGradient id="sdSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fa6ef"/><stop offset="1" stop-color="#bfe8ff"/></linearGradient>`);
+  },
+
+  // Sling Smash: a red ball arcs from the slingshot into a block tower, knocking a critter off the roof
+  sling: () => {
+    const D = 'dur="2.6s" repeatCount="indefinite"';
+    const blocks = [];
+    for (let r = 0; r < 7; r++) for (let c = 0; c < 4; c++) blocks.push(`<rect x="${236 + c * 16}" y="${110 - (r + 1) * 14}" width="15" height="13" fill="${r === 6 ? "#ffd23f" : (c % 3 === 1 && r % 2 ? "#eaf6ff" : "#3d8cf0")}"/>`);
+    return SVG(`
+    <defs><linearGradient id="slsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6aed6"/><stop offset="1" stop-color="#fbd3e9"/></linearGradient></defs>
+    <rect width="400" height="130" fill="url(#slsky)"/>
+    <g fill="#fff" opacity=".9"><path d="M40 34a10 10 0 0 1 18-6a12 12 0 0 1 22 4a8 8 0 0 1 0 14H44a8 8 0 0 1-4-12z"/><path d="M320 26a9 9 0 0 1 16-5a11 11 0 0 1 20 4a7 7 0 0 1 0 12h-32a7 7 0 0 1-4-11z"/></g>
+    <path d="M180 110 L330 110 L345 130 L165 130Z" fill="#62d35a"/>
+    ${blocks.join("")}
+    <g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;-14 -18;-30 30" keyTimes="0;.55;.75;1" ${D}/>
+      <animateTransform attributeName="transform" type="rotate" values="0 252 8;0 252 8;-200 252 8;-320 252 8" keyTimes="0;.55;.75;1" additive="sum" ${D}/>
+      <ellipse cx="252" cy="9" rx="7" ry="8" fill="#ff3344"/><circle cx="249" cy="7" r="2" fill="#fff"/><circle cx="255" cy="7" r="2" fill="#fff"/></g>
+    <g opacity="0"><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.55;.6;.85" ${D}/>
+      <circle cx="244" cy="22" r="10" fill="#e4e1de"/><circle cx="258" cy="16" r="8" fill="#e4e1de"/>
+      <rect x="226" y="10" width="9" height="9" fill="#3d8cf0" transform="rotate(25 230 14)"/><rect x="270" y="4" width="8" height="8" fill="#ffd23f" transform="rotate(-30 274 8)"/></g>
+    <path d="M150 130 V104 M150 104 L138 84 M150 104 L162 84" stroke="#ff7a33" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <path d="M138 84 L150 96 L162 84" stroke="#3a3540" stroke-width="2" fill="none"/>
+    <circle r="7" fill="#ff2d3d"><animateMotion ${D} keyPoints="0;0;1;1" keyTimes="0;.15;.55;1" calcMode="linear" path="M150 96 Q190 -30 244 20"/>
+      <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.55;.56;1" ${D}/></circle>`);
   },
 
   // Flop Stop: a floppy ragdoll arcs across a pink cutaway house and plops into the bathtub under the checkered flag
