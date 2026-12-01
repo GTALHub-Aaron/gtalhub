@@ -22,7 +22,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 #hud{position:fixed;inset:0;pointer-events:none;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 14px max(14px,env(safe-area-inset-left))}
 .btnr{pointer-events:auto;width:58px;height:58px;border-radius:50%;border:4px solid #fff;background:rgba(40,60,140,.35);color:#fff;font:28px 'Lilita One';display:grid;place-items:center;cursor:pointer}
 #back{position:absolute;left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top))}
-#coins,#mcoins{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(18px,env(safe-area-inset-top));background:#1b2a6b;border-radius:30px;padding:6px 18px 6px 8px;font-size:24px;display:flex;align-items:center;gap:8px}
+#coins,#mcoins,#scoins{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(18px,env(safe-area-inset-top));background:#1b2a6b;border-radius:30px;padding:6px 18px 6px 8px;font-size:24px;display:flex;align-items:center;gap:8px}
 .coin{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff5a8,#ffc21a 45%,#e08a00);border:2px solid #b86b00;display:inline-block}
 #place{position:absolute;left:50%;top:max(70px,calc(env(safe-area-inset-top) + 56px));transform:translateX(-50%);padding:4px 60px;background:linear-gradient(90deg,transparent,#2346d8 25%,#2346d8 75%,transparent);font-size:72px;line-height:1;white-space:nowrap}
 #place sup{font-size:34px;vertical-align:top;margin-left:2px}
@@ -116,6 +116,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 </div>
 
 <div id="shop" class="screen">
+  <div id="scoins"><span class="coin"></span><span id="scv">0</span></div>
   <div class="tabs" id="tabs"><button class="big blue on" data-t="riders">Riders</button><button class="big blue" data-t="gliders">Gliders</button></div>
   <div id="grid"></div>
   <div>
@@ -739,7 +740,7 @@ function e_touch(){return touching;}
 /* ---------- HUD ---------- */
 const ord=n=>{const s=n%100;return(s>10&&s<14)?'TH':['TH','ST','ND','RD'][n%10]||'TH';};
 function setPlace(n,force){if(n===lastPlace&&!force)return;lastPlace=n;const el=$('place');el.innerHTML=n+'<sup>'+ord(n)+'</sup>';el.classList.toggle('gold',n===1);el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}
-function setCoinsHUD(){$('cv').textContent=save.coins;$('mcv').textContent=save.coins;}
+function setCoinsHUD(){$('cv').textContent=save.coins;$('scv').textContent=save.coins;$('mcv').textContent=save.coins;}
 function toast(html){const d=document.createElement('div');d.className='toast out';d.innerHTML=html;$('toasts').appendChild(d);setTimeout(()=>d.remove(),1450);setCoinsHUD();}
 function progress(r){if(r.mode==='done')return 1e6-r.done;if(r.mode==='out')return -1e6;if(r.mode==='track')return r.s;return r.launchS;}
 function show(id){for(const s of['menu','shop','result'])$(s).classList.toggle('on',s===id);$('hud').style.display=id==='hud'?'block':'none';}
@@ -822,6 +823,7 @@ $('back').onclick=()=>goMenu();
 $('snd').onclick=()=>{save.muted=!save.muted;persist();$('snd').textContent='Sound: '+(save.muted?'Off':'On');};
 let shopTab='riders';
 function renderShop(){
+  $('scv').textContent=save.coins;
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===shopTab));
   const G=shopTab==='gliders',list=G?GLIDERS:CHARS,owned=G?save.gliders:save.owned,cur=G?save.glider:save.char;
   $('grid').innerHTML=list.map(c=>{const own=owned.includes(c.id),can=!own&&save.coins>=c.price;return '<div class="card'+(cur===c.id?' sel':'')+(own?'':' lock')+(can?' afford':'')+'" data-id="'+c.id+'">'+(can?'<span class="tag">Unlock!</span>':'')+'<img alt="" src="'+(THUMB[(G?'g_':'')+c.id]||'')+'"><div style="font-size:22px">'+c.name+'</div><div class="p">'+(own?(cur===c.id?(G?'Flying':'Riding'):'Pick'):'<span class="coin"></span>'+c.price)+'</div></div>'}).join('');
