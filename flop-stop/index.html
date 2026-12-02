@@ -296,6 +296,7 @@ function buildWorld(idx) {
     g.zone = { x: g.x - 50, y: g.y - 70, w: 100, h: 140 };
   }
   w.rag = makeRag(d.start[0], d.start[1]);
+  placeCeilButton(w, idx);
   w.balls.forEach(b => b.prevY = b.y);
   return w;
 }
@@ -409,6 +410,69 @@ function staticCollide(w, p) {
 }
 const SPIN_MAT = { mu: 0.5, e: 0.3 };
 
+// ----- ceiling "?" buttons that drop a random helper -----
+function seeded(n) { let x = (n * 9301 + 49297) % 233280; return () => { x = (x * 9301 + 49297) % 233280; return x / 233280; }; }
+function placeCeilButton(w, idx) {
+  w.ceil = []; w.fallers = []; w.balloonT = 0;
+  if (idx === 0) return;
+  const r = seeded(idx * 31 + 7);
+  if (r() > 0.6) return;
+  const solids = w.rects.filter(q => q.kind === 'solid' || q.kind === 'outer' || q.kind === 'goalpart' || q.kind === 'tramp');
+  const g = w.goal, gx = g.zone ? g.zone.x + g.zone.w / 2 : (g.x != null ? g.x : -999);
+  const cands = [];
+  for (let x = 90; x <= 630; x += 30) {
+    if (Math.abs(x - gx) < 130) continue;
+    if (Math.abs(x - w.def.start[0]) < 110) continue;
+    if (w.fans.some(f => x > f.x - 50 && x < f.x + f.w + 50)) continue;
+    if (w.spinners.some(sp => Math.abs(x - sp.cx) < sp.len / 2 + 50)) continue;
+    if (w.doors.some(dr => Math.abs(x - (dr.x + dr.w / 2)) < 90) || w.buttons.some(b => Math.abs(x - (b.x + b.w / 2)) < 80)) continue;
+    if (w.caps.some(c => x > Math.min(c.ax, c.bx) - 70 && x < Math.max(c.ax, c.bx) + 70)) continue;
+    if (w.crates.some(c => Math.abs(c.p[0].x - x) < 80) || w.balls.some(b => Math.abs(b.x - x) < 80)) continue;
+    // every underside above a floor at this x
+    const tops = solids.filter(q => x > q.x + 30 && x < q.x + q.w - 30);
+    for (const ceil of tops) {
+      const uy = ceil.y + ceil.h; if (uy > 900 || uy < 60) continue;
+      let floorY = 99999; for (const q of tops) if (q.y >= uy && q.y < floorY) floorY = q.y;
+      const gap = floorY - uy;
+      if (solids.some(q => q.kind !== 'outer' && x > q.x - 40 && x < q.x + q.w + 40 && q.y + q.h > uy + 1 && q.y < floorY - 1)) continue;
+      if (gap >= 200 && gap <= 470) cands.push({ x, y: uy, floorY, top: uy });
+      else if (gap > 470) cands.push({ x, y: floorY - 430, floorY, top: uy });
+    }
+  }
+  if (!cands.length) return;
+  const c = cands[Math.floor(r() * cands.length)];
+  w.ceil.push({ x: c.x - 36, y: c.y, w: 72, floorY: c.floorY, top: c.top, pressed: false });
+}
+function pressCeil(w, b) {
+  b.pressed = true;
+  const items = ['tramp', 'balloons', 'coins'];
+  const item = items[Math.floor(Math.random() * items.length)];
+  b.item = item;
+  if (item === 'tramp') w.fallers.push({ type: 'tramp', x: b.x + b.w / 2 - 65, y: b.y + 18, vy: 0, w: 130, floorY: b.floorY });
+  else if (item === 'balloons') w.balloonT = 4.5;
+  else for (let i = 0; i < 8; i++) { const s = i < 4 ? -1 : 1; w.coins.push({ x: b.x + b.w / 2 + s * 20, y: b.y + 40, taken: false, t: 0, fall: true, vy: -260 - (i % 4) * 60, vx: s * (110 + (i % 4) * 55), grace: 0.35 }); }
+  w.events.push({ type: 'ceil', item, x: b.x + b.w / 2, y: b.y + 30 });
+}
+function stepCeil(w) {
+  const rp = w.rag.p;
+  for (const b of w.ceil) {
+    if (b.pressed) continue;
+    if (rp.some(q => q.x > b.x - q.r && q.x < b.x + b.w + q.r && q.y - q.r < b.y + 22 && q.y > b.y - 4)) pressCeil(w, b);
+  }
+  for (let i = w.fallers.length - 1; i >= 0; i--) {
+    const f = w.fallers[i]; f.vy += GRAV * DT; f.y += f.vy * DT;
+    if (f.y + 26 >= f.floorY) { const r = { x: f.x, y: f.floorY - 26, w: f.w, h: 26, mat: { tramp: 1650, e: 0.3 }, kind: 'tramp', squish: 1 }; w.rects.push(r); w.tramps.push(r); w.fallers.splice(i, 1); w.events.push({ type: 'land' }); }
+  }
+  const solids = w.rects;
+  for (const c of w.coins) if (c.fall && !c.taken) {
+    if (c.grace > 0) c.grace -= DT;
+    if (c.vx) { c.x += c.vx * DT; c.vx *= 0.985; if (c.x < 58 || c.x > 662) { c.vx = -c.vx; c.x = Math.max(58, Math.min(662, c.x)); } }
+    c.vy = Math.min(420, c.vy + 900 * DT); const ny = c.y + c.vy * DT;
+    const hit = solids.some(q => q.h > 1 && c.x > q.x && c.x < q.x + q.w && ny + 16 > q.y && c.y + 16 <= q.y + 2);
+    if (hit && c.vy > 0) { c.fall = false; c.vx = 0; } else c.y = ny;
+  }
+  if (w.balloonT > 0) w.balloonT -= DT;
+}
 function fanForce(w, p, out) {
   out[0] = 0; out[1] = 0;
   for (const f of w.fans) {
@@ -437,7 +501,7 @@ function step(w) {
   if (w.queued && canFling(w)) { const q = w.queued; w.queued = null; fling(w, q[0], q[1]); }
   for (let s = 0; s < SUB; s++) {
     let inFan = false;
-    for (const p of rp) { if (fanForce(w, p, _f)) inFan = true; integ(p, _f[0], _f[1]); }
+    for (let i = 0; i < rp.length; i++) { const p = rp[i]; if (fanForce(w, p, _f)) inFan = true; if (w.balloonT > 0 && i < 2) _f[1] -= 9800; integ(p, _f[0], _f[1]); }
     w.inFan = inFan;
     for (const b of w.balls) { fanForce(w, b, _f); const ox = b.x; integ(b, _f[0], _f[1]); }
     for (const c of w.crates) for (const p of c.p) { fanForce(w, p, _f); integ(p, _f[0], _f[1]); }
@@ -487,11 +551,12 @@ function step(w) {
   }
   // coins
   for (const c of w.coins) {
-    if (c.taken) continue;
+    if (c.taken || c.grace > 0) continue;
     for (const p of rp) if (Math.abs(p.x - c.x) < p.r + 18 && Math.abs(p.y - c.y) < p.r + 18) { c.taken = true; w.coinsGot++; w.events.push({ type: 'coin', x: c.x, y: c.y }); break; }
   }
   for (const t of w.tramps) if (t.mat.boing) { t.mat.boing = 0; t.squish = 1; w.events.push({ type: 'boing' }); }
   if (w.hitMax < -3.2) w.events.push({ type: 'hit', v: -w.hitMax / HS, x: w.hitX, y: w.hitY });
+  stepCeil(w);
   // rest detection
   let mv = 0; for (const p of rp) { const v = Math.hypot(p.x - p.px, p.y - p.py); if (v > mv) mv = v; }
   mv /= HS;
@@ -805,6 +870,32 @@ function drawDoor(d) {
   ctx.strokeStyle = '#c3c9e8'; ctx.lineWidth = 2; rr(d.x + 6, d.y + 8, d.w - 12, Math.max(0, d.h - 16), 3); ctx.stroke();
   if (d.h > 40) { ctx.fillStyle = '#ffc93d'; circ(d.x + d.w / 2, d.y + d.h - 30, 4); ctx.fill(); }
 }
+function drawCeilButton(b, t) {
+  const cx = b.x + b.w / 2;
+  if (b.top < b.y) { ctx.strokeStyle = '#8a8fa8'; ctx.lineWidth = 3; for (let y = b.top; y < b.y - 4; y += 12) { ctx.beginPath(); ctx.ellipse(cx, y + 6, 3.5, 6, 0, 0, Math.PI * 2); ctx.stroke(); } }
+  ctx.fillStyle = '#5f6478'; rr(b.x, b.y, b.w, 9, 3); ctx.fill();
+  if (b.pressed) { ctx.fillStyle = '#3ddc6b'; ctx.beginPath(); ctx.ellipse(cx, b.y + 9, b.w / 2 - 8, 5, 0, 0, Math.PI); ctx.fill(); return; }
+  const bob = Math.sin(t * 4) * 1.5;
+  ctx.fillStyle = '#ff4d5e'; ctx.beginPath(); ctx.ellipse(cx, b.y + 9, b.w / 2 - 6, 27 + bob, 0, 0, Math.PI); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.ellipse(cx - 9, b.y + 16, 6, 3, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.font = '900 26px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText('?', cx, b.y + 23 + bob / 2);
+  // pulsing hint ring
+  ctx.strokeStyle = `rgba(255,255,255,${0.25 + 0.25 * Math.sin(t * 5)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, b.y + 20, 44 + Math.sin(t * 5) * 3, 0, Math.PI * 2); ctx.stroke();
+}
+function drawBalloons(w, t) {
+  if (!(w.balloonT > 0)) return;
+  const h = w.rag.p[0], fade = Math.min(1, w.balloonT / 0.6);
+  const cols = ['#ff4d5e', '#4dc3ff', '#ffd43d'];
+  ctx.globalAlpha = fade;
+  for (let i = 0; i < 3; i++) {
+    const bx = h.x + (i - 1) * 30 + Math.sin(t * 3 + i) * 6, by = h.y - 95 - (i === 1 ? 18 : 0) + Math.cos(t * 2.5 + i) * 4;
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(h.x, h.y - 10); ctx.quadraticCurveTo((h.x + bx) / 2 + 6, (h.y + by) / 2, bx, by + 26); ctx.stroke();
+    ctx.fillStyle = cols[i]; ctx.beginPath(); ctx.ellipse(bx, by, 20, 25, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(bx - 5, by + 27); ctx.lineTo(bx + 5, by + 27); ctx.lineTo(bx, by + 22); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.ellipse(bx - 7, by - 9, 5, 8, -0.4, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
 function drawButton(b) {
   const cx = b.x + b.w / 2;
   ctx.fillStyle = '#5f6478'; rr(b.x, b.y - 8, b.w, 8, 3); ctx.fill();
@@ -1048,12 +1139,15 @@ function render(t, dt) {
   drawFrame(th);
   for (const d of w.doors) drawDoor(d);
   for (const b of w.buttons) drawButton(b);
+  for (const b of w.ceil || []) drawCeilButton(b, t);
+  for (const f of w.fallers || []) drawTramp({ x: f.x, y: f.y, w: f.w, h: 26, squish: 0 });
   for (const r of w.tramps) drawTramp(r);
   for (const c of w.coins) drawCoin(c, t);
   for (const c of w.crates) drawCrate(c);
   const vel = { x: (w.rag.p[2].x - w.rag.p[2].px) * 180, y: (w.rag.p[2].y - w.rag.p[2].py) * 180 };
   if (w.goal.type === 'net' || w.goal.type === 'hoop') { drawRag(w.rag.p, outfit(), t, vel); for (const b of w.balls) drawBall(b); }
   else { for (const b of w.balls) drawBall(b); drawRag(w.rag.p, outfit(), t, vel); }
+  drawBalloons(w, t);
   for (const s of w.spinners) drawSpinner(s);
   drawGoalFront(w.goal);
   if (!w.won) { const m = goalMarkerPos(w); drawMarker(m[0], m[1], t); }
@@ -1069,6 +1163,8 @@ function handleEvents(w) {
     else if (e.type === 'boing') SFX.boing();
     else if (e.type === 'fling') { SFX.whoosh(); updateHud(); }
     else if (e.type === 'button') SFX.click();
+    else if (e.type === 'ceil') { SFX.click(); SFX.coin(); const label = { tramp: 'Trampoline!', balloons: 'Balloons!', coins: 'Coin Shower!' }[e.item]; fx.push({ x: e.x, y: e.y + 50, vx: 0, vy: -40, life: 1.4, t: 0, col: '#ffffff', text: label }); addPuff(e.x, e.y + 20, 8, '#ffe14d'); }
+    else if (e.type === 'land') { SFX.boing(); }
     else if (e.type === 'pin') SFX.pin();
     else if (e.type === 'win') { SFX.win(); addConfetti(); }
   }
