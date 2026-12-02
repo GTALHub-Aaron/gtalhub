@@ -98,10 +98,10 @@ const GAMES = [
   { name: "Block Tanks",       url: "/block-tanks/",       art: "tank",   c: "#8bc34a", d: "#557f25" },
   { name: "Hole Lotta Snacks", url: "/hole-lotta-snacks/", art: "hole",   c: "#ff5fa8", d: "#c93d80" },
   { name: "Marble Wall",       url: "/marble-wall/",       art: "marble", c: "#29b6f6", d: "#0a7fb8" },
-  { name: "Immune Response",   url: "/immune-response/",   art: "immune", c: "#b06cff", d: "#7a3cc9" },
   { name: "Splash Dash",       url: "/splash-dash/",       art: "slide",  c: "#3fa6ef", d: "#1f6fe0" },
   { name: "Flop Stop",         url: "/flop-stop/",         art: "flop",   c: "#ef4f86", d: "#a12f5c" },
-  { name: "Sling Smash",       url: "/sling-smash/",       art: "sling",  c: "#3d8cf0", d: "#1d5fb8" }
+  { name: "Sling Smash",       url: "/sling-smash/",       art: "sling",  c: "#3d8cf0", d: "#1d5fb8" },
+  { name: "Ramp Smash",        url: "/ramp-smash/",        art: "ramp",   c: "#ff5bb0", d: "#c2337f" }
 ];
 
 // ---- Drawn scenes, copied from /apps so the tiles match the Lineup
@@ -350,6 +350,30 @@ const BANNERS = {
       <path d="M-13 0 L-3 13 M13 0 L3 13" stroke="#fff" stroke-width="1"/><circle cy="16" r="4.5" fill="#23232b"/><ellipse cy="21" rx="7" ry="3" fill="#ff7a1a" stroke="#fff" stroke-width="1.2"/></g>
     ${[0, 1, 2, 3, 4].map(i => `<circle cx="${278 + i * 5}" cy="104" r="2.2" fill="#fff" opacity="0"><animate attributeName="cy" values="104;${88 - i * 2};106" dur="1.2s" begin="${i * .12}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="1.2s" begin="${i * .12}s" repeatCount="indefinite"/></circle>`).join("")}`,
     `<linearGradient id="sdSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fa6ef"/><stop offset="1" stop-color="#bfe8ff"/></linearGradient>`);
+  },
+
+  // Ramp Smash: a pink car races up a ramp over the clouds and crashes into a blocky dragon on a blue stand
+  ramp: () => {
+    const D = 'dur="3s" repeatCount="indefinite"';
+    const vox = [];
+    const dragon = ["....oo..", "...gggg.", "..gggggg", "gg.ggyg.", "..gggg..", ".ggggggg", "gggyyggg", ".gggggg.", "..g..g..", ".oo..oo."];
+    dragon.forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== ".") vox.push(`<rect x="${286 + c * 9}" y="${10 + r * 9}" width="8.4" height="8.4" fill="${ch === "g" ? (c + r) % 3 ? "#7ed321" : "#6cc01c" : ch === "y" ? "#ffb347" : "#ff8a1a"}"/>`); }));
+    const bits = [[-30, -40, "#7ed321"], [-10, -55, "#ffb347"], [20, -45, "#6cc01c"], [-40, -10, "#ff8a1a"], [30, -20, "#7ed321"], [5, -62, "#7ed321"]];
+    return SVG(`<g transform="translate(-34 0)">
+    <rect x="-40" width="480" height="130" fill="url(#rmpSky)"/><rect x="-40" y="84" width="480" height="46" fill="#d9c7ea"/>
+    <g fill="#fff" opacity=".9"><ellipse cx="60" cy="96" rx="40" ry="6"/><ellipse cx="200" cy="112" rx="56" ry="7"/><ellipse cx="350" cy="120" rx="44" ry="6"/><path d="M40 30a10 10 0 0 1 18-6a12 12 0 0 1 22 4a8 8 0 0 1 0 14H44a8 8 0 0 1-4-12z"/></g>
+    <path d="M0 100 L170 88 L170 96 L0 112Z" fill="#5c5d6b"/><path d="M0 100 L170 88" stroke="#e8c98c" stroke-width="3"/>
+    <path d="M0 106 L170 92" stroke="#fff" stroke-width="1.6" stroke-dasharray="10 8"/>
+    <path d="M150 90 L200 74 L200 82 L150 98Z" fill="#ff5bb0"/>
+    <path d="M276 100 h104 l-14 30 h-76z" fill="#4f86e8"/><rect x="272" y="98" width="112" height="6" rx="3" fill="#6fa0f5"/>
+    <g>${vox.join("")}</g>
+    <g opacity="0"><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.55;.6;.95" ${D}/>
+      <g transform="translate(300 60)">${bits.map(([x, y, c], i) => `<rect width="7" height="7" fill="${c}"><animateTransform attributeName="transform" type="translate" values="0 0;0 0;${x} ${y};${x * 1.4} ${y + 40}" keyTimes="0;.55;.75;1" ${D}/></rect>`).join("")}</g>
+      <circle cx="296" cy="66" r="12" fill="#efeaf2"/><circle cx="310" cy="58" r="9" fill="#efeaf2"/></g>
+    <g><animateMotion ${D} keyPoints="0;.35;1;1" keyTimes="0;.3;.55;1" calcMode="linear" path="M20 98 L170 86 Q240 30 296 62"/>
+      <animate attributeName="opacity" values="1;1;1;0;0" keyTimes="0;.55;.6;.62;1" ${D}/>
+      <g transform="translate(-16 -14)"><rect width="32" height="10" y="4" rx="2" fill="#e98cf2"/><rect x="6" width="18" height="7" rx="2" fill="#b452d6"/><circle cx="7" cy="14" r="3.6" fill="#26262e"/><circle cx="25" cy="14" r="3.6" fill="#26262e"/></g></g></g>`,
+    `<linearGradient id="rmpSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d8fe6"/><stop offset="1" stop-color="#cfe0f6"/></linearGradient>`);
   },
 
   // Sling Smash: a red ball arcs from the slingshot into a block tower, knocking a critter off the roof
