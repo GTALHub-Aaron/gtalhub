@@ -393,7 +393,7 @@ const BANNERS = {
     dragon.forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== ".") vox.push(`<rect x="${286 + c * 9}" y="${10 + r * 9}" width="8.4" height="8.4" fill="${ch === "g" ? (c + r) % 3 ? "#7ed321" : "#6cc01c" : ch === "y" ? "#ffb347" : "#ff8a1a"}"/>`); }));
     const bits = [[-30, -40, "#7ed321"], [-10, -55, "#ffb347"], [20, -45, "#6cc01c"], [-40, -10, "#ff8a1a"], [30, -20, "#7ed321"], [5, -62, "#7ed321"]];
     return SVG(`
-    <rect width="400" height="130" fill="url(#rsSky)"/><rect y="84" width="400" height="46" fill="#d9c7ea"/>
+    <rect width="400" height="130" fill="url(#rmpSky)"/><rect y="84" width="400" height="46" fill="#d9c7ea"/>
     <g fill="#fff" opacity=".9"><ellipse cx="60" cy="96" rx="40" ry="6"/><ellipse cx="200" cy="112" rx="56" ry="7"/><ellipse cx="350" cy="120" rx="44" ry="6"/><path d="M40 30a10 10 0 0 1 18-6a12 12 0 0 1 22 4a8 8 0 0 1 0 14H44a8 8 0 0 1-4-12z"/></g>
     <path d="M0 100 L170 88 L170 96 L0 112Z" fill="#5c5d6b"/><path d="M0 100 L170 88" stroke="#e8c98c" stroke-width="3"/>
     <path d="M0 106 L170 92" stroke="#fff" stroke-width="1.6" stroke-dasharray="10 8"/>
@@ -406,7 +406,7 @@ const BANNERS = {
     <g><animateMotion ${D} keyPoints="0;.35;1;1" keyTimes="0;.3;.55;1" calcMode="linear" path="M20 98 L170 86 Q240 30 296 62"/>
       <animate attributeName="opacity" values="1;1;1;0;0" keyTimes="0;.55;.6;.62;1" ${D}/>
       <g transform="translate(-16 -14)"><rect width="32" height="10" y="4" rx="2" fill="#e98cf2"/><rect x="6" width="18" height="7" rx="2" fill="#b452d6"/><circle cx="7" cy="14" r="3.6" fill="#26262e"/><circle cx="25" cy="14" r="3.6" fill="#26262e"/></g></g>`,
-    `<linearGradient id="rsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d8fe6"/><stop offset="1" stop-color="#cfe0f6"/></linearGradient>`);
+    `<linearGradient id="rmpSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d8fe6"/><stop offset="1" stop-color="#cfe0f6"/></linearGradient>`);
   },
 
   // Sling Smash: a red ball arcs from the slingshot into a block tower, knocking a critter off the roof
