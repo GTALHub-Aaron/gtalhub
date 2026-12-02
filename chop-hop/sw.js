@@ -2,7 +2,7 @@
    First visit with internet: saves the game on the device.
    After that it opens without internet. When online, it still fetches the newest page first,
    so updates show up right away. Bump VERSION whenever these files change. */
-const VERSION = 'chop-hop-v1';
+const VERSION = 'chop-hop-v2';
 const CORE = ['./', './index.html'];
 const LIBS = [];
 const FONT_HOSTS = [];

@@ -52,7 +52,7 @@ button{font-family:var(--f);border:0;color:#fff;cursor:pointer}
 #shopGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:6px 0 12px;max-height:56vh;overflow:auto;padding:4px}
 .it{background:#fdf5ea;border-radius:22px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;border:4px solid transparent;color:#7a4a1f}
 .it.sel{border-color:#ffd23f;background:#fffbe6}
-.it .ic{width:120px;height:50px}
+.it{position:relative}.it .ic{width:120px;height:54px}.an{position:absolute;top:6px;right:6px;font-style:normal;font-size:11px;font-weight:900;color:#fff;background:linear-gradient(90deg,#ff4d6d,#ffb000,#3fb6ff,#b44fd6);border-radius:10px;padding:2px 7px}
 .it b{font-size:18px}
 .it span{font-size:16px;font-weight:900;display:flex;align-items:center;gap:4px;color:#ff8a00}
 .it span .cn{width:18px;height:18px}
@@ -117,7 +117,58 @@ const SHAPES = {
   sword: [[0, -.1], [1.5, -.1], [1.75, 0], [1.5, .1], [0, .1]],
   carrot: [[0, -.17], [1.6, 0], [0, .17]],
   laser: [[0, -.07], [1.6, -.07], [1.66, 0], [1.6, .07], [0, .07]],
+  santoku: [[0, -.2], [1.15, -.2], [1.45, -.08], [1.58, .1], [0, .1]],
+  bread: [[0, -.14], [1.6, -.14], [1.75, 0], [1.6, .1], [0, .1]],
+  pencil: [[0, -.12], [1.2, -.12], [1.62, 0], [1.2, .12], [0, .12]],
+  diamond: [[0, -.12], [.8, -.24], [1.72, 0], [.8, .24], [0, .12]],
+  katana: [[0, -.1], [1.3, -.12], [1.85, .05], [1.7, .1], [0, .1]],
+  pizza: ring(1.0, 0, .55, .55, 28),
+  fish: ring(.85, 0, .75, .3, 24).concat([[0, -.08], [0, .08]]),
+  leaf: ring(.85, 0, .8, .25, 24).concat([[0, 0], [1.7, 0]]),
+  dagger: [[0, -.12], [.9, -.1], [1.15, 0], [.9, .1], [0, .12]],
+  machete: [[0, -.16], [1.3, -.24], [1.62, -.1], [1.6, .1], [0, .1]],
+  scimitar: [[0, -.12], [.7, -.18], [1.2, -.22], [1.6, -.1], [1.75, .15], [1.3, .08], [0, .08]],
+  spear: [[0, -.05], [1.2, -.05], [1.3, -.14], [1.85, 0], [1.3, .14], [1.2, .05], [0, .05]],
+  icicle: [[0, -.16], [1.8, 0], [0, .16]],
+  popsicle: ring(.35, 0, .24, .24, 12).concat(ring(1.35, 0, .24, .24, 12)),
+  feather: ring(.9, 0, .85, .18, 24).concat([[0, 0]]),
+  bone: ring(.25, 0, .15, .15, 10).concat(ring(1.4, 0, .15, .15, 10)),
+  wedge: [[0, -.06], [1.5, -.4], [1.55, 0], [1.5, .4], [0, .06]],
+  axe: [[0, -.08], [1.1, -.08], [1.45, -.45], [1.6, -.4], [1.6, .25], [1.45, .3], [1.1, .08], [0, .08]],
+  banana: Array.from({ length: 15 }, (_, i) => { const t = i / 14 * Math.PI; return [.8 - Math.cos(t) * .8, -.05 + Math.sin(t) * .32]; }).concat([[0, -.12], [1.6, -.12]]),
 };
+function ring(cx, cy, rx, ry, n) { return Array.from({ length: n }, (_, i) => [cx + Math.cos(i / n * Math.PI * 2) * rx, cy + Math.sin(i / n * Math.PI * 2) * ry]); }
+// every outline becomes its convex hull (counterclockwise) so the 3D blade builds cleanly
+function hull(P) {
+  P = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
+  for (const p of P) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of P.reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+for (const k in SHAPES) SHAPES[k] = hull(SHAPES[k]);
+// animated skins: '@name' colors change every frame
+function hsl(h, s, l) { h = ((h % 360) + 360) % 360 / 360; const f = n => { const k = (n + h * 12) % 12, a = s * Math.min(l, 1 - l); return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return [f(0), f(8), f(4)]; }
+const ANIM = {
+  rainbow: (t, ph) => hsl(t * 140 + ph * 40, .85, .6),
+  fire: (t, ph) => { const f = .5 + .5 * Math.sin(t * 13 + ph) * Math.sin(t * 31 + ph * 2); return hsl(8 + 42 * f, 1, .48 + .12 * f); },
+  disco: (t, ph) => hsl(Math.floor(t * 6 + ph) * 67, .9, .6),
+  ocean: (t, ph) => hsl(195 + 25 * Math.sin(t * 2 + ph), .85, .5 + .15 * Math.sin(t * 3 + ph)),
+  galaxy: (t, ph) => hsl(265 + 35 * Math.sin(t * 1.5 + ph), .65, .28 + .4 * Math.pow(Math.max(0, Math.sin(t * 9 + ph * 3)), 12)),
+  neon: (t, ph) => hsl(320 + 20 * Math.sin(t * 2), 1, .55 + .18 * Math.sin(t * 7 + ph)),
+  lightning: (t, ph) => Math.sin(t * 23 + ph) * Math.sin(t * 7) > .45 ? [1, 1, 1] : hsl(52, 1, .55),
+  chameleon: (t, ph) => hsl(t * 35 + ph * 10, .7, .5),
+  lava: (t, ph) => hsl(14 + 16 * Math.sin(t * 3 + ph), 1, .36 + .16 * Math.sin(t * 5 + ph * 2)),
+  heart: (t, ph) => hsl(340, .9, .6 + .22 * Math.pow(Math.max(0, Math.sin(t * 7 + ph)), 6)),
+  candycane: (t, ph) => Math.floor(t * 4 + ph) % 2 ? [1, .23, .3] : [1, 1, 1],
+  shimmer: (t, ph) => hsl(45, 1, .5 + .3 * Math.pow(Math.max(0, Math.sin(t * 4 + ph)), 4)),
+  ghost: (t, ph) => hsl(195, .35, .84 + .1 * Math.sin(t * 3 + ph)),
+  glowstick: (t, ph) => hsl(120 + 80 * Math.sin(t * 2 + ph), 1, .55),
+  firefly: (t, ph) => hsl(58, 1, .35 + .4 * Math.pow(Math.max(0, Math.sin(t * 5 + ph)), 3)),
+  aurora: (t, ph) => hsl(150 + 110 * (.5 + .5 * Math.sin(t * 1.3 + ph)), .85, .55),
+  toxic: (t, ph) => hsl(95 + 25 * Math.sin(t * 4 + ph), 1, .5 + .1 * Math.sin(t * 9 + ph)),
+};
+const skinCol = (c, ph) => typeof c === 'string' && c[0] === '@' ? ANIM[c.slice(1)](tNow, ph || 0) : c;
 const KNIVES = [
   { id: 'chef', name: 'Chef Knife', shape: 'chef', blade: '#cfd6e2', handle: '#e0302e', cost: 0 },
   { id: 'butter', name: 'Butter Knife', shape: 'butter', blade: '#e4e8ef', handle: '#f4e3c3', cost: 150 },
@@ -127,8 +178,67 @@ const KNIVES = [
   { id: 'cutlass', name: 'Pirate Sword', shape: 'cutlass', blade: '#d8dde6', handle: '#7a4a1f', guard: '#ffc21a', cost: 1000 },
   { id: 'gold', name: 'Gold Knife', shape: 'chef', blade: '#ffd23f', handle: '#b8860b', cost: 1500 },
   { id: 'ice', name: 'Ice Sword', shape: 'sword', blade: '#9fe3ff', handle: '#2f86ea', guard: '#e8f7ff', cost: 2000 },
-  { id: 'rainbow', name: 'Rainbow Knife', shape: 'chef', blade: 'rainbow', handle: '#b44fd6', cost: 3000 },
+  { id: 'santoku', name: 'Santoku', shape: 'santoku', blade: '#d9dee6', handle: '#2b2b33', cost: 200 },
+  { id: 'steak', name: 'Steak Knife', shape: 'chef', blade: '#c7ced9', handle: '#8a5a2b', cost: 350 },
+  { id: 'wood', name: 'Wooden Sword', shape: 'sword', blade: '#c98a4b', handle: '#7a4a1f', guard: '#8a5a2b', cost: 400 },
+  { id: 'breadk', name: 'Bread Knife', shape: 'bread', blade: '#cfd6e2', handle: '#e8c78f', cost: 450 },
+  { id: 'pizza', name: 'Pizza Cutter', shape: 'pizza', blade: '#e4e8ef', handle: '#ff5b5b', cost: 600 },
+  { id: 'pencil', name: 'Pencil', shape: 'pencil', blade: '#ffd23f', handle: '#ff8fb8', cost: 700 },
+  { id: 'banana', name: 'Banana', shape: 'banana', blade: '#ffe14d', handle: '#7a5a1f', cost: 800 },
+  { id: 'fish', name: 'Fish', shape: 'fish', blade: '#3fb6ff', handle: '#ff9f1a', cost: 900 },
+  { id: 'leaf', name: 'Leaf Blade', shape: 'leaf', blade: '#5ad33a', handle: '#7a4a1f', cost: 1100 },
+  { id: 'diamond', name: 'Diamond Sword', shape: 'diamond', blade: '#5ff3e6', handle: '#7a4a1f', guard: '#3a2a22', cost: 1200 },
+  { id: 'ruby', name: 'Ruby Dagger', shape: 'sword', blade: '#ff3b5c', handle: '#ffd23f', guard: '#ffd23f', cost: 1300 },
+  { id: 'katana', name: 'Ninja Katana', shape: 'katana', blade: '#2b2b33', handle: '#ff3b30', guard: '#ffc21a', cost: 1800 },
+  { id: 'fire', name: 'Fire Blade', shape: 'chef', blade: '@fire', handle: '#3a2a22', guard: '#ff9f1a', cost: 2500, anim: true },
+  { id: 'rainbow', name: 'Rainbow Knife', shape: 'chef', blade: '@rainbow', handle: '#b44fd6', cost: 3000, anim: true },
+  { id: 'heart', name: 'Love Knife', shape: 'butter', blade: '@heart', handle: '#ff3b8a', cost: 3000, anim: true },
+  { id: 'cane', name: 'Candy Cane', shape: 'sword', blade: '@candycane', handle: '#ffffff', stripe: '#ff3b5c', cost: 3200, anim: true },
+  { id: 'disco', name: 'Disco Knife', shape: 'santoku', blade: '@disco', handle: '@disco', cost: 3500, anim: true },
+  { id: 'ocean', name: 'Ocean Wave', shape: 'cutlass', blade: '@ocean', handle: '#1d5fb8', guard: '#e8f7ff', cost: 4000, anim: true },
+  { id: 'chameleon', name: 'Chameleon', shape: 'leaf', blade: '@chameleon', handle: '#3a2a22', cost: 4500, anim: true },
+  { id: 'toxic', name: 'Slime Sword', shape: 'sword', blade: '@toxic', handle: '#4a2a6a', guard: '#8a63ff', glow: true, cost: 5000, anim: true },
   { id: 'laser', name: 'Laser Blade', shape: 'laser', blade: '#62ff8a', handle: '#4a4f5c', guard: '#c9ccd6', glow: true, cost: 5000 },
+  { id: 'ghost', name: 'Ghost Blade', shape: 'katana', blade: '@ghost', handle: '#e8f7ff', cost: 5000, anim: true },
+  { id: 'lava', name: 'Lava Cleaver', shape: 'cleaver', blade: '@lava', handle: '#2b2b33', cost: 5500, anim: true },
+  { id: 'galaxy', name: 'Galaxy Blade', shape: 'sword', blade: '@galaxy', handle: '#1a1033', guard: '#ffd23f', cost: 6000, anim: true },
+  { id: 'party', name: 'Party Pizza', shape: 'pizza', blade: '@disco', handle: '@rainbow', cost: 6500, anim: true },
+  { id: 'neon', name: 'Neon Pink', shape: 'laser', blade: '@neon', handle: '#2b2b33', guard: '#ff8fd0', glow: true, cost: 7000, anim: true },
+  { id: 'shimmer', name: 'Treasure Blade', shape: 'diamond', blade: '@shimmer', handle: '#7a4a1f', guard: '@shimmer', cost: 8000, anim: true },
+  { id: 'zap', name: 'Lightning Sword', shape: 'sword', blade: '@lightning', handle: '#2f86ea', guard: '#ffd23f', glow: true, cost: 9000, anim: true },
+  { id: 'dagger', name: 'Dagger', shape: 'dagger', blade: '#d0d6e0', handle: '#5a3a22', guard: '#c9a227', cost: 250 },
+  { id: 'crayonb', name: 'Blue Crayon', shape: 'pencil', blade: '#3d6bff', handle: '#f4f4f8', stripe: '#3d6bff', cost: 300 },
+  { id: 'crayong', name: 'Green Crayon', shape: 'pencil', blade: '#3dbb4a', handle: '#f4f4f8', stripe: '#3dbb4a', cost: 300 },
+  { id: 'cheesek', name: 'Cheese Knife', shape: 'santoku', blade: '#e4e8ef', handle: '#ffd23f', cost: 300 },
+  { id: 'toy', name: 'Toy Sword', shape: 'sword', blade: '#ffd23f', handle: '#3fb6ff', guard: '#ff5b5b', cost: 350 },
+  { id: 'cucumber', name: 'Cucumber', shape: 'popsicle', blade: '#3fa34d', handle: '#2f7a3a', cost: 400 },
+  { id: 'peach', name: 'Peach Knife', shape: 'butter', blade: '#ffb38a', handle: '#ff7a5c', cost: 450 },
+  { id: 'popsicle', name: 'Popsicle', shape: 'popsicle', blade: '#ff6ad5', handle: '#e8c78f', cost: 500 },
+  { id: 'machete', name: 'Machete', shape: 'machete', blade: '#bfc6d1', handle: '#2f6b2f', cost: 550 },
+  { id: 'mint', name: 'Mint Knife', shape: 'chef', blade: '#7ff0c8', handle: '#ffffff', cost: 600 },
+  { id: 'hotdog', name: 'Hot Dog', shape: 'popsicle', blade: '#c0503a', handle: '#f2c77a', cost: 600 },
+  { id: 'bone', name: 'Dino Bone', shape: 'bone', blade: '#f4ead6', handle: '#d8c8a8', cost: 650 },
+  { id: 'melon', name: 'Watermelon', shape: 'wedge', blade: '#ff4d6d', handle: '#3fa34d', cost: 750 },
+  { id: 'choco', name: 'Chocolate Bar', shape: 'cleaver', blade: '#6b3e26', handle: '#f3ead6', cost: 800 },
+  { id: 'spear', name: 'Spear', shape: 'spear', blade: '#c7ced9', handle: '#8a5a2b', cost: 1000 },
+  { id: 'feather', name: 'Feather', shape: 'feather', blade: '#ffffff', handle: '#e9eef6', cost: 1200 },
+  { id: 'scimitar', name: 'Scimitar', shape: 'scimitar', blade: '#e2e6ee', handle: '#7a1f3a', guard: '#ffc21a', cost: 1400 },
+  { id: 'bronze', name: 'Bronze Spear', shape: 'spear', blade: '#cd7f32', handle: '#5a3a22', cost: 1500 },
+  { id: 'icicle', name: 'Icicle', shape: 'icicle', blade: '#cfefff', handle: '#9fd8ff', cost: 1600 },
+  { id: 'axe', name: 'Viking Axe', shape: 'axe', blade: '#aab3c0', handle: '#7a4a1f', cost: 1700 },
+  { id: 'rose', name: 'Rose Blade', shape: 'leaf', blade: '#ff3b5c', handle: '#2f9e3c', cost: 1900 },
+  { id: 'shark', name: 'Shark Tooth', shape: 'icicle', blade: '#f4f4f8', handle: '#3f6f8f', cost: 2000 },
+  { id: 'emerald', name: 'Emerald Dagger', shape: 'dagger', blade: '#2fd3a0', handle: '#1a1033', guard: '#ffd23f', cost: 2200 },
+  { id: 'sapphire', name: 'Sapphire Sword', shape: 'diamond', blade: '#3d6bff', handle: '#e9eef6', guard: '#c9ccd6', cost: 2400 },
+  { id: 'obsidian', name: 'Obsidian Cleaver', shape: 'cleaver', blade: '#1f1f28', handle: '#8a63ff', cost: 2600 },
+  { id: 'royal', name: 'Royal Sword', shape: 'sword', blade: '#e9eef6', handle: '#5a1f8a', guard: '#ffd23f', cost: 3000 },
+  { id: 'glowstick', name: 'Glow Stick', shape: 'popsicle', blade: '@glowstick', handle: '#2b2b33', glow: true, cost: 4200, anim: true },
+  { id: 'firefly', name: 'Firefly Dagger', shape: 'dagger', blade: '@firefly', handle: '#2b2b33', guard: '#5a3a22', glow: true, cost: 4800, anim: true },
+  { id: 'rspear', name: 'Rainbow Spear', shape: 'spear', blade: '@rainbow', handle: '#ffffff', cost: 6000, anim: true },
+  { id: 'aurora', name: 'Aurora Katana', shape: 'katana', blade: '@aurora', handle: '#1a1033', guard: '#c9ccd6', cost: 7500, anim: true },
+  { id: 'starfeather', name: 'Star Feather', shape: 'feather', blade: '@galaxy', handle: '#ffd23f', cost: 8500, anim: true },
+  { id: 'dragon', name: 'Golden Dragon', shape: 'scimitar', blade: '@shimmer', handle: '#7a1f3a', guard: '@fire', cost: 12000, anim: true },
+  { id: 'cosmic', name: 'Cosmic Katana', shape: 'katana', blade: '@galaxy', handle: '@rainbow', guard: '@shimmer', glow: true, cost: 20000, anim: true },
 ];
 const knife0 = () => KNIVES.find(k => k.id === save.knife) || KNIVES[0];
 
@@ -164,6 +274,7 @@ const SFX = {
   good() { [660, 880, 1100].forEach((f, i) => this.tone(f, .14, 'triangle', .12, null, i * .06)); },
   bad() { this.tone(420, .35, 'sawtooth', .07, 180); },
   oops() { this.tone(500, .5, 'triangle', .15, 140); },
+  grow() { [392, 523, 659, 784, 1047].forEach((f, i) => this.tone(f, .16, 'square', .06, f * 1.5, i * .06)); },
   win() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .22, 'triangle', .2, null, i * .11)); this.tone(1568, .5, 'sine', .14, null, .45); },
 };
 
@@ -268,7 +379,8 @@ const MESH = { cube: makeMesh(cubeGeo()), ball: makeMesh(sphereGeo()), hemi: mak
 for (const k in SHAPES) MESH['b_' + k] = makeMesh(prismGeo(SHAPES[k], .06));
 function group(mesh, flat) { return { mesh, flat: flat || 0, a: new Float32Array(19 * 512), n: 0 }; }
 const G = { cube: group('cube'), ball: group('ball'), hemi: group('hemi'), cyl: group('cyl'), hcyl: group('hcyl'), gem: group('gem', .3), blade: group('b_chef'), glow: group('b_laser', 1), flatc: group('cube', 1), dune: group('ball', .7) };
-function put(g, p, q, sx, sy, sz, col) {
+const put = (...a) => putI(...a);
+function putI(g, p, q, sx, sy, sz, col) {
   if ((g.n + 1) * 19 > g.a.length) { const b = new Float32Array(g.a.length * 2); b.set(g.a); g.a = b; }
   const [x, y, z, w] = q, o = g.n * 19, a = g.a, c = typeof col === 'string' ? rgb(col) : col;
   a[o] = (1 - 2 * (y * y + z * z)) * sx; a[o + 1] = 2 * (x * y + z * w) * sx; a[o + 2] = 2 * (x * z - y * w) * sx; a[o + 3] = 0;
@@ -299,7 +411,7 @@ let lv = null, K = null, run = null, pieces = [], floats = [], confetti = [], st
 function buildLevel(n) {
   seed = n * 7919 + 13;
   const th = THEMES[(n - 1) % THEMES.length];
-  const L = { n, th, solids: [], items: [], gates: [], gems: [], racks: [], dunes: [], tiles: [] };
+  const L = { n, th, solids: [], items: [], gates: [], gems: [], powers: [], racks: [], dunes: [], tiles: [] };
   const plat = (x0, x1, top) => { const s = { x0, x1, y0: GROUND - 1, y1: top, kind: 'plat', id: L.solids.length }; L.solids.push(s); return s; };
   const pool = ['cake', 'cake', 'cookies', 'bread'];
   if (n >= 2) pool.push('fruit', 'cheese');
@@ -326,7 +438,7 @@ function buildLevel(n) {
     } else if (what === 'brick') {
       const h = rnd() < .5 ? .8 : 1.5; L.solids.push({ x0: c - .55, x1: c + .55, y0: t - .01, y1: t + h, kind: 'brick', hard: true, id: L.solids.length });
     } else if (what === 'gate') {
-      const vals = [pick([5, 10]), pick([-5, -3]), pick([3, 5, 10])].sort(() => rnd() - .5);
+      const vals = [pick([5, 10, 10]), pick([-5, -3, -2]), pick([2, 3, 5])].sort(() => rnd() - .5);
       vals.forEach((v, i) => L.gates.push({ x: c, y0: t + i * 1.7, y1: t + (i + 1) * 1.7 - .08, v, used: false }));
     }
   };
@@ -343,12 +455,13 @@ function buildLevel(n) {
     const nt = clamp(top + pick([-1.5, -1, 0, 0, 1, 1.5, 2]), -2.5, 5);
     const w = 4.5 + rnd() * 5, x0 = x + gap, x1 = x0 + w;
     p = plat(x0, x1, nt);
-    if (rnd() < .55) for (let i = 1; i <= 3; i++) { const t = i / 4; L.gems.push({ x: x + gap * t, y: top + (nt - top) * t + 1.8 + Math.sin(t * Math.PI) * 1.4, got: false }); }
+    if ((s === 1 || (s > 2 && rnd() < .22)) && L.powers.length < 2) L.powers.push({ x: x + gap / 2, y: Math.max(top, nt) + 2.2, got: false });
+    else if (rnd() < .55) for (let i = 1; i <= 3; i++) { const t = i / 4; L.gems.push({ x: x + gap * t, y: top + (nt - top) * t + 1.8 + Math.sin(t * Math.PI) * 1.4, got: false }); }
     let c = x0 + 1.3, gated = false;
     while (c < x1 - .8) {
       let what = pick(pool);
       if (n >= 2 && rnd() < .16) what = 'brick';
-      else if (n >= 3 && !gated && rnd() < .14) { what = 'gate'; gated = true; }
+      else if (n >= 2 && !gated && rnd() < .2) { what = 'gate'; gated = true; }
       feature(c, nt, what);
       c += what === 'bread' ? 2.6 : 1.7 + rnd() * 1.1;
     }
@@ -370,11 +483,24 @@ function buildLevel(n) {
   lv = L;
 }
 
-function resetKnife(x, y, a) { K = { p: [x, y], v: [0, 0], a, w: 0, st: 'stuck', stuckId: 0, ign: -1, ignT: 0, wob: 0, trail: [], ck: { x, y, a, id: 0 } }; }
+function resetKnife(x, y, a) { K = { p: [x, y], v: [0, 0], a, w: 0, n: 1, born: [], size: 1, big: 0, st: 'stuck', stuckId: 0, ign: -1, ignT: 0, wob: 0, trail: [], ck: { x, y, a, id: 0 } }; }
 
 // ================== collisions ==================
 const kdir = () => [Math.cos(K.a), Math.sin(K.a)];
-const kpt = d => { const c = kdir(); return [K.p[0] + c[0] * d, K.p[1] + c[1] * d]; };
+const kpt = d => { const c = kdir(); d *= K.size; return [K.p[0] + c[0] * d, K.p[1] + c[1] * d]; };
+// the extra knives fly in a loose flock around the lead knife
+const MAXK = 50;
+function flockOff(i) { const r = .62 * Math.sqrt(i), t = i * 2.4; return { dx: clamp(Math.cos(t) * r * 1.25, -2, 2), dz: clamp(Math.sin(t) * r, -1.45, 1.45), ph: i * 1.7 }; }
+function flockPose(i) {
+  const o = flockOff(i), air = K.st === 'air';
+  return { x: K.p[0] + o.dx * K.size, y: K.p[1] + (air ? .35 * Math.sin(o.ph + tNow * 4) : 0), z: o.dz, a: K.a + (air ? .16 * Math.sin(o.ph + tNow * 3) : 0) };
+}
+function setKnives(n, gx, gy) {
+  n = clamp(n, 1, MAXK);
+  if (n < K.n) for (let i = n; i < K.n; i++) { const f = flockPose(i); for (let j = 0; j < 6; j++) pieces.push({ shape: 'bit', s: [.12, .12, .12], col: '#c4cad6', p: [f.x, f.y, f.z], v: [(Math.random() - .5) * 4, Math.random() * 4, (Math.random() - .5) * 4], q: QI(), wa: [1, 0, 0], ws: 6, sleep: false, t: 0 }); }
+  for (let i = K.n; i < n; i++) K.born[i] = tNow + (i - K.n) * .03;
+  K.n = n;
+}
 function inside(s, q) { return q[0] > s.x0 && q[0] < s.x1 && q[1] > s.y0 && q[1] < s.y1; }
 function faceOf(s, q) { // nearest face normal + depth
   const c = [[q[1] - s.y0, [0, -1]], [s.y1 - q[1], [0, 1]], [q[0] - s.x0, [-1, 0]], [s.x1 - q[0], [1, 0]]];
@@ -421,7 +547,7 @@ function cut(it) {
   const pr = run.combo >= 16 ? 'AMAZING!' : run.combo >= 10 ? 'AWESOME!' : run.combo >= 6 ? 'GREAT!' : run.combo >= 3 ? 'GOOD!' : '';
   if (pr && pr !== run.praise) { run.praise = pr; const e = $('praise'); e.textContent = pr; e.classList.remove('pz'); void e.offsetWidth; e.classList.add('pz'); }
 }
-function addFloat(x, y, txt, col, size) { floats.push({ p: [x, y, 0], txt, col, size, t: 0 }); }
+function addFloat(x, y, txt, col, size) { if (floats.length > 70 && txt === '+1') return; floats.push({ p: [x, y, 0], txt, col, size, t: 0 }); }
 
 function floorUnder(x, z, y) {
   let f = GROUND;
@@ -445,22 +571,32 @@ function launch() {
   SFX.whoosh();
 }
 function stepKnife(dt) {
+  if (K.big > 0 && state === 'play') K.big -= dt;
+  K.size += ((K.big > 0 ? 2 : 1) - K.size) * Math.min(1, dt * 6);
   if (K.st !== 'air') { K.wob = Math.max(0, K.wob - dt * 3); return; }
   K.v[1] -= GRAV * dt; K.p[0] += K.v[0] * dt; K.p[1] += K.v[1] * dt; K.a += K.w * dt;
   if (K.ignT > 0) K.ignT -= dt;
   const d = kdir(), tip = kpt(BL), butt = kpt(-HL), mid = kpt(.7), hmid = kpt(-.4);
   // slicing along the blade
-  const a = kpt(.12);
-  for (const it of lv.items) {
-    if (it.x1 < K.p[0] - 2.6) continue; if (it.x0 > K.p[0] + 2.6) break;
-    if (!it.cut && segBox(a, tip, it.x0, it.y0, it.x1, it.y1)) cut(it);
+  const reach = 2.8 * K.size + (K.n > 1 ? 2.2 * K.size : 0), near = [];
+  for (const it of lv.items) { if (it.x1 < K.p[0] - reach) continue; if (it.x0 > K.p[0] + reach) break; if (!it.cut) near.push(it); }
+  const blades = [[kpt(.12), tip, mid]];
+  for (let i = 1; i < K.n; i++) {
+    const f = flockPose(i), c = [Math.cos(f.a) * K.size, Math.sin(f.a) * K.size];
+    blades.push([[f.x + c[0] * .12, f.y + c[1] * .12], [f.x + c[0] * BL, f.y + c[1] * BL], [f.x + c[0] * .7, f.y + c[1] * .7]]);
+  }
+  for (const [a, b] of blades) for (const it of near) if (!it.cut && segBox(a, b, it.x0, it.y0, it.x1, it.y1)) cut(it);
+  const touch = (x, y, r) => blades.some(([a, b, m]) => Math.hypot(b[0] - x, b[1] - y) < r || Math.hypot(m[0] - x, m[1] - y) < r) || Math.hypot(K.p[0] - x, K.p[1] - y) < r || Math.hypot(butt[0] - x, butt[1] - y) < r;
+  for (const pw of lv.powers) if (!pw.got && Math.abs(pw.x - K.p[0]) < 5 && touch(pw.x, pw.y, .95 * Math.max(1, K.size * .8))) {
+    pw.got = true; K.big = 7; SFX.grow(); addFloat(pw.x, pw.y + .8, 'GIANT!', '#b44fd6', 48);
+    const e = $('praise'); e.textContent = 'GIANT KNIFE!'; e.classList.remove('pz'); void e.offsetWidth; e.classList.add('pz');
   }
   for (const g of lv.gates) if (!g.used && Math.abs(g.x - K.p[0]) < 2.6 && segBox(butt, tip, g.x - .12, g.y0, g.x + .12, g.y1)) {
-    g.used = true; run.bonus += g.v; addFloat(g.x, (g.y0 + g.y1) / 2 + .8, (g.v > 0 ? '+' : '') + g.v, g.v > 0 ? '#5ad33a' : '#ff5b5b', 44);
+    g.used = true; setKnives(K.n + g.v); addFloat(g.x, (g.y0 + g.y1) / 2 + .8, (g.v > 0 ? '+' : '') + g.v + ' knives', g.v > 0 ? '#5ad33a' : '#ff5b5b', 40);
     if (g.v > 0) SFX.good(); else SFX.bad();
     for (let i = 0; i < 40; i++) pieces.push({ shape: 'bit', s: [.18, .18, .18], col: g.v > 0 ? '#5ad33a' : '#ff5b5b', p: [g.x, g.y0 + Math.random() * (g.y1 - g.y0), (Math.random() - .5) * 2.4], v: [(Math.random() - .2) * 5, Math.random() * 5, (Math.random() - .5) * 5], q: QI(), wa: [1, 0, 0], ws: 6, sleep: false, t: 0 });
   }
-  for (const gm of lv.gems) if (!gm.got) for (const q of [tip, mid, K.p, butt]) if (Math.hypot(q[0] - gm.x, q[1] - gm.y) < .7) { gm.got = true; run.bonus += 3; SFX.gem(); addFloat(gm.x, gm.y + .5, '+3', '#ff6ad5', 32); break; }
+  for (const gm of lv.gems) if (!gm.got && Math.abs(gm.x - K.p[0]) < 5 && touch(gm.x, gm.y, .7)) { gm.got = true; run.bonus += 3; SFX.gem(); addFloat(gm.x, gm.y + .5, '+3', '#ff6ad5', 32); }
   // tower
   for (const q of [tip, mid, K.p, hmid, butt]) if (q[0] >= lv.towerX) { hitTower(q); return; }
   // soft ceiling: mashing can't fly over the whole level
@@ -545,18 +681,21 @@ function drawSky() {
     for (let j = 0; j < 5; j++) { sc2.beginPath(); sc2.ellipse(x + (j - 2) * 30 * s * sz, y - Math.sin(j / 4 * Math.PI) * 16 * s * sz, 36 * s * sz, 20 * s * sz, 0, 0, Math.PI * 2); sc2.fill(); }
   }
 }
-function drawKnife() {
+function drawKnife(P, ang, S, ph) {
   const kd = knife0(), wob = K.wob > 0 ? Math.sin(tNow * 40) * .09 * K.wob : 0;
-  const q = qAxis([0, 0, 1], K.a + wob), P = [K.p[0], K.p[1], 0];
-  const at = (x, y, z) => add(P, qRot(q, [x, y, z || 0]));
+  const q = qAxis([0, 0, 1], ang + wob);
+  const at = (x, y, z) => add(P, qRot(q, [x * S, y * S, (z || 0) * S]));
+  const put = (g, p, qq, sx, sy, sz, c) => putI(g, p, qq, sx * S, sy * S, sz * S, c);
   if (G.blade.mesh !== 'b_' + kd.shape) G.blade.mesh = 'b_' + kd.shape;
-  const bc = kd.blade === 'rainbow' ? RAINBOW[Math.floor(tNow * 6) % 7] : kd.blade;
-  if (kd.glow) { G.glow.mesh = 'b_' + kd.shape; put(G.glow, P, q, 1, 1, 1, bc); put(G.glow, at(0, 0, 0), q, 1.06, 1.5, .5, '#c8ffd6'); }
+  const bc = skinCol(kd.blade, ph), hc = skinCol(kd.handle, ph), gc = skinCol(kd.guard, ph);
+  if (kd.shape === 'pizza') put(G.cube, at(.22, 0), q, .5, .09, .09, '#c4cad6');
+  if (kd.shape === 'fish') for (const z of [-.05, .05]) put(G.cyl, at(1.32, .07, z), qMul(q, QZ90), .1, .02, .1, '#1a1033');
+  if (kd.glow) { G.glow.mesh = 'b_' + kd.shape; put(G.glow, P, q, 1, 1, 1, bc); put(G.glow, at(0, 0, 0), q, 1.06, 1.5, .5, Array.isArray(bc) ? bc.map(v => v + (1 - v) * .6) : tint(bc, .6)); }
   else put(G.blade, P, q, 1, 1, 1, bc);
   const hs = kd.shape === 'cleaver' ? 1.15 : 1;
-  put(G.cube, at(-.04, -.02), q, .1, .32 * hs, .12, kd.guard || '#c4cad6');
-  if (kd.guard && kd.shape !== 'chef') put(G.cube, at(-.06, -.02), q, .1, .62, .14, kd.guard);
-  put(G.cube, at(-HL / 2 - .05, -.02), q, HL - .02, .24, .16, kd.handle);
+  put(G.cube, at(-.04, -.02), q, .1, .32 * hs, .12, gc || '#c4cad6');
+  if (kd.guard && kd.shape !== 'chef') put(G.cube, at(-.06, -.02), q, .1, .62, .14, gc);
+  put(G.cube, at(-HL / 2 - .05, -.02), q, HL - .02, .24, .16, hc);
   if (kd.stripe) for (let i = 0; i < 3; i++) put(G.cube, at(-.25 - i * .22, -.02), q, .08, .25, .17, kd.stripe);
   if (kd.id === 'carrot') for (const s of [-1, 0, 1]) put(G.cube, at(-HL - .2, -.02 + s * .1), qMul(q, qAxis([0, 0, 1], s * .5)), .5, .07, .08, '#2f9e3c');
   else for (const x of [-.3, -.62]) put(G.cyl, at(x, -.02), qMul(q, QZ90), .07, .18, .07, '#e9edf3');
@@ -614,7 +753,13 @@ function draw() {
     }
   }
   for (const c of confetti) put(G.cube, c.p, qNorm([c.q[0] + c.t, c.q[1], c.q[2] + c.t * 2, 1]), .16, .04, .16, c.c);
-  if (K.st !== 'gone') drawKnife();
+  if (K.st !== 'gone') {
+    const blink = K.big > 0 && K.big < 1.5 && Math.floor(tNow * 8) % 2 ? .85 : 1;
+    drawKnife([K.p[0], K.p[1], 0], K.a, K.size * blink, 0);
+    for (let i = 1; i < K.n; i++) { const f = flockPose(i), pop = clamp((tNow - (K.born[i] || 0)) / .3, 0, 1); if (pop > 0) drawKnife([f.x, f.y, f.z], f.a, K.size * blink * (pop < 1 ? pop * (1.3 - .3 * pop) : 1), i * .7); }
+  }
+  // BIG! pickups: a pulsing gold gem
+  for (const pw of lv.powers) if (!pw.got && vis(pw.x)) { const k = 1 + .12 * Math.sin(tNow * 6); put(G.gem, [pw.x, pw.y + Math.sin(tNow * 2.5) * .15, 0], qAxis([0, 1, 0], tNow * 3), .95 * k, 1.3 * k, .95 * k, '#ffc21a'); put(G.gem, [pw.x, pw.y + Math.sin(tNow * 2.5) * .15, 0], qAxis([0, 1, 0], -tNow * 2), .55 * k, .8 * k, .55 * k, '#fff3a8'); }
 
   gl.viewport(0, 0, glc.width, glc.height);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -637,6 +782,13 @@ function label(p, txt, size, fill, stroke) {
   oc.font = `900 ${px}px ${FONT}`; oc.textAlign = 'center'; oc.textBaseline = 'middle';
   oc.lineJoin = 'round'; oc.lineWidth = px * .22; oc.strokeStyle = stroke; oc.strokeText(txt, s[0], s[1]); oc.fillStyle = fill; oc.fillText(txt, s[0], s[1]);
 }
+// a little knife picture so kids who can't read yet know the gate gives knives
+function glyph(p, size) {
+  const s = project(p); if (s[2] <= 0) return; const u = size * ch / (2 * Math.tan(fovY / 2)) / s[2];
+  oc.save(); oc.translate(s[0], s[1]); oc.rotate(-.5); oc.lineJoin = 'round'; oc.lineWidth = u * .08; oc.strokeStyle = '#fff';
+  oc.beginPath(); oc.moveTo(-.05 * u, -.1 * u); oc.lineTo(.9 * u, -.1 * u); oc.quadraticCurveTo(1.05 * u, -.05 * u, .9 * u, .12 * u); oc.lineTo(-.05 * u, .14 * u); oc.closePath(); oc.fillStyle = '#dfe4ec'; oc.stroke(); oc.fill();
+  oc.beginPath(); oc.rect(-.6 * u, -.1 * u, .55 * u, .22 * u); oc.fillStyle = '#e0302e'; oc.stroke(); oc.fill(); oc.restore();
+}
 function drawOverlay() {
   oc.setTransform(dpr, 0, 0, dpr, 0, 0); oc.clearRect(0, 0, cw, ch);
   // spin trail
@@ -647,7 +799,9 @@ function drawOverlay() {
       K.trail.forEach((t, i) => { const s = project([t.p[0], t.p[1], 0]); i ? oc.lineTo(s[0], s[1]) : oc.moveTo(s[0], s[1]); }); oc.stroke();
     }
   } else K.trail = [];
-  for (const g of lv.gates) if (!g.used) label([g.x, (g.y0 + g.y1) / 2, 1.3], (g.v > 0 ? '+' : '') + g.v, .95, '#fff', g.v > 0 ? '#2c8a17' : '#b3261e');
+  for (const g of lv.gates) if (!g.used && Math.abs(g.x - foc[0]) < 30) { const m = [g.x, (g.y0 + g.y1) / 2, 1.3]; label(add(m, [0, .22, 0]), (g.v > 0 ? '+' : '') + g.v, .8, '#fff', g.v > 0 ? '#2c8a17' : '#b3261e'); glyph(add(m, [0, -.45, 0]), .5); }
+  for (const pw of lv.powers) if (!pw.got && Math.abs(pw.x - foc[0]) < 30) label([pw.x, pw.y + 1.25, 0], 'BIG!', .6, '#fff', '#b44fd6');
+  if (K.n > 1 && state !== 'finish' && state !== 'done') label([K.p[0], K.p[1] + 2.3 * K.size, 0], 'x' + K.n, .55, '#fff', '#ff5b5b');
   if (lv.towerX - foc[0] < 30) for (const t of lv.tiles) { const y = t.m === 1 ? Math.max(t.y0, t.y1 - 1.7) : t.y0; label([lv.towerX + 1, (y + t.y1) / 2, 1.6], 'x' + t.m, 1.05, '#fff', 'rgba(0,0,0,.35)'); }
   for (const f of floats) { oc.globalAlpha = 1 - Math.max(0, f.t - .6) / .4; label(f.p, f.txt, f.size / 40, f.col, f.col === '#ffffff' ? '#ff8a00' : '#ffffff'); }
   oc.globalAlpha = 1;
@@ -707,22 +861,30 @@ $('restartBtn').onclick = () => startLevel(lv.n);
 $('sndBtn').onclick = () => { save.sound = !save.sound; persist(); $('sndBtn').textContent = 'Sound: ' + (save.sound ? 'On' : 'Off'); };
 $('nextBtn').onclick = () => { SFX.init(); startLevel(lv.n + 1); };
 $('retryBtn').onclick = () => { SFX.init(); startLevel(lv.n); };
+function svgFill(c) {
+  if (!(typeof c === 'string' && c[0] === '@')) return `fill="${c}"`;
+  const f = ANIM[c.slice(1)], vals = [], hx = v => Math.round(clamp(v, 0, 1) * 255).toString(16).padStart(2, '0');
+  for (let i = 0; i <= 24; i++) { const r = f(i / 12, 0); vals.push('#' + r.map(hx).join('')); }
+  return `fill="${vals[0]}"><animate attributeName="fill" values="${vals.join(';')}" dur="2s" repeatCount="indefinite"/`;
+}
 function knifeIcon(k) {
-  const pts = SHAPES[k.shape].map(([x, y]) => `${44 + x * 44},${25 - y * 44}`).join(' ');
-  const bc = k.blade === 'rainbow' ? 'url(#rb)' : k.blade;
-  return `<svg class="ic" viewBox="0 0 120 50"><defs><linearGradient id="rb"><stop offset="0" stop-color="#ff4d6d"/><stop offset=".33" stop-color="#ffd23f"/><stop offset=".66" stop-color="#3fb6ff"/><stop offset="1" stop-color="#b44fd6"/></linearGradient></defs>
-    <rect x="6" y="20" width="36" height="11" rx="4" fill="${k.handle}" stroke="rgba(0,0,0,.15)"/>${k.stripe ? `<rect x="14" y="20" width="4" height="11" fill="${k.stripe}"/><rect x="26" y="20" width="4" height="11" fill="${k.stripe}"/>` : ''}
-    <rect x="40" y="${k.guard && k.shape !== 'chef' ? 11 : 18}" width="5" height="${k.guard && k.shape !== 'chef' ? 28 : 15}" rx="2" fill="${k.guard || '#c4cad6'}"/>
-    <polygon points="${pts}" fill="${bc}" stroke="rgba(0,0,0,.18)" stroke-width="1.5"/></svg>`;
+  const X = 34, U = 40, pts = SHAPES[k.shape].map(([x, y]) => `${(X + x * U).toFixed(1)},${(25 - y * U).toFixed(1)}`).join(' ');
+  const tall = k.guard && k.shape !== 'chef';
+  return `<svg class="ic" viewBox="0 0 112 50">
+    <rect x="2" y="20" width="31" height="11" rx="4" ${svgFill(k.handle)}></rect>${k.stripe ? `<rect x="10" y="20" width="4" height="11" fill="${k.stripe}"/><rect x="21" y="20" width="4" height="11" fill="${k.stripe}"/>` : ''}
+    ${k.shape === 'pizza' ? `<rect x="${X}" y="23" width="20" height="4" fill="#c4cad6"/>` : ''}
+    <rect x="${X - 3}" y="${tall ? 11 : 18}" width="5" height="${tall ? 28 : 15}" rx="2" ${svgFill(k.guard || '#c4cad6')}></rect>
+    <polygon points="${pts}" stroke="rgba(0,0,0,.18)" stroke-width="1.5" ${svgFill(k.blade)}></polygon>
+    ${k.shape === 'fish' ? `<circle cx="${X + 1.32 * U}" cy="${25 - .07 * U}" r="3" fill="#1a1033"/>` : ''}</svg>`;
 }
 function openShop() {
   $('menu').classList.remove('show'); $('shopCoins').textContent = save.coins;
   const g = $('shopGrid'); g.innerHTML = '';
   const nope = b => { b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); };
-  for (const k of KNIVES) {
+  for (const k of KNIVES.slice().sort((a, b) => a.cost - b.cost)) {
     const owned = save.owned.includes(k.id), sel = save.knife === k.id;
     const b = document.createElement('button'); b.className = 'it' + (sel ? ' sel' : '') + (!owned && save.coins < k.cost ? ' poor' : '');
-    b.innerHTML = `${knifeIcon(k)}<b>${k.name}</b><span>${sel ? 'Using' : owned ? 'Use' : '<i class="cn"></i>' + k.cost}</span>`;
+    b.innerHTML = `${k.anim ? '<em class="an">Animated</em>' : ''}${knifeIcon(k)}<b>${k.name}</b><span>${sel ? 'Using' : owned ? 'Use' : '<i class="cn"></i>' + k.cost}</span>`;
     b.onclick = () => {
       if (owned) save.knife = k.id; else if (save.coins >= k.cost) { save.coins -= k.cost; save.owned.push(k.id); save.knife = k.id; SFX.gem(); } else return nope(b);
       persist(); updHud(); openShop();
