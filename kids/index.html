@@ -102,7 +102,8 @@ const GAMES = [
   { name: "Flop Stop",         url: "/flop-stop/",         art: "flop",   c: "#ef4f86", d: "#a12f5c" },
   { name: "Sling Smash",       url: "/sling-smash/",       art: "sling",  c: "#3d8cf0", d: "#1d5fb8" },
   { name: "Ramp Smash",        url: "/ramp-smash/",        art: "ramp",   c: "#ff5bb0", d: "#c2337f" },
-  { name: "Chop Hop",          url: "/chop-hop/",          art: "chop",   c: "#ff5b5b", d: "#c2332f" }
+  { name: "Chop Hop",          url: "/chop-hop/",          art: "chop",   c: "#ff5b5b", d: "#c2332f" },
+  { name: "Pin Blast",         url: "/pin-blast/",         art: "pins",   c: "#ff2fb4", d: "#b51f80" }
 ];
 
 // ---- Drawn scenes, copied from /apps so the tiles match the Lineup
@@ -375,6 +376,31 @@ const BANNERS = {
       <animate attributeName="opacity" values="1;1;1;0;0" keyTimes="0;.55;.6;.62;1" ${D}/>
       <g transform="translate(-16 -14)"><rect width="32" height="10" y="4" rx="2" fill="#e98cf2"/><rect x="6" width="18" height="7" rx="2" fill="#b452d6"/><circle cx="7" cy="14" r="3.6" fill="#26262e"/><circle cx="25" cy="14" r="3.6" fill="#26262e"/></g></g></g>`,
     `<linearGradient id="rmpSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d8fe6"/><stop offset="1" stop-color="#cfe0f6"/></linearGradient>`);
+  },
+
+  // Pin Blast: a blue cannon fires a pink ball into a triangle of pins on a wood platform, with a TNT barrel going boom
+  pins: () => {
+    const D = 'dur="2.8s" repeatCount="indefinite"';
+    const pin = (x, y, s, i) => `<g transform="translate(${x} ${y}) scale(${s})"><animateTransform attributeName="transform" type="rotate" values="0;0;${i % 2 ? 70 : -70};${i % 2 ? 95 : -95}" keyTimes="0;.42;.6;1" additive="sum" ${D}/>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 0;${(i % 3 - 1) * 14} -22;${(i % 3 - 1) * 22} -4" keyTimes="0;.42;.6;1" additive="sum" ${D}/>
+      <path d="M0 -26c2.6 0 3.4 2.6 3 5-.4 1.9-1.4 3-1.1 4.6.4 2 4.5 5 4.5 11.4 0 2.6-1 4.6-1.6 5H-4.8c-.6-.4-1.6-2.4-1.6-5 0-6.4 4.1-9.4 4.5-11.4.3-1.6-.7-2.7-1.1-4.6-.4-2.4.4-5 3-5z" fill="#fff" stroke="#2a2a36" stroke-width="1.1"/>
+      <path d="M-2 -15.5h4M-2.2 -13.3h4.4" stroke="#e8323c" stroke-width="1.3"/></g>`;
+    const rows = [];
+    [[0, 0], [-1, 1], [1, 1], [-2, 2], [0, 2], [2, 2]].forEach(([c, r], i) => rows.push(pin(262 + c * 12, 92 - r * 7, 1.35 - r * .1, i)));
+    return SVG(`<rect width="400" height="130" fill="url(#pbSky)"/>
+    <g fill="#fff" opacity=".9"><path d="M40 30a10 10 0 0 1 18-6a12 12 0 0 1 22 4a8 8 0 0 1 0 14H44a8 8 0 0 1-4-12z"/><path d="M300 20a9 9 0 0 1 16-5a11 11 0 0 1 20 4a7 7 0 0 1 0 12h-32a7 7 0 0 1-4-11z"/></g>
+    <path d="M0 82 Q70 74 130 80 T260 76 T400 80 V130 H0Z" fill="#a9c98a"/>
+    <ellipse cx="220" cy="104" rx="200" ry="30" fill="#7a4e2a"/><ellipse cx="220" cy="98" rx="200" ry="28" fill="#f0b247"/>
+    <ellipse cx="220" cy="98" rx="200" ry="28" fill="none" stroke="#e09a30" stroke-width="1" stroke-dasharray="14 10" opacity=".6"/>
+    <g transform="translate(312 96) scale(1.3)"><rect x="-8" y="-20" width="16" height="20" rx="2" fill="#e0352a"/><rect x="-8" y="-13" width="16" height="7" fill="#fff1d2"/><text y="-7.6" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="5.6" fill="#b3261c">TNT</text>
+      <animate attributeName="opacity" values="1;1;1;0;0;1" keyTimes="0;.7;.74;.76;.98;1" ${D}/></g>
+    <g opacity="0"><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.72;.76;.95" ${D}/>
+      <circle cx="312" cy="80" r="18" fill="#ff9a1a"/><circle cx="300" cy="74" r="11" fill="#ffd23f"/><circle cx="325" cy="72" r="12" fill="#ff5a1a"/><circle cx="314" cy="64" r="9" fill="#fff2b0"/></g>
+    ${rows.join("")}
+    <circle r="7" fill="#ff2fb4" stroke="#fff" stroke-width="1.5"><animateMotion ${D} keyPoints="0;1;1" keyTimes="0;.42;1" calcMode="linear" path="M98 98 Q170 20 262 84"/>
+      <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.5;.52;1" ${D}/></circle>
+    <g transform="translate(92 118) rotate(55)"><rect x="-10" y="-30" width="20" height="34" rx="6" fill="#2f5fe8" stroke="#1a2a6a" stroke-width="1.5"/><ellipse cy="-30" rx="11" ry="4" fill="#20286a"/></g>`,
+    `<linearGradient id="pbSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb3ea"/><stop offset="1" stop-color="#d6e8f5"/></linearGradient>`);
   },
 
   // Chop Hop: a red-handled knife flips across white blocks and slices a rainbow cake tower in half
