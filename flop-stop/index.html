@@ -525,7 +525,7 @@ function win(w) { if (!w.won) { w.won = true; w.wonT = 0; w.events.push({ type: 
 
 function canFling(w) {
   if (w.won) return false;
-  return w.flicks === 0 || w.rest > 0.2 || w.since > 2.5 || (w.inFan && w.since > 0.7);
+  return w.since > 0.12; // flick any time, even mid-air (tiny gap stops accidental double-flicks)
 }
 
 function fling(w, vx, vy) {
