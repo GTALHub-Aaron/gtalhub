@@ -103,7 +103,8 @@ const GAMES = [
   { name: "Sling Smash",       url: "/sling-smash/",       art: "sling",  c: "#3d8cf0", d: "#1d5fb8" },
   { name: "Ramp Smash",        url: "/ramp-smash/",        art: "ramp",   c: "#ff5bb0", d: "#c2337f" },
   { name: "Chop Hop",          url: "/chop-hop/",          art: "chop",   c: "#ff5b5b", d: "#c2332f" },
-  { name: "Pin Blast",         url: "/pin-blast/",         art: "pins",   c: "#ff2fb4", d: "#b51f80" }
+  { name: "Pin Blast",         url: "/pin-blast/",         art: "pins",   c: "#ff2fb4", d: "#b51f80" },
+  { name: "Fling Wing",        url: "/fling-wing/",        art: "fling",  c: "#3aa0ff", d: "#1f6fb8" }
 ];
 
 // ---- Drawn scenes, copied from /apps so the tiles match the Lineup
@@ -401,6 +402,31 @@ const BANNERS = {
       <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.5;.52;1" ${D}/></circle>
     <g transform="translate(92 118) rotate(55)"><rect x="-10" y="-30" width="20" height="34" rx="6" fill="#2f5fe8" stroke="#1a2a6a" stroke-width="1.5"/><ellipse cy="-30" rx="11" ry="4" fill="#20286a"/></g>`,
     `<linearGradient id="pbSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb3ea"/><stop offset="1" stop-color="#d6e8f5"/></linearGradient>`);
+  },
+
+  // Fling Wing: a red biplane gets flung off a wooden ramp, swoops through a gold ring and grabs coins
+  fling: () => {
+    const D = 'dur="3.2s" repeatCount="indefinite"';
+    const coin = (x, y, i) => `<g transform="translate(${x} ${y})"><ellipse rx="6" ry="6" fill="#ffd166" stroke="#e09b00" stroke-width="2"><animate attributeName="rx" values="6;1.5;6" dur="1s" begin="${i * .15}s" repeatCount="indefinite"/></ellipse>
+      <animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;${(.52 + i * .05).toFixed(2)};${(.54 + i * .05).toFixed(2)};.97;1" ${D}/></g>`;
+    return SVG(`<rect width="400" height="130" fill="url(#fwSky)"/>
+    <circle cx="350" cy="26" r="14" fill="#fff3b0"/>
+    <g fill="#fff" opacity=".9"><path d="M60 28a9 9 0 0 1 16-5a11 11 0 0 1 20 4a7 7 0 0 1 0 12H64a7 7 0 0 1-4-11z"/><path d="M230 18a8 8 0 0 1 14-4a10 10 0 0 1 18 3a6 6 0 0 1 0 11h-28a6 6 0 0 1-4-10z"/></g>
+    <path d="M-10 92 Q70 70 150 88 Q240 66 320 86 Q370 74 410 82 V130 H-10Z" fill="#8fd07a"/>
+    <path d="M-10 106 Q100 92 200 104 Q300 94 410 102 V130 H-10Z" fill="#5cb848"/>
+    <g fill="#3f9b3a"><circle cx="190" cy="96" r="7"/><circle cx="330" cy="92" r="6"/><circle cx="370" cy="98" r="7"/></g>
+    <g transform="translate(18 116)"><path d="M0 0 L70 -30 L70 0Z" fill="#c98a4b" stroke="#8a5a30" stroke-width="2"/><path d="M20 0V-8M40 0V-17M58 0V-25" stroke="#8a5a30" stroke-width="2"/><path d="M0 0 L70 -30" stroke="#ffd166" stroke-width="2.5"/></g>
+    <g fill="#6b4423"><rect x="10" y="94" width="4" height="22" rx="2"/><rect x="2" y="88" width="4" height="10" rx="2" transform="rotate(-20 4 92)"/><rect x="16" y="88" width="4" height="10" rx="2" transform="rotate(20 18 92)"/></g>
+    <g transform="translate(205 50)"><ellipse rx="9" ry="22" fill="none" stroke="#ffb703" stroke-width="5"/><ellipse rx="9" ry="22" fill="none" stroke="#ffd166" stroke-width="2"/></g>
+    ${[[234, 46], [252, 42], [270, 40]].map(([x, y], i) => coin(x, y, i)).join("")}
+    <g><animateMotion ${D} rotate="auto" keyPoints="0;0;1;1" keyTimes="0;.1;.9;1" calcMode="linear" path="M30 110 L88 86 Q140 32 205 50 Q260 62 340 34"/>
+      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.06;.86;.92;1" ${D}/>
+      <g transform="scale(1.05)"><path d="M-22 -2 L-30 -12 L-26 -12 L-18 -4Z" fill="#c1121f"/><rect x="-24" y="-4" width="36" height="10" rx="5" fill="#e63946"/><rect x="-4" y="-4" width="6" height="10" fill="#ffd166"/>
+        <rect x="-10" y="-12" width="22" height="4" rx="2" fill="#ffd166"/><rect x="-10" y="7" width="22" height="4" rx="2" fill="#ffd166"/><path d="M-6 -8V7M8 -8V7" stroke="#6b4b2a" stroke-width="1.5"/>
+        <circle cx="2" cy="-6" r="3" fill="#ffd3a8"/><rect x="12" y="-3" width="4" height="8" rx="2" fill="#333"/>
+        <ellipse cx="17" cy="1" rx="1.6" ry="9" fill="#555" opacity=".45"><animate attributeName="ry" values="9;3;9" dur=".12s" repeatCount="indefinite"/></ellipse></g>
+      <g fill="#fff" opacity=".7"><circle cx="-34" cy="1" r="3"/><circle cx="-42" cy="2" r="2.2"/><circle cx="-49" cy="3" r="1.5"/></g></g>`,
+    `<linearGradient id="fwSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb4f5"/><stop offset="1" stop-color="#cdeeff"/></linearGradient>`);
   },
 
   // Chop Hop: a red-handled knife flips across white blocks and slices a rainbow cake tower in half

@@ -2,7 +2,7 @@
    First visit with internet: saves the game, its icons and its font on the device.
    After that it opens without internet. When online, it still fetches the newest page first,
    so updates show up right away. Bump VERSION whenever these files change. */
-const VERSION = 'game-room-v5';
+const VERSION = 'game-room-v6';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const LIBS = [];
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap';
