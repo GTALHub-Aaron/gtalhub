@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Closing Tracker | GTALHub</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Closing">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#111111">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Private: every word of the tracker lives in Supabase (closing_tracker), readable only by the allowed logins.
+   This file holds no house details. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#eeeeea);--mut:light-dark(#5c5c58,#a8a8a2);--pl:light-dark(#d8d8d4,#2c2c2a);--ln:light-dark(#111,#eeeeea);--acc:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:500;line-height:1.05;margin:0}
+h2{font-size:clamp(24px,4vw,32px);margin-bottom:18px}
+section{padding:40px max(16px,calc((100% - 1240px)/2))}
+.mut{color:var(--mut)}
+.scroll{overflow-x:auto}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.gbox{width:100%;max-width:380px;border-top:8px solid var(--acc);padding-top:18px}
+.gbox h1{font-size:34px}
+.gbox label{display:block;font-size:13px;color:var(--mut);margin:14px 0 4px}
+.gbox input{width:100%;font-size:16px;border:2px solid var(--ln);background:var(--bg);padding:9px 10px;min-height:44px}
+.btn{border:2px solid var(--ln);background:var(--ln);color:var(--bg);font-weight:700;padding:0 16px;min-height:44px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.gbox .btn{width:100%;margin-top:18px}
+.gerr{color:#c8332b;font-size:14px;min-height:1.4em}
+.foot{font-size:13px;color:var(--mut);margin-top:18px}
+</style>
+<div class="gate" id="gate">
+  <form class="gbox" id="signin" hidden>
+    <h1>Closing Tracker</h1>
+    <p class="mut">Sign in with your GTALHub account.</p>
+    <label for="gEmail">Email</label><input id="gEmail" type="email" autocomplete="username" required>
+    <label for="gPass">Password</label><input id="gPass" type="password" autocomplete="current-password" required>
+    <button class="btn" type="submit" id="gBtn">Sign in</button>
+    <p class="gerr" id="gErr" role="alert"></p>
+    <p class="foot">Forgot your password? Reset it from the <a href="/weigh-off/">Weigh-Off</a> sign-in, then come back.</p>
+  </form>
+  <div class="gbox" id="denied" hidden>
+    <h1>No access</h1>
+    <p class="mut">This tracker is private, and <b id="dEmail"></b> isn’t one of the accounts allowed to open it.</p>
+    <button class="btn ghost" id="dOut">Sign out</button>
+  </div>
+  <p class="mut" id="loading">Loading…</p>
+</div>
+
+<div id="app" hidden>
+<style>
+#top{background:var(--pl);padding-top:28px;padding-bottom:32px}
+#top .row{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-end}
+#top h1{font-size:clamp(32px,6vw,52px)}
+#cd{font-size:clamp(48px,10vw,96px);font-weight:700;line-height:.9}
+#cd small{display:block;font-size:15px;font-weight:500;margin-top:6px}
+.bar0{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--mut);margin-bottom:14px;flex-wrap:wrap}
+.bar0 button{background:none;border:0;padding:0;text-decoration:underline;color:inherit;cursor:pointer;min-height:24px}
+#track{position:relative;margin:36px 46px 0;height:120px}
+#track .bar{position:absolute;left:0;right:0;top:56px;height:4px;background:var(--ln)}
+#track .fill{position:absolute;left:0;top:52px;height:12px;background:var(--acc);border:2px solid var(--ln)}
+.ms{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:13px;width:90px}
+.ms i{display:block;width:14px;height:14px;margin:47px auto 6px;border:2px solid var(--ln);background:var(--bg);border-radius:50%}
+.ms.done i{background:var(--ln)}
+.ms b{display:block;font-weight:700}
+#now{position:absolute;top:30px;width:2px;height:58px;background:var(--ln)}
+#now span{position:absolute;top:-22px;left:-20px;font-size:12px;font-weight:700;background:var(--acc);color:#111;padding:1px 6px}
+@media(max-width:700px){#track{display:none}}
+</style>
+<section id="top">
+  <div class="bar0"><span id="who"></span><span><span id="status">Up to date</span> · <button id="signOut">Sign out</button></span></div>
+  <div class="row">
+    <div>
+      <p class="mut" style="margin:0 0 8px" id="addr"></p>
+      <h1>Under contract.<br><span id="closeLine"></span></h1>
+    </div>
+    <div id="cd"><span id="cdn">–</span><small>days to closing</small></div>
+  </div>
+  <div id="track" aria-hidden="true"></div>
+</section>
+
+<style>
+#dates table{width:100%;border-collapse:collapse}
+#dates td,#dates th{padding:10px 8px;border-bottom:1px solid var(--pl);text-align:left;vertical-align:top}
+#dates th{font-weight:500;color:var(--mut);font-size:14px;border-bottom:2px solid var(--ln)}
+#dates tr.past td{color:var(--mut)}
+#dates tr.next td:first-child{box-shadow:inset 6px 0 0 var(--acc);padding-left:16px}
+@media(max-width:600px){#dates thead{display:none}#dates tr{display:grid;padding:8px 0;border-bottom:1px solid var(--pl)}#dates td{border:0;padding:2px 0}#dates tr.next td:first-child{padding-left:12px}}
+</style>
+<section id="dates">
+  <h2>Key dates</h2>
+  <table><thead><tr><th>Date</th><th>What</th><th>Notes</th></tr></thead><tbody id="dt"></tbody></table>
+</section>
+
+<style>
+#todo{background:var(--pl)}
+#todo .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px}
+#todo h3{font-size:18px;font-weight:700;margin-bottom:10px}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent);cursor:pointer;min-height:44px}
+.ck input{appearance:none;flex:none;width:24px;height:24px;margin:0;border:2px solid var(--ln);background:var(--bg);cursor:pointer;display:grid;place-content:center}
+.ck input:checked{background:var(--acc)}
+.ck input:checked::after{content:"";width:10px;height:6px;border:solid #111;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px)}
+.ck.on span{color:var(--mut);text-decoration:line-through}
+#prog{font-weight:700;font-size:16px}
+</style>
+<section id="todo">
+  <h2>Checklist <span id="prog" class="mut"></span></h2>
+  <div class="cols" id="cl"></div>
+  <p class="mut" style="font-size:13px;margin:18px 0 0">Ticks sync between both of your logins.</p>
+</section>
+
+<style>
+#watch .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:0 32px}
+.w{padding:16px 0;border-top:2px solid var(--ln)}
+.w h3{font-size:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.w .st{font-size:12px;font-weight:700;padding:2px 8px;border:1px solid var(--ln)}
+.w .st.hot{background:var(--acc);color:#111;border-color:#111}
+.w p{margin:8px 0 0}
+</style>
+<section id="watch">
+  <h2>Issues to watch</h2>
+  <div class="grid" id="wl"></div>
+</section>
+
+<style>
+#money{background:var(--ln);color:var(--bg)}
+#money .mut{color:color-mix(in srgb,var(--bg) 65%,var(--ln))}
+#money .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:24px;margin-bottom:28px}
+#money .big b{display:block;font-size:clamp(28px,5vw,40px);font-weight:700;line-height:1}
+#money .big div:last-child b{color:var(--acc)}
+#money table{width:100%;border-collapse:collapse}
+#money td,#money th{padding:9px 8px;border-bottom:1px solid color-mix(in srgb,var(--bg) 25%,var(--ln));text-align:left}
+#money th{font-weight:500;font-size:14px}
+#money td:last-child,#money th:last-child{text-align:right;white-space:nowrap}
+</style>
+<section id="money">
+  <h2>Money</h2>
+  <div class="big" id="stats"></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Cash item</th><th>When</th><th>Amount</th></tr></thead>
+    <tbody id="mt"></tbody>
+  </table></div>
+  <p class="mut" style="font-size:13px;margin:14px 0 0" id="mnote"></p>
+</section>
+
+<style>
+#people .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px 32px}
+.p{border-top:2px solid var(--ln);padding-top:10px;overflow-wrap:anywhere}
+.p b{display:block}
+.p .r{color:var(--mut);font-size:14px}
+#terms dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px 32px;margin:0}
+#terms dt{font-size:14px;color:var(--mut)}
+#terms dd{margin:2px 0 0;font-weight:500}
+footer{padding:24px max(16px,calc((100% - 1240px)/2)) 48px;font-size:13px;color:var(--mut)}
+</style>
+<section id="people">
+  <h2>Contacts</h2>
+  <div class="grid" id="pl"></div>
+</section>
+<section id="terms" style="background:var(--pl)">
+  <h2>Contract at a glance</h2>
+  <dl id="tl"></dl>
+</section>
+<footer id="foot"></footer>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SB_URL = 'https://hjwuluhdiczmssldyeus.supabase.co';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+const setStatus = t => { $('#status').textContent = t; };
+
+// Same publishable key and sign-in as the rest of GTALHub
+async function getKey() {
+  const t = await fetch('/apps/', {cache: 'no-store'}).then(r => r.text());
+  const m = t.match(/sb_publishable_[\w-]+/);
+  if (!m) throw new Error('no key');
+  return m[0];
+}
+
+let sb, S = null, rev = 0, queue = [], busy = false, retryT = null;
+
+function render() {
+  if (!S) return;
+  const t0 = new Date(), today = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate());
+  const fmt = d => d.toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'});
+  const dates = (S.dates || []).map(([d, w, n]) => ({d: D(d), w, n}));
+  const close = D(S.closing);
+  $('#addr').textContent = S.address || '';
+  $('#closeLine').textContent = 'Closing ' + close.toLocaleDateString('en-US', {month: 'short', day: 'numeric'}) + '.';
+  const left = Math.round((close - today) / 864e5);
+  $('#cdn').textContent = left > 0 ? left : (left === 0 ? 'Today' : 'Done');
+  const nextI = dates.findIndex(x => x.d >= today);
+  $('#dt').innerHTML = dates.map((x, i) => `<tr class="${x.d < today ? 'past' : (i === nextI ? 'next' : '')}"><td><b>${esc(fmt(x.d))}</b></td><td>${esc(x.w)}</td><td class="mut">${esc(x.n)}</td></tr>`).join('');
+
+  if (dates.length) {
+    const start = dates[0].d, span = close - start || 1;
+    const pos = d => Math.min(100, Math.max(0, (d - start) / span * 100));
+    const pct = pos(today);
+    // milestones spaced so labels don't collide
+    const ms = []; let last = -99;
+    dates.forEach((x, i) => { const p = pos(x.d); if (p - last >= 11 || i === dates.length - 1) { if (i === dates.length - 1 && p - last < 11) ms.pop(); ms.push(x); last = p; } });
+    $('#track').innerHTML = `<div class="bar"></div><div class="fill" style="width:${pct}%"></div>` +
+      ms.map(x => `<div class="ms${x.d < today ? ' done' : ''}" style="left:${pos(x.d)}%"><i></i><b>${esc(x.d.toLocaleDateString('en-US', {month: 'short', day: 'numeric'}))}</b>${esc(String(x.w).replace(/,.*$/, ''))}</div>`).join('') +
+      (pct > 0 && pct < 100 ? `<div id="now" style="left:${pct}%"><span>Today</span></div>` : '');
+  }
+
+  $('#cl').innerHTML = (S.groups || []).map(([g, items], gi) => `<div><h3>${esc(g)}</h3>` +
+    items.map(([id, txt, on]) => `<label class="ck${on ? ' on' : ''}"><input type="checkbox" data-id="${esc(id)}"${on ? ' checked' : ''}><span>${esc(txt)}</span></label>`).join('') + `</div>`).join('');
+  const all = (S.groups || []).flatMap(g => g[1]);
+  $('#prog').textContent = `${all.filter(x => x[2]).length} of ${all.length} done`;
+
+  $('#wl').innerHTML = (S.watch || []).map(([h, s, p, hot]) => `<div class="w"><h3>${esc(h)} <span class="st${hot ? ' hot' : ''}">${esc(s)}</span></h3><p>${esc(p)}</p></div>`).join('');
+  $('#stats').innerHTML = (S.stats || []).map(([v, l]) => `<div><b>${esc(v)}</b><span class="mut">${esc(l)}</span></div>`).join('');
+  $('#mt').innerHTML = (S.money || []).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+  $('#mnote').textContent = S.moneyNote || '';
+  $('#pl').innerHTML = (S.people || []).map(([n, r, c]) => `<div class="p"><b>${esc(n)}</b><span class="r">${esc(r)}</span><div>${esc(c)}</div></div>`).join('');
+  $('#tl').innerHTML = (S.terms || []).map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('');
+  $('#foot').textContent = S.footer || '';
+}
+
+// ---------- saving: each tick is a small change, replayed on the newest copy if both of you tick at once
+function setTick(D, id, on) { for (const g of D.groups || []) for (const it of g[1]) if (it[0] === id) it[2] = on; }
+function mutate(fn) { try { fn(S); } catch (e) {} queue.push(fn); render(); setStatus('Saving…'); flush(); }
+async function flush() {
+  if (busy || !queue.length) return;
+  busy = true; clearTimeout(retryT);
+  const batch = queue.splice(0);
+  const { data, error } = await sb.rpc('closing_tracker_save', { p_doc: S, p_rev: rev });
+  busy = false;
+  if (error) { queue.unshift(...batch); setStatus('Offline, will retry'); retryT = setTimeout(flush, 4000); return; }
+  if (data.ok) { rev = data.rev; setStatus(queue.length ? 'Saving…' : 'Saved'); }
+  else {
+    S = data.doc; rev = data.rev;
+    for (const f of batch) { try { f(S); } catch (e) {} }
+    queue.unshift(...batch); render();
+  }
+  if (queue.length) flush();
+}
+async function load() {
+  const { data, error } = await sb.from('closing_tracker').select('doc,rev').eq('id', 1).maybeSingle();
+  if (error) throw error;
+  if (!data) return false;
+  if (!queue.length && !busy && data.rev !== rev) { S = data.doc; rev = data.rev; render(); }
+  return true;
+}
+$('#cl').addEventListener('change', e => {
+  const i = e.target; if (!i.dataset.id) return;
+  const id = i.dataset.id, on = i.checked;
+  mutate(D => setTick(D, id, on));
+});
+
+// ---------- sign-in and live updates
+function show(which) {
+  $('#loading').hidden = true;
+  $('#gate').hidden = which === 'app'; $('#app').hidden = which !== 'app';
+  $('#signin').hidden = which !== 'signin'; $('#denied').hidden = which !== 'denied';
+}
+let channel = null;
+async function enter(session) {
+  const email = session.user.email || '';
+  let ok = false;
+  try { ok = await load(); } catch (e) { ok = false; }
+  if (!ok) { $('#dEmail').textContent = email; show('denied'); return; }
+  $('#who').textContent = email; show('app'); setStatus('Up to date'); render();
+  if (!channel) channel = sb.channel('closing-tracker')
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'closing_tracker' }, p => {
+      const n = p.new; if (!n || !n.doc || n.rev <= rev || queue.length || busy) return;
+      S = n.doc; rev = n.rev; render(); setStatus('Updated');
+    }).subscribe();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && sb && !$('#app').hidden) load().catch(() => {}); });
+
+$('#signin').addEventListener('submit', async e => {
+  e.preventDefault(); $('#gErr').textContent = ''; $('#gBtn').disabled = true; $('#gBtn').textContent = 'Signing in…';
+  const { data, error } = await sb.auth.signInWithPassword({ email: $('#gEmail').value.trim(), password: $('#gPass').value });
+  $('#gBtn').disabled = false; $('#gBtn').textContent = 'Sign in';
+  if (error) { $('#gErr').textContent = /invalid/i.test(error.message) ? 'That email and password don’t match.' : error.message; return; }
+  enter(data.session);
+});
+const out = async () => { if (channel) { sb.removeChannel(channel); channel = null; } await sb.auth.signOut(); S = null; rev = 0; show('signin'); };
+$('#signOut').addEventListener('click', out);
+$('#dOut').addEventListener('click', out);
+
+try {
+  sb = createClient(SB_URL, await getKey());
+  const { data } = await sb.auth.getSession();
+  if (data.session) enter(data.session); else show('signin');
+} catch (e) {
+  show('signin'); $('#gErr').textContent = 'Couldn’t reach GTALHub. Check your connection and reload.';
+}
+</script>
+</body>
+</html>
