@@ -47,13 +47,14 @@ a{color:inherit}
 .chip{border:2px solid var(--ln);background:var(--bg);padding:0 12px;min-height:40px;cursor:pointer;font-weight:500}
 .chip.main{background:var(--acc);color:#111;border-color:#111;font-weight:700}
 /* rooms */
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:28px}
-.room{border-top:6px solid var(--ln);padding-top:10px}
-.rh{display:flex;gap:10px;align-items:center}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:36px;align-items:start}
+.room{border:3px solid var(--ln);padding:0 14px 12px;background:var(--bg);box-shadow:6px 6px 0 var(--pl)}
+.rh{display:flex;gap:10px;align-items:center;margin:0 -14px 4px;padding:6px 14px;background:var(--ln);color:var(--bg)}
+.rh .num{flex:none;font-size:13px;font-weight:700;opacity:.6}
 .rh input{flex:1;font-size:22px;font-weight:500;border:0;border-bottom:2px solid transparent;background:transparent;padding:4px 0;min-height:44px}
-.rh input:focus{border-bottom-color:var(--ln);outline:none}
+.rh input:focus{border-bottom-color:var(--acc);outline:none}
 .sq{flex:none;font-weight:700;background:var(--acc);color:#111;padding:2px 8px;font-size:14px}
-.sq.none{background:var(--pl);color:var(--mut)}
+.sq.none{background:transparent;color:inherit;opacity:.6;border:1px solid currentColor}
 .dims{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
 .dims label{font-size:12px;color:var(--mut)}
 .dims input,.room textarea{width:100%;border:2px solid var(--ln);background:var(--bg);padding:8px 10px;min-height:44px;font-size:16px}
@@ -220,7 +221,7 @@ function render() {
     const a = area(r);
     const dim = (k, lab) => `<div><label for="${k}-${r.id}">${lab}</label><input id="${k}-${r.id}" data-id="${r.id}" data-k="${k}" inputmode="decimal" autocomplete="off" value="${esc(fmtLen(r[k]))}" placeholder="ft in"><small></small></div>`;
     return `<article class="room" data-id="${r.id}">
-      <div class="rh"><input aria-label="Room name" data-id="${r.id}" data-k="name" value="${esc(r.name)}"><span class="sq${a == null ? ' none' : ''}">${a == null ? 'no size' : esc(fmtSq(a))}</span></div>
+      <div class="rh"><span class="num">${rooms.indexOf(r) + 1}</span><input aria-label="Room name" data-id="${r.id}" data-k="name" value="${esc(r.name)}"><span class="sq${a == null ? ' none' : ''}">${a == null ? 'no size' : esc(fmtSq(a))}</span></div>
       <div class="dims">${dim('w', 'Width')}${dim('l', 'Length')}${dim('h', 'Ceiling')}</div>
       <textarea aria-label="Notes" data-id="${r.id}" data-k="notes" placeholder="Notes (flooring, windows, outlets…)">${esc(r.notes || '')}</textarea>
       <div class="ph">${(r.photos || []).map(p => `<button class="t" data-photo="${esc(p.p)}" data-room="${r.id}" aria-label="Open photo"><img alt="" data-src="${esc(p.p)}"></button>`).join('')}${uploading.has(r.id) ? '<div class="t up"></div>' : ''}<label class="addp">+ Add photos<input type="file" accept="image/*" multiple data-up="${r.id}"></label></div>
