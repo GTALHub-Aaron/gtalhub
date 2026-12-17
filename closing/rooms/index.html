@@ -66,6 +66,21 @@ a{color:inherit}
 .ph .t.up::after{content:"Uploading…";position:absolute;inset:0;display:grid;place-items:center;font-size:12px;background:color-mix(in srgb,var(--bg) 60%,transparent)}
 .ph label.addp{aspect-ratio:1;border:2px dashed var(--ln);display:grid;place-items:center;text-align:center;font-size:13px;font-weight:700;cursor:pointer;padding:6px}
 .ph label.addp input{position:absolute;width:1px;height:1px;opacity:0}
+.trs{margin-top:14px;border-top:1px solid var(--pl);padding-top:10px}
+.trs h3{font-size:14px;font-weight:700;margin-bottom:8px}
+.trg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tr .trl{font-size:13px;font-weight:700;margin-bottom:4px}
+.tr .t,.tr label.addp{aspect-ratio:4/3;width:100%}
+.tr .t{background:var(--pl);border:0;padding:0;cursor:pointer;overflow:hidden;position:relative;display:block}
+.tr .t img{width:100%;height:100%;object-fit:cover;display:block}
+.tr .t.up::after{content:"Uploading…";position:absolute;inset:0;display:grid;place-items:center;font-size:12px;background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.tr label.addp{border:2px dashed var(--ln);display:grid;place-items:center;text-align:center;font-size:13px;font-weight:700;cursor:pointer;position:relative}
+.tr label.addp input{position:absolute;width:1px;height:1px;opacity:0}
+.tr .tl{font-size:12px;color:var(--mut);display:block;margin-top:6px}
+.tr input[data-k]{width:100%;border:2px solid var(--ln);background:var(--bg);padding:8px 10px;min-height:44px;font-size:16px}
+.tr small{display:block;font-size:12px;color:var(--mut);min-height:1.3em}
+.tr small.bad{color:var(--bad)}
+.addt{margin-top:10px;background:none;border:0;text-decoration:underline;cursor:pointer;font-weight:700;min-height:36px;padding:0}
 .rf{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px}
 .del{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;min-height:36px;padding:0}
 .del.arm{color:var(--bad);font-weight:700}
@@ -120,7 +135,7 @@ a{color:inherit}
 <section>
   <div id="list"></div>
   <p class="mut" id="empty" hidden>No rooms yet. Tap a room above to add it.</p>
-  <p class="mut" style="font-size:13px;margin:24px 0 0">Type sizes like <b>12' 6"</b>, <b>12 6</b>, <b>12.5</b> or <b>150"</b>. Changes and photos sync between both of your logins.</p>
+  <p class="mut" style="font-size:13px;margin:24px 0 0">Type sizes like <b>12' 6"</b>, <b>12 6</b>, <b>12.5</b> or <b>150"</b>. A plain number for a transition is inches (<b>32</b> = 2' 8"). Changes and photos sync between both of your logins.</p>
 </section>
 </div>
 
@@ -163,10 +178,10 @@ async function getKey() {
 }
 
 // ---------- lengths are stored in inches
-function parseLen(s) {
+function parseLen(s, bareInches = false) {
   s = String(s || '').trim().toLowerCase().replace(/[’′]/g, "'").replace(/[”″]/g, '"').replace(/''/g, '"');
   if (!s) return null;
-  let m = s.match(/^(\d+(?:\.\d+)?)\s*(?:"|in|inch|inches)$/);
+  let m = s.match(bareInches ? /^(\d+(?:\.\d+)?)\s*(?:"|in|inch|inches)?$/ : /^(\d+(?:\.\d+)?)\s*(?:"|in|inch|inches)$/);
   if (m) return +m[1];
   m = s.match(/^(\d+(?:\.\d+)?)\s*(?:'|ft|feet|foot)?\s*(?:-\s*)?(?:(\d+(?:\.\d+)?)\s*(?:"|in|inch|inches)?)?$/);
   if (m) return +m[1] * 12 + (m[2] ? +m[2] : 0);
@@ -178,6 +193,10 @@ function fmtLen(i) {
   if (r >= 12) { ft++; r = 0; }
   return `${ft}' ${r}"`;
 }
+const L = i => String.fromCharCode(65 + i);
+function ensureT(r, i) { r.trans = r.trans || []; while (r.trans.length <= i) r.trans.push({ photo: null, len: null }); return r.trans[i]; }
+const tSlots = r => Math.max(2, (r.trans || []).length);
+const allPaths = r => [...(r.photos || []).map(p => p.p), ...(r.trans || []).map(t => t.photo).filter(Boolean)];
 const area = r => (r.w && r.l) ? r.w * r.l / 144 : null;
 const fmtSq = a => a == null ? '' : `${Math.round(a).toLocaleString()} sq ft`;
 
@@ -205,6 +224,7 @@ function render() {
       <div class="dims">${dim('w', 'Width')}${dim('l', 'Length')}${dim('h', 'Ceiling')}</div>
       <textarea aria-label="Notes" data-id="${r.id}" data-k="notes" placeholder="Notes (flooring, windows, outlets…)">${esc(r.notes || '')}</textarea>
       <div class="ph">${(r.photos || []).map(p => `<button class="t" data-photo="${esc(p.p)}" data-room="${r.id}" aria-label="Open photo"><img alt="" data-src="${esc(p.p)}"></button>`).join('')}${uploading.has(r.id) ? '<div class="t up"></div>' : ''}<label class="addp">+ Add photos<input type="file" accept="image/*" multiple data-up="${r.id}"></label></div>
+      <div class="trs"><h3>Transitions</h3><div class="trg">${Array.from({ length: tSlots(r) }, (_, i) => { const t = (r.trans || [])[i] || {}; return `<div class="tr"><div class="trl">Transition ${L(i)}</div>${t.photo ? `<button class="t" data-photo="${esc(t.photo)}" data-room="${r.id}" data-ti="${i}" aria-label="Open transition ${L(i)} photo"><img alt="" data-src="${esc(t.photo)}"></button>` : uploading.has(r.id + ':' + i) ? '<div class="t up"></div>' : `<label class="addp">+ Photo<input type="file" accept="image/*" data-upt="${r.id}" data-ti="${i}"></label>`}<label class="tl" for="tl-${r.id}-${i}">Length</label><input id="tl-${r.id}-${i}" data-id="${r.id}" data-k="tlen" data-ti="${i}" inputmode="decimal" autocomplete="off" value="${esc(fmtLen(t.len))}" placeholder="inches"><small></small></div>`; }).join('')}</div><button class="addt" data-addt="${r.id}">+ Transition ${L(tSlots(r))}</button></div>
       <div class="rf"><span class="mut">${r.w && r.l ? `${esc(fmtLen(r.w))} × ${esc(fmtLen(r.l))}` : ''}</span><button class="del" data-del="${r.id}">Delete room</button></div>
     </article>`;
   }).join('');
@@ -261,14 +281,19 @@ function addRoom(name) {
 $('#adds').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) addRoom(b.dataset.add); });
 
 $('#list').addEventListener('input', e => {
-  const t = e.target, k = t.dataset.k; if (!k || !'wlh'.includes(k)) return;
-  const v = parseLen(t.value), sm = t.nextElementSibling;
+  const t = e.target, k = t.dataset.k; if (!k || !['w', 'l', 'h', 'tlen'].includes(k)) return;
+  const v = parseLen(t.value, k === 'tlen'), sm = t.nextElementSibling;
   sm.className = Number.isNaN(v) ? 'bad' : ''; sm.textContent = Number.isNaN(v) ? 'Try 12\' 6"' : (v == null ? '' : fmtLen(v));
 });
 $('#list').addEventListener('change', e => {
   const t = e.target, id = t.dataset.id, k = t.dataset.k;
   if (t.dataset.up) return upload(t.dataset.up, [...t.files]);
+  if (t.dataset.upt) return uploadT(t.dataset.upt, +t.dataset.ti, t.files[0]);
   if (!id || !k) return;
+  if (k === 'tlen') {
+    const v = parseLen(t.value, true); if (Number.isNaN(v)) return; t.value = fmtLen(v); t.nextElementSibling.textContent = '';
+    const ti = +t.dataset.ti; mutate(D => { const r = findRoom(D, id); if (r) ensureT(r, ti).len = v; }, false); return;
+  }
   let v;
   if ('wlh'.includes(k)) { v = parseLen(t.value); if (Number.isNaN(v)) return; t.value = fmtLen(v); t.nextElementSibling.textContent = ''; }
   else v = k === 'name' ? (t.value.trim() || 'Room') : t.value;
@@ -287,13 +312,15 @@ $('#list').addEventListener('click', e => {
   const d = e.target.closest('[data-del]');
   if (d) {
     if (!d.classList.contains('arm')) { d.classList.add('arm'); d.textContent = 'Tap again to delete'; clearTimeout(armT); armT = setTimeout(() => { d.classList.remove('arm'); d.textContent = 'Delete room'; }, 3000); return; }
-    const id = d.dataset.del, r = findRoom(S, id), paths = (r && r.photos || []).map(p => p.p);
+    const id = d.dataset.del, r = findRoom(S, id), paths = r ? allPaths(r) : [];
     mutate(D => { D.rooms = (D.rooms || []).filter(x => x.id !== id); });
     if (paths.length) sb.storage.from(BUCKET).remove(paths);
     return;
   }
+  const at = e.target.closest('[data-addt]');
+  if (at) { const id = at.dataset.addt; mutate(D => { const r = findRoom(D, id); if (r) ensureT(r, tSlots(r)); }); return; }
   const p = e.target.closest('[data-photo]');
-  if (p) openLb(p.dataset.room, p.dataset.photo);
+  if (p) openLb(p.dataset.room, p.dataset.photo, p.dataset.ti == null ? null : +p.dataset.ti);
 });
 
 // ---------- photos: shrunk on the phone before upload, kept in a private bucket
@@ -321,9 +348,23 @@ async function upload(roomId, files) {
   if (failed) setStatus(`${failed} photo${failed > 1 ? 's' : ''} didn’t upload`);
 }
 
+async function uploadT(roomId, ti, f) {
+  if (!f) return;
+  const key = roomId + ':' + ti; uploading.add(key); safeRender(); setStatus('Uploading…');
+  try {
+    const blob = await shrink(f), path = `${roomId}/t${L(ti)}-${uid()}.jpg`;
+    const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg' });
+    if (error) throw error;
+    let old = null;
+    mutate(D => { const r = findRoom(D, roomId); if (r) { const t = ensureT(r, ti); old = t.photo; t.photo = path; } }, false);
+    if (old) sb.storage.from(BUCKET).remove([old]);
+  } catch (e) { setStatus('Photo didn’t upload'); }
+  uploading.delete(key); safeRender();
+}
+
 let lbCur = null, lbArm = false;
-function openLb(roomId, path) {
-  lbCur = { roomId, path }; lbArm = false;
+function openLb(roomId, path, ti = null) {
+  lbCur = { roomId, path, ti }; lbArm = false;
   $('#lbDel').textContent = 'Delete photo'; $('#lbDel').classList.remove('arm');
   $('#lbImg').src = urls.get(path) || ''; $('#lb').hidden = false;
 }
@@ -333,8 +374,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#lb').
 $('#lbDel').addEventListener('click', () => {
   if (!lbCur) return;
   if (!lbArm) { lbArm = true; $('#lbDel').textContent = 'Tap again to delete'; $('#lbDel').classList.add('arm'); return; }
-  const { roomId, path } = lbCur;
-  mutate(D => { const r = findRoom(D, roomId); if (r) r.photos = (r.photos || []).filter(p => p.p !== path); });
+  const { roomId, path, ti } = lbCur;
+  mutate(D => { const r = findRoom(D, roomId); if (!r) return; if (ti != null) { if (r.trans && r.trans[ti]) r.trans[ti].photo = null; } else r.photos = (r.photos || []).filter(p => p.p !== path); });
   sb.storage.from(BUCKET).remove([path]);
   closeLb();
 });
@@ -344,7 +385,7 @@ $('#lbDel').addEventListener('click', () => {
 const exRooms = () => (S.rooms || []).filter(r => document.querySelector(`#exRooms input[value="${r.id}"]`)?.checked);
 $('#exBtn').addEventListener('click', () => {
   const rooms = S.rooms || [];
-  $('#exRooms').innerHTML = rooms.length ? rooms.map(r => { const a = area(r); return `<label class="opt"><input type="checkbox" value="${r.id}"${a != null ? ' checked' : ''}><span>${esc(r.name)}<small>${a != null ? esc(`${fmtLen(r.w)} × ${fmtLen(r.l)} · ${fmtSq(a)}`) : 'no size yet'}${(r.photos || []).length ? ` · ${r.photos.length} photo${r.photos.length > 1 ? 's' : ''}` : ''}</small></span></label>`; }).join('') : '<p class="mut">Add a room first.</p>';
+  $('#exRooms').innerHTML = rooms.length ? rooms.map(r => { const a = area(r); return `<label class="opt"><input type="checkbox" value="${r.id}"${a != null ? ' checked' : ''}><span>${esc(r.name)}<small>${a != null ? esc(`${fmtLen(r.w)} × ${fmtLen(r.l)} · ${fmtSq(a)}`) : 'no size yet'}${(r.photos || []).length ? ` · ${r.photos.length} photo${r.photos.length > 1 ? 's' : ''}` : ''}${(r.trans || []).filter(t => t.len || t.photo).length ? ` · ${(r.trans || []).filter(t => t.len || t.photo).length} transition${(r.trans || []).filter(t => t.len || t.photo).length > 1 ? 's' : ''}` : ''}</small></span></label>`; }).join('') : '<p class="mut">Add a room first.</p>';
   $('#exMsg').textContent = ''; $('#ex').hidden = false;
 });
 $('#exClose').addEventListener('click', () => { $('#ex').hidden = true; });
@@ -356,6 +397,8 @@ function exText(rooms) {
   for (const r of rooms) {
     const a = area(r);
     lines.push(`${r.name}: ${a != null ? `${fmtLen(r.w)} x ${fmtLen(r.l)} (${fmtSq(a)})` : 'not measured'}${r.h ? `, ceiling ${fmtLen(r.h)}` : ''}`);
+    const tr = (r.trans || []).map((t, i) => t.len || t.photo ? `${L(i)} ${t.len ? fmtLen(t.len) : '(length not measured)'}` : null).filter(Boolean);
+    if (tr.length) lines.push(`  Transitions: ${tr.join(', ')}`);
     if (notes && r.notes && r.notes.trim()) lines.push(`  ${r.notes.trim()}`);
   }
   const tot = rooms.reduce((x, r) => x + (area(r) || 0), 0);
@@ -412,7 +455,8 @@ async function buildPdf(rooms) {
   // per-room details
   for (const r of rooms) {
     const ph = photos ? (r.photos || []) : [], nt = notes && r.notes && r.notes.trim() ? doc.splitTextToSize(r.notes.trim(), CW) : [];
-    if (!ph.length && !nt.length) continue;
+    const trs = (r.trans || []).map((t, i) => ({ ...t, i })).filter(t => t.len || t.photo);
+    if (!ph.length && !nt.length && !trs.length) continue;
     need(60); doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text(r.name, M, y);
     const a = area(r); doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.setTextColor(90);
     if (a != null) doc.text(`${fmtLen(r.w)} x ${fmtLen(r.l)}  ·  ${fmtSq(a)}`, M + CW, y, { align: 'right' });
@@ -427,6 +471,23 @@ async function buildPdf(rooms) {
       need(rh + 10);
       imgs.forEach((im, j) => { let w = gw, h = gw * im.h / im.w; if (h > 260) { h = 260; w = h * im.w / im.h; } doc.addImage(im.d, 'JPEG', M + j * (gw + 12), y, w, h); });
       y += rh + 10;
+    }
+    if (trs.length) {
+      need(30); doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text('Transitions', M, y + 4); doc.setFont('helvetica', 'normal'); doc.setFontSize(11); y += 18;
+      const tw = (CW - 12) / 2;
+      for (let i = 0; i < trs.length; i += 2) {
+        const row = trs.slice(i, i + 2), ims = [];
+        for (const t of row) { let im = null; if (photos && t.photo) { try { im = await photoData(t.photo); } catch (e) {} } ims.push(im); }
+        const ih = Math.max(0, ...ims.map(im => im ? Math.min(tw * im.h / im.w, 200) : 0));
+        need(ih + 34);
+        row.forEach((t, j) => {
+          const x = M + j * (tw + 12), im = ims[j];
+          if (im) { let w = tw, h = tw * im.h / im.w; if (h > 200) { h = 200; w = h * im.w / im.h; } doc.addImage(im.d, 'JPEG', x, y, w, h); }
+          doc.setFont('helvetica', 'bold'); doc.text(`Transition ${L(t.i)}`, x, y + ih + 16);
+          doc.setFont('helvetica', 'normal'); doc.text(t.len ? `Length: ${fmtLen(t.len)}` : 'Length: not measured', x + 90, y + ih + 16);
+        });
+        y += ih + 30;
+      }
     }
     y += 16;
   }
