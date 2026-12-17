@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room Sizes | GTALHub</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Closing">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#111111">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Private: room data lives in Supabase (closing_tracker doc.rooms) and photos in the private
+   closing-photos bucket, both readable only by the allowed logins. This file holds no house details. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#eeeeea);--mut:light-dark(#5c5c58,#a8a8a2);--pl:light-dark(#d8d8d4,#2c2c2a);--ln:light-dark(#111,#eeeeea);--acc:#ffe600;--bad:#c8332b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:500;line-height:1.05;margin:0}
+section{padding:32px max(16px,calc((100% - 1240px)/2))}
+.mut{color:var(--mut)}
+button,input,textarea{font:inherit;color:inherit}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{border:2px solid var(--ln);background:var(--ln);color:var(--bg);font-weight:700;padding:0 16px;min-height:44px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+/* gate */
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.gbox{width:100%;max-width:380px;border-top:8px solid var(--acc);padding-top:18px}
+.gbox h1{font-size:34px}
+.gbox label{display:block;font-size:13px;color:var(--mut);margin:14px 0 4px}
+.gbox input{width:100%;font-size:16px;border:2px solid var(--ln);background:var(--bg);padding:9px 10px;min-height:44px}
+.gbox .btn{width:100%;margin-top:18px}
+.gerr{color:var(--bad);font-size:14px;min-height:1.4em}
+/* top */
+#top{background:var(--pl);padding-top:22px;padding-bottom:26px}
+.bar0{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--mut);margin-bottom:14px;flex-wrap:wrap}
+.bar0 button{background:none;border:0;padding:0;text-decoration:underline;color:inherit;cursor:pointer;min-height:24px}
+#top h1{font-size:clamp(32px,6vw,52px)}
+#sum{margin:10px 0 0;font-size:15px}
+.adds{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{border:2px solid var(--ln);background:var(--bg);padding:0 12px;min-height:40px;cursor:pointer;font-weight:500}
+.chip.main{background:var(--acc);color:#111;border-color:#111;font-weight:700}
+/* rooms */
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:28px}
+.room{border-top:6px solid var(--ln);padding-top:10px}
+.rh{display:flex;gap:10px;align-items:center}
+.rh input{flex:1;font-size:22px;font-weight:500;border:0;border-bottom:2px solid transparent;background:transparent;padding:4px 0;min-height:44px}
+.rh input:focus{border-bottom-color:var(--ln);outline:none}
+.sq{flex:none;font-weight:700;background:var(--acc);color:#111;padding:2px 8px;font-size:14px}
+.sq.none{background:var(--pl);color:var(--mut)}
+.dims{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+.dims label{font-size:12px;color:var(--mut)}
+.dims input,.room textarea{width:100%;border:2px solid var(--ln);background:var(--bg);padding:8px 10px;min-height:44px;font-size:16px}
+.dims small{display:block;font-size:12px;color:var(--mut);min-height:1.3em}
+.dims small.bad{color:var(--bad)}
+.room textarea{margin-top:6px;min-height:64px;resize:vertical}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:10px}
+.ph .t{aspect-ratio:1;background:var(--pl);border:0;padding:0;cursor:pointer;overflow:hidden;position:relative}
+.ph .t img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .t.up::after{content:"Uploading…";position:absolute;inset:0;display:grid;place-items:center;font-size:12px;background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.ph label.addp{aspect-ratio:1;border:2px dashed var(--ln);display:grid;place-items:center;text-align:center;font-size:13px;font-weight:700;cursor:pointer;padding:6px}
+.ph label.addp input{position:absolute;width:1px;height:1px;opacity:0}
+.rf{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px}
+.del{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;min-height:36px;padding:0}
+.del.arm{color:var(--bad);font-weight:700}
+#empty{padding:24px 0}
+/* lightbox */
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:grid;grid-template-rows:auto 1fr;z-index:10}
+#lb .bar{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;color:#fff}
+#lb .bar button{background:none;border:2px solid #fff;color:#fff;min-height:40px;padding:0 14px;cursor:pointer;font-weight:700}
+#lb .bar button.arm{background:var(--bad);border-color:var(--bad)}
+#lb img{max-width:100%;max-height:100%;margin:auto;object-fit:contain;align-self:center;justify-self:center;min-height:0}
+/* export */
+#ex{position:fixed;inset:0;background:color-mix(in srgb,#000 55%,transparent);display:grid;place-items:end center;z-index:9}
+#ex .sheet{background:var(--bg);width:100%;max-width:560px;max-height:90vh;overflow:auto;padding:20px 16px 24px;border-top:8px solid var(--acc)}
+#ex h2{font-size:26px;margin-bottom:6px}
+#ex .opt{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--pl);cursor:pointer;min-height:44px}
+#ex .opt input{width:22px;height:22px;accent-color:#111;flex:none}
+#ex .opt span small{display:block;color:var(--mut);font-size:13px}
+#ex .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+#ex .acts .btn.wide{grid-column:1/-1}
+#exMsg{font-size:14px;min-height:1.4em;margin:10px 0 0}
+@media(min-width:600px){#ex{place-items:center}}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <form class="gbox" id="signin" hidden>
+    <h1>Room Sizes</h1>
+    <p class="mut">Sign in with your GTALHub account.</p>
+    <label for="gEmail">Email</label><input id="gEmail" type="email" autocomplete="username" required>
+    <label for="gPass">Password</label><input id="gPass" type="password" autocomplete="current-password" required>
+    <button class="btn" type="submit" id="gBtn">Sign in</button>
+    <p class="gerr" id="gErr" role="alert"></p>
+  </form>
+  <div class="gbox" id="denied" hidden>
+    <h1>No access</h1>
+    <p class="mut">This page is private, and <b id="dEmail"></b> isn’t one of the accounts allowed to open it.</p>
+    <button class="btn ghost" id="dOut">Sign out</button>
+  </div>
+  <p class="mut" id="loading">Loading…</p>
+</div>
+
+<div id="app" hidden>
+<section id="top">
+  <div class="bar0"><span><a href="../">← Closing tracker</a> · <span id="who"></span></span><span><span id="status">Up to date</span> · <button id="signOut">Sign out</button></span></div>
+  <p class="mut" style="margin:0 0 6px" id="addr"></p>
+  <h1>Room sizes</h1>
+  <p id="sum" class="mut"></p>
+  <div class="adds" id="adds"></div>
+  <button class="btn" id="exBtn" style="margin-top:14px">Export for a flooring quote</button>
+</section>
+<section>
+  <div id="list"></div>
+  <p class="mut" id="empty" hidden>No rooms yet. Tap a room above to add it.</p>
+  <p class="mut" style="font-size:13px;margin:24px 0 0">Type sizes like <b>12' 6"</b>, <b>12 6</b>, <b>12.5</b> or <b>150"</b>. Changes and photos sync between both of your logins.</p>
+</section>
+</div>
+
+<div id="lb" hidden>
+  <div class="bar"><button id="lbDel">Delete photo</button><button id="lbX">Close</button></div>
+  <img id="lbImg" alt="">
+</div>
+
+<div id="ex" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="exH">
+    <h2 id="exH">Export rooms</h2>
+    <p class="mut" style="margin:0 0 8px;font-size:14px">Makes a PDF with each room's size, square footage and photos, ready to send to an installer.</p>
+    <div id="exRooms"></div>
+    <label class="opt"><input type="checkbox" id="exNotes" checked><span>Include notes</span></label>
+    <label class="opt"><input type="checkbox" id="exPhotos" checked><span>Include photos</span></label>
+    <label class="opt"><input type="checkbox" id="exAddr" checked><span>Include the address</span></label>
+    <p id="exMsg" class="mut" role="status"></p>
+    <div class="acts">
+      <button class="btn wide" id="exPdf">Share PDF</button>
+      <button class="btn ghost" id="exCopy">Copy as text</button>
+      <button class="btn ghost" id="exClose">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SB_URL = 'https://hjwuluhdiczmssldyeus.supabase.co';
+const BUCKET = 'closing-photos';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const setStatus = t => { $('#status').textContent = t; };
+
+async function getKey() {
+  const t = await fetch('/apps/', {cache: 'no-store'}).then(r => r.text());
+  const m = t.match(/sb_publishable_[\w-]+/);
+  if (!m) throw new Error('no key');
+  return m[0];
+}
+
+// ---------- lengths are stored in inches
+function parseLen(s) {
+  s = String(s || '').trim().toLowerCase().replace(/[’′]/g, "'").replace(/[”″]/g, '"').replace(/''/g, '"');
+  if (!s) return null;
+  let m = s.match(/^(\d+(?:\.\d+)?)\s*(?:"|in|inch|inches)$/);
+  if (m) return +m[1];
+  m = s.match(/^(\d+(?:\.\d+)?)\s*(?:'|ft|feet|foot)?\s*(?:-\s*)?(?:(\d+(?:\.\d+)?)\s*(?:"|in|inch|inches)?)?$/);
+  if (m) return +m[1] * 12 + (m[2] ? +m[2] : 0);
+  return NaN;
+}
+function fmtLen(i) {
+  if (i == null || isNaN(i)) return '';
+  let ft = Math.floor(i / 12), r = Math.round((i - ft * 12) * 4) / 4;
+  if (r >= 12) { ft++; r = 0; }
+  return `${ft}' ${r}"`;
+}
+const area = r => (r.w && r.l) ? r.w * r.l / 144 : null;
+const fmtSq = a => a == null ? '' : `${Math.round(a).toLocaleString()} sq ft`;
+
+let sb, S = null, rev = 0, queue = [], busy = false, retryT = null, deferred = false;
+const urls = new Map();       // storage path -> signed URL
+const uploading = new Set();  // room ids with uploads in flight
+
+const SUGGEST = ['Living room', 'Kitchen', 'Dining room', 'Primary bedroom', 'Bedroom 2', 'Bedroom 3', 'Office', 'Sunroom', 'Basement', 'Garage'];
+
+function render() {
+  if (!S) return;
+  const rooms = S.rooms || [];
+  $('#addr').textContent = S.address || '';
+  const tot = rooms.reduce((a, r) => a + (area(r) || 0), 0);
+  $('#sum').textContent = rooms.length ? `${rooms.length} room${rooms.length > 1 ? 's' : ''} · ${fmtSq(tot)} measured` : '';
+  const have = new Set(rooms.map(r => r.name.toLowerCase()));
+  $('#adds').innerHTML = `<button class="chip main" data-add="">+ Add room</button>` +
+    SUGGEST.filter(n => !have.has(n.toLowerCase())).map(n => `<button class="chip" data-add="${esc(n)}">${esc(n)}</button>`).join('');
+  $('#empty').hidden = rooms.length > 0;
+  $('#list').innerHTML = rooms.map(r => {
+    const a = area(r);
+    const dim = (k, lab) => `<div><label for="${k}-${r.id}">${lab}</label><input id="${k}-${r.id}" data-id="${r.id}" data-k="${k}" inputmode="decimal" autocomplete="off" value="${esc(fmtLen(r[k]))}" placeholder="ft in"><small></small></div>`;
+    return `<article class="room" data-id="${r.id}">
+      <div class="rh"><input aria-label="Room name" data-id="${r.id}" data-k="name" value="${esc(r.name)}"><span class="sq${a == null ? ' none' : ''}">${a == null ? 'no size' : esc(fmtSq(a))}</span></div>
+      <div class="dims">${dim('w', 'Width')}${dim('l', 'Length')}${dim('h', 'Ceiling')}</div>
+      <textarea aria-label="Notes" data-id="${r.id}" data-k="notes" placeholder="Notes (flooring, windows, outlets…)">${esc(r.notes || '')}</textarea>
+      <div class="ph">${(r.photos || []).map(p => `<button class="t" data-photo="${esc(p.p)}" data-room="${r.id}" aria-label="Open photo"><img alt="" data-src="${esc(p.p)}"></button>`).join('')}${uploading.has(r.id) ? '<div class="t up"></div>' : ''}<label class="addp">+ Add photos<input type="file" accept="image/*" multiple data-up="${r.id}"></label></div>
+      <div class="rf"><span class="mut">${r.w && r.l ? `${esc(fmtLen(r.w))} × ${esc(fmtLen(r.l))}` : ''}</span><button class="del" data-del="${r.id}">Delete room</button></div>
+    </article>`;
+  }).join('');
+  loadImgs();
+}
+
+async function loadImgs() {
+  const imgs = [...document.querySelectorAll('img[data-src]')];
+  const need = [...new Set(imgs.map(i => i.dataset.src).filter(p => !urls.has(p)))];
+  if (need.length) {
+    const { data } = await sb.storage.from(BUCKET).createSignedUrls(need, 3600);
+    (data || []).forEach(d => { if (d.signedUrl) urls.set(d.path, d.signedUrl); });
+  }
+  document.querySelectorAll('img[data-src]').forEach(i => { const u = urls.get(i.dataset.src); if (u && i.src !== u) i.src = u; });
+}
+
+// ---------- saving (same pattern as the tracker: small changes replayed on the newest copy)
+const findRoom = (D, id) => (D.rooms || []).find(r => r.id === id);
+function mutate(fn, rerender = true) { try { fn(S); } catch (e) {} queue.push(fn); if (rerender) render(); setStatus('Saving…'); flush(); }
+async function flush() {
+  if (busy || !queue.length) return;
+  busy = true; clearTimeout(retryT);
+  const batch = queue.splice(0);
+  const { data, error } = await sb.rpc('closing_tracker_save', { p_doc: S, p_rev: rev });
+  busy = false;
+  if (error) { queue.unshift(...batch); setStatus('Offline, will retry'); retryT = setTimeout(flush, 4000); return; }
+  if (data.ok) { rev = data.rev; setStatus(queue.length ? 'Saving…' : 'Saved'); }
+  else {
+    S = data.doc; rev = data.rev;
+    for (const f of batch) { try { f(S); } catch (e) {} }
+    queue.unshift(...batch); safeRender();
+  }
+  if (queue.length) flush();
+}
+// don't redraw under someone's thumb while they're typing
+function safeRender() { const a = document.activeElement; if (a && a.closest && a.closest('.room') && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) deferred = true; else render(); }
+document.addEventListener('focusout', () => setTimeout(() => { if (deferred && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('.room'))) { deferred = false; render(); } }, 0));
+
+async function load() {
+  const { data, error } = await sb.from('closing_tracker').select('doc,rev').eq('id', 1).maybeSingle();
+  if (error) throw error;
+  if (!data) return false;
+  if (!queue.length && !busy && data.rev !== rev) { S = data.doc; rev = data.rev; safeRender(); }
+  return true;
+}
+
+// ---------- room actions
+function addRoom(name) {
+  const id = uid();
+  mutate(D => { (D.rooms = D.rooms || []).push({ id, name: name || 'New room', w: null, l: null, h: null, notes: '', photos: [] }); });
+  const inp = document.querySelector(`.room[data-id="${id}"] ${name ? 'input[data-k="w"]' : 'input[data-k="name"]'}`);
+  if (inp) { inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); inp.focus(); if (!name) inp.select(); }
+}
+$('#adds').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) addRoom(b.dataset.add); });
+
+$('#list').addEventListener('input', e => {
+  const t = e.target, k = t.dataset.k; if (!k || !'wlh'.includes(k)) return;
+  const v = parseLen(t.value), sm = t.nextElementSibling;
+  sm.className = Number.isNaN(v) ? 'bad' : ''; sm.textContent = Number.isNaN(v) ? 'Try 12\' 6"' : (v == null ? '' : fmtLen(v));
+});
+$('#list').addEventListener('change', e => {
+  const t = e.target, id = t.dataset.id, k = t.dataset.k;
+  if (t.dataset.up) return upload(t.dataset.up, [...t.files]);
+  if (!id || !k) return;
+  let v;
+  if ('wlh'.includes(k)) { v = parseLen(t.value); if (Number.isNaN(v)) return; t.value = fmtLen(v); t.nextElementSibling.textContent = ''; }
+  else v = k === 'name' ? (t.value.trim() || 'Room') : t.value;
+  mutate(D => { const r = findRoom(D, id); if (r) r[k] = v; }, false);
+  // refresh just the computed bits for this card
+  const r = findRoom(S, id), card = t.closest('.room'), a = area(r), sq = card.querySelector('.sq');
+  sq.className = 'sq' + (a == null ? ' none' : ''); sq.textContent = a == null ? 'no size' : fmtSq(a);
+  card.querySelector('.rf .mut').textContent = r.w && r.l ? `${fmtLen(r.w)} × ${fmtLen(r.l)}` : '';
+  const tot = S.rooms.reduce((x, y) => x + (area(y) || 0), 0);
+  $('#sum').textContent = `${S.rooms.length} room${S.rooms.length > 1 ? 's' : ''} · ${fmtSq(tot)} measured`;
+});
+$('#list').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.target.blur(); });
+
+let armT = null;
+$('#list').addEventListener('click', e => {
+  const d = e.target.closest('[data-del]');
+  if (d) {
+    if (!d.classList.contains('arm')) { d.classList.add('arm'); d.textContent = 'Tap again to delete'; clearTimeout(armT); armT = setTimeout(() => { d.classList.remove('arm'); d.textContent = 'Delete room'; }, 3000); return; }
+    const id = d.dataset.del, r = findRoom(S, id), paths = (r && r.photos || []).map(p => p.p);
+    mutate(D => { D.rooms = (D.rooms || []).filter(x => x.id !== id); });
+    if (paths.length) sb.storage.from(BUCKET).remove(paths);
+    return;
+  }
+  const p = e.target.closest('[data-photo]');
+  if (p) openLb(p.dataset.room, p.dataset.photo);
+});
+
+// ---------- photos: shrunk on the phone before upload, kept in a private bucket
+async function shrink(file) {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise(res => c.toBlob(res, 'image/jpeg', 0.82));
+}
+async function upload(roomId, files) {
+  if (!files.length) return;
+  uploading.add(roomId); safeRender(); setStatus('Uploading…');
+  let failed = 0;
+  for (const f of files) {
+    try {
+      const blob = await shrink(f);
+      const path = `${roomId}/${uid()}.jpg`;
+      const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg' });
+      if (error) throw error;
+      mutate(D => { const r = findRoom(D, roomId); if (r) (r.photos = r.photos || []).push({ p: path, t: Date.now() }); }, false);
+    } catch (e) { failed++; }
+  }
+  uploading.delete(roomId); safeRender();
+  if (failed) setStatus(`${failed} photo${failed > 1 ? 's' : ''} didn’t upload`);
+}
+
+let lbCur = null, lbArm = false;
+function openLb(roomId, path) {
+  lbCur = { roomId, path }; lbArm = false;
+  $('#lbDel').textContent = 'Delete photo'; $('#lbDel').classList.remove('arm');
+  $('#lbImg').src = urls.get(path) || ''; $('#lb').hidden = false;
+}
+const closeLb = () => { $('#lb').hidden = true; $('#lbImg').removeAttribute('src'); lbCur = null; };
+$('#lbX').addEventListener('click', closeLb);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#lb').hidden) closeLb(); });
+$('#lbDel').addEventListener('click', () => {
+  if (!lbCur) return;
+  if (!lbArm) { lbArm = true; $('#lbDel').textContent = 'Tap again to delete'; $('#lbDel').classList.add('arm'); return; }
+  const { roomId, path } = lbCur;
+  mutate(D => { const r = findRoom(D, roomId); if (r) r.photos = (r.photos || []).filter(p => p.p !== path); });
+  sb.storage.from(BUCKET).remove([path]);
+  closeLb();
+});
+
+
+// ---------- export (PDF to share with a flooring company, or plain text)
+const exRooms = () => (S.rooms || []).filter(r => document.querySelector(`#exRooms input[value="${r.id}"]`)?.checked);
+$('#exBtn').addEventListener('click', () => {
+  const rooms = S.rooms || [];
+  $('#exRooms').innerHTML = rooms.length ? rooms.map(r => { const a = area(r); return `<label class="opt"><input type="checkbox" value="${r.id}"${a != null ? ' checked' : ''}><span>${esc(r.name)}<small>${a != null ? esc(`${fmtLen(r.w)} × ${fmtLen(r.l)} · ${fmtSq(a)}`) : 'no size yet'}${(r.photos || []).length ? ` · ${r.photos.length} photo${r.photos.length > 1 ? 's' : ''}` : ''}</small></span></label>`; }).join('') : '<p class="mut">Add a room first.</p>';
+  $('#exMsg').textContent = ''; $('#ex').hidden = false;
+});
+$('#exClose').addEventListener('click', () => { $('#ex').hidden = true; });
+$('#ex').addEventListener('click', e => { if (e.target.id === 'ex') $('#ex').hidden = true; });
+
+function exText(rooms) {
+  const notes = $('#exNotes').checked, lines = [];
+  lines.push('Room measurements' + ($('#exAddr').checked && S.address ? ` – ${S.address}` : ''));
+  for (const r of rooms) {
+    const a = area(r);
+    lines.push(`${r.name}: ${a != null ? `${fmtLen(r.w)} x ${fmtLen(r.l)} (${fmtSq(a)})` : 'not measured'}${r.h ? `, ceiling ${fmtLen(r.h)}` : ''}`);
+    if (notes && r.notes && r.notes.trim()) lines.push(`  ${r.notes.trim()}`);
+  }
+  const tot = rooms.reduce((x, r) => x + (area(r) || 0), 0);
+  lines.push(`Total: ${fmtSq(tot)}`);
+  lines.push('Measured wall to wall; please confirm before ordering.');
+  return lines.join('\n');
+}
+$('#exCopy').addEventListener('click', async () => {
+  const rooms = exRooms(); if (!rooms.length) { $('#exMsg').textContent = 'Pick at least one room.'; return; }
+  const t = exText(rooms);
+  try { await navigator.clipboard.writeText(t); $('#exMsg').textContent = 'Copied. Paste it into a text or email.'; }
+  catch (e) { if (navigator.share) navigator.share({ text: t }).catch(() => {}); else $('#exMsg').textContent = 'Couldn’t copy on this device.'; }
+});
+
+function loadScript(src) { return new Promise((res, rej) => { if (window.jspdf) return res(); const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = rej; document.head.appendChild(el); }); }
+async function photoData(path) {
+  if (!urls.has(path)) { const { data } = await sb.storage.from(BUCKET).createSignedUrls([path], 3600); (data || []).forEach(d => d.signedUrl && urls.set(d.path, d.signedUrl)); }
+  const blob = await fetch(urls.get(path)).then(r => r.blob());
+  const bmp = await createImageBitmap(blob);
+  const k = Math.min(1, 1100 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return { d: c.toDataURL('image/jpeg', 0.8), w: c.width, h: c.height };
+}
+async function buildPdf(rooms) {
+  await loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+  const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'letter' });
+  const W = 612, H = 792, M = 48, CW = W - 2 * M;
+  const notes = $('#exNotes').checked, photos = $('#exPhotos').checked;
+  let y = M;
+  const need = h => { if (y + h > H - M) { doc.addPage(); y = M; } };
+  doc.setFillColor(255, 230, 0); doc.rect(M, y, CW, 6, 'F'); y += 30;
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(22); doc.text('Room measurements', M, y); y += 20;
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.setTextColor(90);
+  if ($('#exAddr').checked && S.address) { doc.text(S.address, M, y); y += 15; }
+  doc.text(new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }), M, y); y += 26;
+  // summary table
+  doc.setTextColor(17); doc.setFontSize(10); doc.setFont('helvetica', 'bold');
+  const cx = [M, M + 210, M + 330, M + 430];
+  ['Room', 'Width x Length', 'Ceiling', 'Area'].forEach((h, i) => doc.text(h, cx[i], y));
+  y += 6; doc.setLineWidth(1.5); doc.line(M, y, M + CW, y); y += 16; doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
+  for (const r of rooms) {
+    const a = area(r);
+    doc.text(doc.splitTextToSize(r.name, 200)[0], cx[0], y);
+    doc.text(a != null ? `${fmtLen(r.w)} x ${fmtLen(r.l)}` : '-', cx[1], y);
+    doc.text(r.h ? fmtLen(r.h) : '-', cx[2], y);
+    doc.text(a != null ? fmtSq(a) : '-', cx[3], y);
+    y += 7; doc.setLineWidth(.4); doc.setDrawColor(200); doc.line(M, y, M + CW, y); doc.setDrawColor(0); y += 15;
+  }
+  const tot = rooms.reduce((x, r) => x + (area(r) || 0), 0);
+  doc.setFont('helvetica', 'bold'); doc.text('Total', cx[0], y); doc.text(fmtSq(tot), cx[3], y); y += 18;
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(110);
+  doc.text('Measured wall to wall by the homeowner; please confirm before ordering material.', M, y); y += 28; doc.setTextColor(17);
+  // per-room details
+  for (const r of rooms) {
+    const ph = photos ? (r.photos || []) : [], nt = notes && r.notes && r.notes.trim() ? doc.splitTextToSize(r.notes.trim(), CW) : [];
+    if (!ph.length && !nt.length) continue;
+    need(60); doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text(r.name, M, y);
+    const a = area(r); doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.setTextColor(90);
+    if (a != null) doc.text(`${fmtLen(r.w)} x ${fmtLen(r.l)}  ·  ${fmtSq(a)}`, M + CW, y, { align: 'right' });
+    doc.setTextColor(17); y += 16;
+    if (nt.length) { for (const ln of nt) { need(14); doc.text(ln, M, y); y += 14; } y += 4; }
+    const gw = (CW - 12) / 2;
+    for (let i = 0; i < ph.length; i += 2) {
+      const imgs = [];
+      for (const p of ph.slice(i, i + 2)) { try { imgs.push(await photoData(p.p)); } catch (e) {} }
+      if (!imgs.length) continue;
+      const rh = Math.max(...imgs.map(im => Math.min(gw * im.h / im.w, 260)));
+      need(rh + 10);
+      imgs.forEach((im, j) => { let w = gw, h = gw * im.h / im.w; if (h > 260) { h = 260; w = h * im.w / im.h; } doc.addImage(im.d, 'JPEG', M + j * (gw + 12), y, w, h); });
+      y += rh + 10;
+    }
+    y += 16;
+  }
+  return doc.output('blob');
+}
+$('#exPdf').addEventListener('click', async () => {
+  const rooms = exRooms(); if (!rooms.length) { $('#exMsg').textContent = 'Pick at least one room.'; return; }
+  const b = $('#exPdf'); b.disabled = true; b.textContent = 'Making PDF…'; $('#exMsg').textContent = '';
+  try {
+    const blob = await buildPdf(rooms);
+    const file = new File([blob], 'Room measurements.pdf', { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'Room measurements' }).catch(() => {});
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      $('#exMsg').textContent = 'Downloaded.';
+    }
+  } catch (e) { $('#exMsg').textContent = 'Couldn’t make the PDF. Check your connection and try again.'; }
+  b.disabled = false; b.textContent = 'Share PDF';
+});
+// ---------- sign-in and live updates
+function show(which) {
+  $('#loading').hidden = true;
+  $('#gate').hidden = which === 'app'; $('#app').hidden = which !== 'app';
+  $('#signin').hidden = which !== 'signin'; $('#denied').hidden = which !== 'denied';
+}
+let channel = null;
+async function enter(session) {
+  const email = session.user.email || '';
+  let ok = false;
+  try { ok = await load(); } catch (e) { ok = false; }
+  if (!ok) { $('#dEmail').textContent = email; show('denied'); return; }
+  $('#who').textContent = email; show('app'); setStatus('Up to date'); render();
+  if (!channel) channel = sb.channel('closing-rooms')
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'closing_tracker' }, p => {
+      const n = p.new; if (!n || !n.doc || n.rev <= rev || queue.length || busy) return;
+      S = n.doc; rev = n.rev; safeRender(); setStatus('Updated');
+    }).subscribe();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && sb && !$('#app').hidden) load().catch(() => {}); });
+
+$('#signin').addEventListener('submit', async e => {
+  e.preventDefault(); $('#gErr').textContent = ''; $('#gBtn').disabled = true; $('#gBtn').textContent = 'Signing in…';
+  const { data, error } = await sb.auth.signInWithPassword({ email: $('#gEmail').value.trim(), password: $('#gPass').value });
+  $('#gBtn').disabled = false; $('#gBtn').textContent = 'Sign in';
+  if (error) { $('#gErr').textContent = /invalid/i.test(error.message) ? 'That email and password don’t match.' : error.message; return; }
+  enter(data.session);
+});
+const out = async () => { if (channel) { sb.removeChannel(channel); channel = null; } await sb.auth.signOut(); S = null; rev = 0; show('signin'); };
+$('#signOut').addEventListener('click', out);
+$('#dOut').addEventListener('click', out);
+
+try {
+  sb = createClient(SB_URL, await getKey());
+  const { data } = await sb.auth.getSession();
+  if (data.session) enter(data.session); else show('signin');
+} catch (e) {
+  show('signin'); $('#gErr').textContent = 'Couldn’t reach GTALHub. Check your connection and reload.';
+}
+</script>
+</body>
+</html>
