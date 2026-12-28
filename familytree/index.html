@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Tree</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f3d2e">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Private: the family tree itself lives in Supabase (family_tree), readable only by the emails on the family list.
+   This file holds no family details. */
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#0f3d2e;color:#fff;font:17px/1.5 Figtree,system-ui,sans-serif}
+h1{font:700 34px/1.1 "Zilla Slab",Georgia,serif;margin:0 0 8px}
+#gate{min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
+.box{width:min(100%,420px)}
+.card{background:#fff;color:#12261e;border-radius:14px;padding:22px;margin-top:18px}
+label{display:block;font-weight:700;margin:14px 0 4px}
+input{width:100%;min-height:48px;padding:0 12px;border:2px solid #4b5f56;border-radius:8px;background:#fff;color:#12261e;font:inherit}
+button{font:inherit;font-weight:700;min-height:48px;padding:0 16px;border-radius:8px;border:2px solid #0f3d2e;background:#0f3d2e;color:#fff;cursor:pointer}
+.main{width:100%;margin-top:18px}.link{background:none;border:0;color:#0f3d2e;text-decoration:underline;padding:0;min-height:44px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two button{background:#fff;color:#0f3d2e}.two button[aria-pressed=true]{background:#0f3d2e;color:#fff}
+.note{margin:12px 0 0;min-height:1.5em}.note.err{color:#a3271b;font-weight:500}
+button:disabled{opacity:.6}:focus-visible{outline:3px solid #f6bd3f;outline-offset:2px}
+#app{height:100dvh;display:flex;flex-direction:column}
+#bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 14px;padding-top:max(2px,env(safe-area-inset-top));font-size:14px;color:#b3c6bb}
+#bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bar button{background:none;border:0;color:#fff;min-height:44px;padding:0 4px;text-decoration:underline;white-space:nowrap}
+#tree{flex:1;width:100%;border:0;background:#0f3d2e}
+</style>
+</head>
+<body>
+<div id="gate"><div class="box">
+  <h1>Family Tree</h1>
+  <p id="loading">Loading…</p>
+  <div id="sign" hidden>
+    <p style="margin:0">This page is just for family. Use the email address you were invited with.</p>
+    <form class="card" id="form">
+      <div class="two"><button type="button" data-tab="up" aria-pressed="true">First time here</button><button type="button" data-tab="in" aria-pressed="false">Sign in</button></div>
+      <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
+      <label for="pw" id="pwl">Make up a password</label><input id="pw" type="password" autocomplete="new-password" minlength="8" required>
+      <button class="main" id="go">Create my login</button>
+      <p class="note" id="msg" role="status">Use at least 8 characters.</p>
+      <button type="button" class="link" id="forgot" hidden>Forgot your password?</button>
+    </form>
+  </div>
+  <form class="card" id="reset" hidden>
+    <label for="np" style="margin-top:0">Choose a new password</label><input id="np" type="password" autocomplete="new-password" minlength="8" required>
+    <button class="main">Save password</button><p class="note" id="rmsg" role="status"></p>
+  </form>
+  <div class="card" id="denied" hidden>
+    <p style="margin:0"><b id="who"></b> isn’t on the family list yet. Ask whoever sent you this link to add it.</p>
+    <button class="main" id="out2">Use a different email</button>
+  </div>
+</div></div>
+<div id="app" hidden><div id="bar"><span id="me"></span><button id="out">Sign out</button></div><iframe id="tree" title="Family tree"></iframe></div>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SB_URL = 'https://hjwuluhdiczmssldyeus.supabase.co';
+// Same publishable key and sign-in as the rest of GTALHub
+async function getKey() {
+  const t = await fetch('/apps/', {cache: 'no-store'}).then(r => r.text());
+  const m = t.match(/sb_publishable_[\w-]+/);
+  if (!m) throw new Error('no key');
+  return m[0];
+}
+const $ = i => document.getElementById(i);
+const here = location.origin + location.pathname;
+let sb, tab = 'up', recovering = false, opened = '';
+const show = w => { $('loading').hidden = w !== 'loading'; for (const i of ['sign', 'reset', 'denied']) $(i).hidden = i !== w; $('gate').hidden = w === 'app'; $('app').hidden = w !== 'app'; };
+const say = (t, bad) => { $('msg').textContent = t; $('msg').className = 'note' + (bad ? ' err' : ''); };
+function setTab(t, keep) {
+  tab = t; document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t));
+  const up = t === 'up'; $('pwl').textContent = up ? 'Make up a password' : 'Password'; $('go').textContent = up ? 'Create my login' : 'Sign in';
+  $('pw').autocomplete = up ? 'new-password' : 'current-password'; $('forgot').hidden = up; if (!keep) say(up ? 'Use at least 8 characters.' : '');
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+async function enter(session) {
+  if (recovering || opened === session.user.id) return;
+  const { data, error } = await sb.from('family_tree').select('html').eq('id', 1).maybeSingle();
+  if (error && !/permission|policy/i.test(error.message)) { show('sign'); say('Couldn’t load the family tree. Check your connection and try again.', 1); return; }
+  if (!data) { $('who').textContent = session.user.email || 'That email'; show('denied'); return; }
+  opened = session.user.id; $('me').textContent = session.user.email || ''; $('tree').srcdoc = data.html; show('app');
+}
+$('form').addEventListener('submit', async e => {
+  e.preventDefault(); const email = $('em').value.trim(), password = $('pw').value; $('go').disabled = true; say('One moment…');
+  try {
+    if (tab === 'in') {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) say(/confirm/i.test(error.message) ? 'Tap the link in the email we sent you first, then sign in.' : /invalid/i.test(error.message) ? 'That email and password don’t match. First time here? Tap “First time here” above.' : error.message, 1);
+      else { say(''); await enter(data.session); }
+    } else {
+      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: here } });
+      if (error) say(error.message, 1);
+      else if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) { setTab('in', 1); say('You already have a GTALHub login with that email. Sign in with that password, or tap “Forgot your password?”', 1); }
+      else if (data.session) await enter(data.session);
+      else { setTab('in', 1); say('Almost done. Check your email and tap the link, and it will bring you back here. Look in spam if you don’t see it.'); }
+    }
+  } catch (x) { say('Something went wrong. Check your connection and try again.', 1); }
+  $('go').disabled = false;
+});
+$('forgot').addEventListener('click', async () => {
+  const email = $('em').value.trim(); if (!email) return say('Type your email above first.', 1);
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: here });
+  say(error ? error.message : 'If that email has a login, a reset link is on its way.', !!error);
+});
+$('reset').addEventListener('submit', async e => {
+  e.preventDefault(); const { error } = await sb.auth.updateUser({ password: $('np').value });
+  if (error) { $('rmsg').textContent = error.message; return; }
+  recovering = false; history.replaceState(null, '', location.pathname); const { data } = await sb.auth.getSession(); if (data.session) enter(data.session); else show('sign');
+});
+const out = async () => { await sb.auth.signOut(); opened = ''; $('tree').srcdoc = ''; $('pw').value = ''; setTab('in'); show('sign'); };
+$('out').addEventListener('click', out); $('out2').addEventListener('click', out);
+try {
+  const recoverLink = /type=recovery/.test(location.hash);
+  sb = createClient(SB_URL, await getKey());
+  recovering = recoverLink;
+  sb.auth.onAuthStateChange((ev, s) => { if (ev === 'PASSWORD_RECOVERY') { recovering = true; show('reset'); } else if (ev === 'SIGNED_IN' && s) setTimeout(() => enter(s), 0); });
+  const { data } = await sb.auth.getSession();
+  if (recovering) show('reset'); else if (data.session) enter(data.session); else show('sign');
+} catch (e) { show('sign'); say('Couldn’t reach GTALHub. Check your connection and reload.', 1); }
+</script>
+</body>
+</html>
