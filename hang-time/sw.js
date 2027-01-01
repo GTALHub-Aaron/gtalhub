@@ -2,8 +2,8 @@
    First visit with internet: saves the game, its icons and its font on the device.
    After that it opens without internet. When online, it still fetches the newest page first,
    so updates show up right away. Bump VERSION whenever these files change. */
-const VERSION = 'hang-time-v1';
-const CORE = ['./', './index.html', './three.module.min.js'];
+const VERSION = 'hang-time-v2';
+const CORE = ['./', './index.html', './three.module.min.js', './acts.jpg'];
 const LIBS = [];
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
